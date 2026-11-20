@@ -1,0 +1,138 @@
+specification:
+  version: "0.1.0"
+  status: "draft"
+  architecture_baseline: "B-01"
+  ai_rules_version: "1.0"
+
+governance:
+  ai_rules: "AGENTS.md"
+
+authoritative:
+  architecture_model: null
+  glossary: "spec/glossary.md"
+  requirements: "spec/requirements/requirements.yaml"
+  business_rules: "spec/requirements/business-rules.yaml"
+  quality_requirements: "spec/requirements/quality-requirements.yaml"
+  actors_processes: "spec/business/actors-processes.yaml"
+  business_scenarios: "spec/business/scenarios/"
+  components: "spec/application/components.yaml"
+  service_realization: "spec/application/service-realization.yaml"
+  interactions: "spec/application/interactions.yaml"
+  data_objects: "spec/application/data-objects.yaml"
+  lifecycles: "spec/application/lifecycles.yaml"
+  technology_context: "spec/technology/technology-context.yaml"
+  deployment: "spec/technology/deployment.yaml"
+  contract_design_profile: "spec/policies/contract-design-profile.yaml"
+  stories: "spec/stories/"
+  scenarios: "spec/stories/features/"
+  decisions: "spec/architecture/decisions/"
+  approved_contracts: "spec/contracts/approved/"
+  traceability: "spec/traceability/traceability.yaml"
+  reuse_catalog: "spec/architecture/continuum/reuse-catalog.yaml"
+  implementation_context: "spec/architecture/migration/implementation-context.yaml"
+  gap_analysis: "spec/architecture/migration/gap-analysis.md"
+
+supporting:
+  architecture_views:
+    - path: "spec/architecture/views/B-01-application-cooperation.bmp"
+      viewpoint: "Application Cooperation"
+      model_baseline: "B-01"
+      status: "draft"
+      reviewed_by: null
+
+    - path: "spec/architecture/views/B-01-application-structure.bmp"
+      viewpoint: "Application Structure"
+      model_baseline: "B-01"
+      status: "draft"
+      reviewed_by: null
+
+    - path: "spec/architecture/views/B-01-application-usage.bmp"
+      viewpoint: "Application Usage"
+      model_baseline: "B-01"
+      status: "draft"
+      reviewed_by: null
+
+    - path: "spec/architecture/views/B-01-business-process-cooperation-01.bmp"
+      viewpoint: "Business Process Cooperation 01"
+      model_baseline: "B-01"
+      status: "draft"
+      reviewed_by: null
+
+    - path: "spec/architecture/views/B-01-business-process-cooperation-02.bmp"
+      viewpoint: "Business Process Cooperation 02"
+      model_baseline: "B-01"
+      status: "draft"
+      reviewed_by: null
+
+    - path: "spec/architecture/views/B-01-business-process-cooperation-03.bmp"
+      viewpoint: "Business Process Cooperation 03"
+      model_baseline: "B-01"
+      status: "draft"
+      reviewed_by: null
+
+    - path: "spec/architecture/views/B-01-business-process-cooperation-04.bmp"
+      viewpoint: "Business Process Cooperation 04"
+      model_baseline: "B-01"
+      status: "draft"
+      reviewed_by: null
+
+    - path: "spec/architecture/views/B-01-information-structure.bmp"
+      viewpoint: "Information Structure"
+      model_baseline: "B-01"
+      status: "draft"
+      reviewed_by: null
+
+    - path: "spec/architecture/views/B-01-motivation.bmp"
+      viewpoint: "Motivation"
+      model_baseline: "B-01"
+      status: "draft"
+      reviewed_by: null
+
+    - path: "spec/architecture/views/B-01-organization.bmp"
+      viewpoint: "Organization"
+      model_baseline: "B-01"
+      status: "draft"
+      reviewed_by: null
+
+    - path: "spec/architecture/views/B-01-requirements-realization.bmp"
+      viewpoint: "Requirements Realization"
+      model_baseline: "B-01"
+      status: "draft"
+      reviewed_by: null
+
+    - path: "spec/architecture/views/B-01-service-realization.bmp"
+      viewpoint: "Service Realization"
+      model_baseline: "B-01"
+      status: "draft"
+      reviewed_by: null
+
+    - path: "spec/architecture/views/B-01-solution-concept.bmp"
+      viewpoint: "Solution Concept"
+      model_baseline: "B-01"
+      status: "draft"
+      reviewed_by: null
+
+    - path: "spec/architecture/views/B-01-technology-usage.bmp"
+      viewpoint: "Technology Usage"
+      model_baseline: "B-01"
+      status: "draft"
+      reviewed_by: null
+
+    - path: "spec/architecture/views/B-01-technology.bmp"
+      viewpoint: "Technology"
+      model_baseline: "B-01"
+      status: "draft"
+      reviewed_by: null
+
+  architecture_context: "spec/architecture/context/architecture-context.yaml"
+
+working:
+  proposed_contracts: "spec/contracts/proposed/"
+  specification_drafts: "spec/drafts/"
+  prompts: "spec/prompts/"
+  reports: "reports/"
+
+realization:
+  code: "src/"
+  configuration: "config/"
+  tests: "tests/"

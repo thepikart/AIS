@@ -1,3 +1,5 @@
+MUST znamená povinnosť, MUST NOT zákaz, SHOULD odporúčanie s odôvodniteľnou výnimkou a MAY dovolenú možnosť. Tieto pravidlá nepredstavujú schválenie obsahu ukážok.
+
 ## **1. Rola AI** 
 AI môže: 
 - čítať schválený specification package,
