@@ -2,39 +2,39 @@ architecture_context:
   baseline: "B-01"
   status: "draft"
   prepared_from:
-    - "spec/architecture/views/B-01-application-cooperation.bmp"
-    - "spec/architecture/views/B-01-application-structure.bmp"
-    - "spec/architecture/views/B-01-application-usage.bmp"
-    - "spec/architecture/views/B-01-business-process-cooperation-01.bmp"
-    - "spec/architecture/views/B-01-business-process-cooperation-02.bmp"
-    - "spec/architecture/views/B-01-business-process-cooperation-03.bmp"
-    - "spec/architecture/views/B-01-business-process-cooperation-04.bmp"
-    - "spec/architecture/views/B-01-information-structure.bmp"
-    - "spec/architecture/views/B-01-motivation.bmp"
-    - "spec/architecture/views/B-01-organization.bmp"
-    - "spec/architecture/views/B-01-requirements-realization.bmp"
-    - "spec/architecture/views/B-01-service-realization.bmp"
-    - "spec/architecture/views/B-01-solution-concept.bmp"
-    - "spec/architecture/views/B-01-technology-usage.bmp"
-    - "spec/architecture/views/B-01-technology.bmp"
+    - "spec/architecture/views/B-01-application-cooperation.png"
+    - "spec/architecture/views/B-01-application-structure.png"
+    - "spec/architecture/views/B-01-application-usage.png"
+    - "spec/architecture/views/B-01-business-process-cooperation-01.png"
+    - "spec/architecture/views/B-01-business-process-cooperation-02.png"
+    - "spec/architecture/views/B-01-business-process-cooperation-03.png"
+    - "spec/architecture/views/B-01-business-process-cooperation-04.png"
+    - "spec/architecture/views/B-01-information-structure.png"
+    - "spec/architecture/views/B-01-motivation.png"
+    - "spec/architecture/views/B-01-organization.png"
+    - "spec/architecture/views/B-01-requirements-realization.png"
+    - "spec/architecture/views/B-01-service-realization.png"
+    - "spec/architecture/views/B-01-solution-concept.png"
+    - "spec/architecture/views/B-01-technology-usage.png"
+    - "spec/architecture/views/B-01-technology.png"
   reviewed_by: null
 
 views:
-  - { code: "MOT", viewpoint: "Motivation", image_path: "spec/architecture/views/B-01-motivation.bmp" }
-  - { code: "REQ", viewpoint: "Requirements Realization", image_path: "spec/architecture/views/B-01-requirements-realization.bmp" }
-  - { code: "ORG", viewpoint: "Organization", image_path: "spec/architecture/views/B-01-organization.bmp" }
-  - { code: "SC", viewpoint: "Solution Concept", image_path: "spec/architecture/views/B-01-solution-concept.bmp" }
-  - { code: "BPC01", viewpoint: "Business Process Cooperation - BPC01 Správa pobytu hosťa", image_path: "spec/architecture/views/B-01-business-process-cooperation-01.bmp" }
-  - { code: "BPC02", viewpoint: "Business Process Cooperation - BPC02 Servis a údržba izby", image_path: "spec/architecture/views/B-01-business-process-cooperation-02.bmp" }
-  - { code: "BPC03", viewpoint: "Business Process Cooperation - BPC03 Správa cien", image_path: "spec/architecture/views/B-01-business-process-cooperation-03.bmp" }
-  - { code: "BPC04", viewpoint: "Business Process Cooperation - BPC04 Správa reštauračných služieb", image_path: "spec/architecture/views/B-01-business-process-cooperation-04.bmp" }
-  - { code: "AU", viewpoint: "Application Usage", image_path: "spec/architecture/views/B-01-application-usage.bmp" }
-  - { code: "AST", viewpoint: "Application Structure", image_path: "spec/architecture/views/B-01-application-structure.bmp" }
-  - { code: "ACO", viewpoint: "Application Cooperation", image_path: "spec/architecture/views/B-01-application-cooperation.bmp" }
-  - { code: "SR", viewpoint: "Service Realization", image_path: "spec/architecture/views/B-01-service-realization.bmp" }
-  - { code: "IS", viewpoint: "Information Structure", image_path: "spec/architecture/views/B-01-information-structure.bmp" }
-  - { code: "TECH", viewpoint: "Technology", image_path: "spec/architecture/views/B-01-technology.bmp" }
-  - { code: "TU", viewpoint: "Technology Usage", image_path: "spec/architecture/views/B-01-technology-usage.bmp" }
+  - { code: "MOT", viewpoint: "Motivation", image_path: "spec/architecture/views/B-01-motivation.png" }
+  - { code: "REQ", viewpoint: "Requirements Realization", image_path: "spec/architecture/views/B-01-requirements-realization.png" }
+  - { code: "ORG", viewpoint: "Organization", image_path: "spec/architecture/views/B-01-organization.png" }
+  - { code: "SC", viewpoint: "Solution Concept", image_path: "spec/architecture/views/B-01-solution-concept.png" }
+  - { code: "BPC01", viewpoint: "Business Process Cooperation - BPC01 Správa pobytu hosťa", image_path: "spec/architecture/views/B-01-business-process-cooperation-01.png" }
+  - { code: "BPC02", viewpoint: "Business Process Cooperation - BPC02 Servis a údržba izby", image_path: "spec/architecture/views/B-01-business-process-cooperation-02.png" }
+  - { code: "BPC03", viewpoint: "Business Process Cooperation - BPC03 Správa cien", image_path: "spec/architecture/views/B-01-business-process-cooperation-03.png" }
+  - { code: "BPC04", viewpoint: "Business Process Cooperation - BPC04 Správa reštauračných služieb", image_path: "spec/architecture/views/B-01-business-process-cooperation-04.png" }
+  - { code: "AU", viewpoint: "Application Usage", image_path: "spec/architecture/views/B-01-application-usage.png" }
+  - { code: "AST", viewpoint: "Application Structure", image_path: "spec/architecture/views/B-01-application-structure.png" }
+  - { code: "ACO", viewpoint: "Application Cooperation", image_path: "spec/architecture/views/B-01-application-cooperation.png" }
+  - { code: "SR", viewpoint: "Service Realization", image_path: "spec/architecture/views/B-01-service-realization.png" }
+  - { code: "IS", viewpoint: "Information Structure", image_path: "spec/architecture/views/B-01-information-structure.png" }
+  - { code: "TECH", viewpoint: "Technology", image_path: "spec/architecture/views/B-01-technology.png" }
+  - { code: "TU", viewpoint: "Technology Usage", image_path: "spec/architecture/views/B-01-technology-usage.png" }
 
 elements:
   # ---------- Motivation: Stakeholders ----------

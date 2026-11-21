@@ -34,91 +34,91 @@ authoritative:
 
 supporting:
   architecture_views:
-    - path: "spec/architecture/views/B-01-application-cooperation.bmp"
+    - path: "spec/architecture/views/B-01-application-cooperation.png"
       viewpoint: "Application Cooperation"
       model_baseline: "B-01"
       status: "draft"
       reviewed_by: null
 
-    - path: "spec/architecture/views/B-01-application-structure.bmp"
+    - path: "spec/architecture/views/B-01-application-structure.png"
       viewpoint: "Application Structure"
       model_baseline: "B-01"
       status: "draft"
       reviewed_by: null
 
-    - path: "spec/architecture/views/B-01-application-usage.bmp"
+    - path: "spec/architecture/views/B-01-application-usage.png"
       viewpoint: "Application Usage"
       model_baseline: "B-01"
       status: "draft"
       reviewed_by: null
 
-    - path: "spec/architecture/views/B-01-business-process-cooperation-01.bmp"
+    - path: "spec/architecture/views/B-01-business-process-cooperation-01.png"
       viewpoint: "Business Process Cooperation 01"
       model_baseline: "B-01"
       status: "draft"
       reviewed_by: null
 
-    - path: "spec/architecture/views/B-01-business-process-cooperation-02.bmp"
+    - path: "spec/architecture/views/B-01-business-process-cooperation-02.png"
       viewpoint: "Business Process Cooperation 02"
       model_baseline: "B-01"
       status: "draft"
       reviewed_by: null
 
-    - path: "spec/architecture/views/B-01-business-process-cooperation-03.bmp"
+    - path: "spec/architecture/views/B-01-business-process-cooperation-03.png"
       viewpoint: "Business Process Cooperation 03"
       model_baseline: "B-01"
       status: "draft"
       reviewed_by: null
 
-    - path: "spec/architecture/views/B-01-business-process-cooperation-04.bmp"
+    - path: "spec/architecture/views/B-01-business-process-cooperation-04.png"
       viewpoint: "Business Process Cooperation 04"
       model_baseline: "B-01"
       status: "draft"
       reviewed_by: null
 
-    - path: "spec/architecture/views/B-01-information-structure.bmp"
+    - path: "spec/architecture/views/B-01-information-structure.png"
       viewpoint: "Information Structure"
       model_baseline: "B-01"
       status: "draft"
       reviewed_by: null
 
-    - path: "spec/architecture/views/B-01-motivation.bmp"
+    - path: "spec/architecture/views/B-01-motivation.png"
       viewpoint: "Motivation"
       model_baseline: "B-01"
       status: "draft"
       reviewed_by: null
 
-    - path: "spec/architecture/views/B-01-organization.bmp"
+    - path: "spec/architecture/views/B-01-organization.png"
       viewpoint: "Organization"
       model_baseline: "B-01"
       status: "draft"
       reviewed_by: null
 
-    - path: "spec/architecture/views/B-01-requirements-realization.bmp"
+    - path: "spec/architecture/views/B-01-requirements-realization.png"
       viewpoint: "Requirements Realization"
       model_baseline: "B-01"
       status: "draft"
       reviewed_by: null
 
-    - path: "spec/architecture/views/B-01-service-realization.bmp"
+    - path: "spec/architecture/views/B-01-service-realization.png"
       viewpoint: "Service Realization"
       model_baseline: "B-01"
       status: "draft"
       reviewed_by: null
 
-    - path: "spec/architecture/views/B-01-solution-concept.bmp"
+    - path: "spec/architecture/views/B-01-solution-concept.png"
       viewpoint: "Solution Concept"
       model_baseline: "B-01"
       status: "draft"
       reviewed_by: null
 
-    - path: "spec/architecture/views/B-01-technology-usage.bmp"
+    - path: "spec/architecture/views/B-01-technology-usage.png"
       viewpoint: "Technology Usage"
       model_baseline: "B-01"
       status: "draft"
       reviewed_by: null
 
-    - path: "spec/architecture/views/B-01-technology.bmp"
+    - path: "spec/architecture/views/B-01-technology.png"
       viewpoint: "Technology"
       model_baseline: "B-01"
       status: "draft"
