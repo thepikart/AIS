@@ -1,0 +1,604 @@
+architecture_context:
+  baseline: "B-01"
+  status: "draft"
+  prepared_from:
+    - "spec/architecture/views/B-01-application-cooperation.bmp"
+    - "spec/architecture/views/B-01-application-structure.bmp"
+    - "spec/architecture/views/B-01-application-usage.bmp"
+    - "spec/architecture/views/B-01-business-process-cooperation-01.bmp"
+    - "spec/architecture/views/B-01-business-process-cooperation-02.bmp"
+    - "spec/architecture/views/B-01-business-process-cooperation-03.bmp"
+    - "spec/architecture/views/B-01-business-process-cooperation-04.bmp"
+    - "spec/architecture/views/B-01-information-structure.bmp"
+    - "spec/architecture/views/B-01-motivation.bmp"
+    - "spec/architecture/views/B-01-organization.bmp"
+    - "spec/architecture/views/B-01-requirements-realization.bmp"
+    - "spec/architecture/views/B-01-service-realization.bmp"
+    - "spec/architecture/views/B-01-solution-concept.bmp"
+    - "spec/architecture/views/B-01-technology-usage.bmp"
+    - "spec/architecture/views/B-01-technology.bmp"
+  reviewed_by: null
+
+views:
+  - { code: "MOT", viewpoint: "Motivation", image_path: "spec/architecture/views/B-01-motivation.bmp" }
+  - { code: "REQ", viewpoint: "Requirements Realization", image_path: "spec/architecture/views/B-01-requirements-realization.bmp" }
+  - { code: "ORG", viewpoint: "Organization", image_path: "spec/architecture/views/B-01-organization.bmp" }
+  - { code: "SC", viewpoint: "Solution Concept", image_path: "spec/architecture/views/B-01-solution-concept.bmp" }
+  - { code: "BPC01", viewpoint: "Business Process Cooperation - BPC01 Správa pobytu hosťa", image_path: "spec/architecture/views/B-01-business-process-cooperation-01.bmp" }
+  - { code: "BPC02", viewpoint: "Business Process Cooperation - BPC02 Servis a údržba izby", image_path: "spec/architecture/views/B-01-business-process-cooperation-02.bmp" }
+  - { code: "BPC03", viewpoint: "Business Process Cooperation - BPC03 Správa cien", image_path: "spec/architecture/views/B-01-business-process-cooperation-03.bmp" }
+  - { code: "BPC04", viewpoint: "Business Process Cooperation - BPC04 Správa reštauračných služieb", image_path: "spec/architecture/views/B-01-business-process-cooperation-04.bmp" }
+  - { code: "AU", viewpoint: "Application Usage", image_path: "spec/architecture/views/B-01-application-usage.bmp" }
+  - { code: "AST", viewpoint: "Application Structure", image_path: "spec/architecture/views/B-01-application-structure.bmp" }
+  - { code: "ACO", viewpoint: "Application Cooperation", image_path: "spec/architecture/views/B-01-application-cooperation.bmp" }
+  - { code: "SR", viewpoint: "Service Realization", image_path: "spec/architecture/views/B-01-service-realization.bmp" }
+  - { code: "IS", viewpoint: "Information Structure", image_path: "spec/architecture/views/B-01-information-structure.bmp" }
+  - { code: "TECH", viewpoint: "Technology", image_path: "spec/architecture/views/B-01-technology.bmp" }
+  - { code: "TU", viewpoint: "Technology Usage", image_path: "spec/architecture/views/B-01-technology-usage.bmp" }
+
+elements:
+  # ---------- Motivation: Stakeholders ----------
+  - { id: "STK-ApiIntegracie", name: "API integrácie", type: "Stakeholder", views: [MOT] }
+  - { id: "STK-FinancneOddelenie", name: "Finančné oddelenie", type: "Stakeholder", views: [MOT] }
+  - { id: "STK-HotelManagement", name: "Hotel - management", type: "Stakeholder", views: [MOT] }
+  - { id: "STK-ITSupport", name: "IT support", type: "Stakeholder", views: [MOT] }
+  - { id: "STK-RecepciaZamestnanci", name: "Recepcia - zamestnanci", type: "Stakeholder", views: [MOT] }
+  - { id: "STK-UdrzbaZamestnanci", name: "Údržba - zamestnanci", type: "Stakeholder", views: [MOT] }
+  - { id: "STK-StatnaSprava", name: "Štátna správa", type: "Stakeholder", views: [MOT] }
+
+  # ---------- Motivation: Drivers ----------
+  - { id: "DRV-DanovaEvidencia", name: "Daňová evidencia", type: "Driver", views: [MOT] }
+  - { id: "DRV-EfektivitaPrevadzky", name: "Efektivita prevádzky", type: "Driver", views: [MOT] }
+  - { id: "DRV-Fakturacia", name: "Fakturácia", type: "Driver", views: [MOT] }
+  - { id: "DRV-MaximalnyZisk", name: "Maximálny zisk", type: "Driver", views: [MOT] }
+  - { id: "DRV-PrehladRezervacii", name: "Prehľad rezervácií", type: "Driver", views: [MOT] }
+  - { id: "DRV-RychlyCheckIn", name: "Rýchly check-in", type: "Driver", views: [MOT] }
+  - { id: "DRV-SpravaUloh", name: "Správa úloh", type: "Driver", views: [MOT] }
+  - { id: "DRV-StabilitaSystemu", name: "Stabilita systému", type: "Driver", views: [MOT] }
+  - { id: "DRV-StavIzieb", name: "Stav izieb", type: "Driver", views: [MOT] }
+  - { id: "DRV-Synchronizacia", name: "Synchronizácia", type: "Driver", views: [MOT] }
+
+  # ---------- Motivation: Assessments ----------
+  - { id: "ASM-ChybovostManualnehoVystavovania", name: "Chybovosť manuálneho vystavovania", type: "Assessment", views: [MOT] }
+  - { id: "ASM-ChybajucaEvidenciaPoziadaviek", name: "Chýbajúca evidencia požiadaviek", type: "Assessment", views: [MOT] }
+  - { id: "ASM-ChybajuceOTARozhrania", name: "Chýbajúce OTA rozhrania", type: "Assessment", views: [MOT] }
+  - { id: "ASM-DuplicitaPrace", name: "Duplicita práce", type: "Assessment", views: [MOT] }
+  - { id: "ASM-ManualneZadavanieProcesov", name: "Manuálne zadávanie procesov", type: "Assessment", views: [MOT] }
+  - { id: "ASM-NeaktualizovanyStavIzieb", name: "Neaktualizovaný stav izieb", type: "Assessment", views: [MOT] }
+  - { id: "ASM-Overbooking", name: "Overbooking", type: "Assessment", views: [MOT] }
+  - { id: "ASM-PomalaIdentifikaciaRezervacii", name: "Pomalá identifikácia rezervácií", type: "Assessment", views: [MOT] }
+  - { id: "ASM-PomaleParovaniePlatieb", name: "Pomalé párovanie platieb", type: "Assessment", views: [MOT] }
+  - { id: "ASM-RizikoNeplneniaLegislativy", name: "Riziko neplnenia legislatívy", type: "Assessment", views: [MOT] }
+  - { id: "ASM-VysokeProvizie", name: "Vysoké provízie sprostredkovateľom", type: "Assessment", views: [MOT] }
+  - { id: "ASM-ZlaKomunikaciaSRecepciou", name: "Zlá komunikácia s recepciou", type: "Assessment", views: [MOT] }
+  - { id: "ASM-CasteVypadky", name: "Časté výpadky", type: "Assessment", views: [MOT] }
+
+  # ---------- Motivation: Principle ----------
+  - { id: "PRC-AutomatizovaneProcesyAUlohy", name: "Automatizované procesy a úlohy", type: "Principle", views: [MOT] }
+
+  # ---------- Motivation: Goals ----------
+  - { id: "G-AutomatickeParovaniePlatieb", name: "Automatické párovanie platieb", type: "Goal", views: [MOT, SC] }
+  - { id: "G-AutomatizaciaHotelovychProcesov", name: "Automatizácia hotelových procesov", type: "Goal", views: [MOT] }
+  - { id: "G-AutomatizaciaVyplnaniaUdajov", name: "Automatizácia vypĺňania údajov", type: "Goal", views: [MOT, SC] }
+  - { id: "G-CentralizaciaUdajovAUloh", name: "Centralizácia údajov a úloh", type: "Goal", views: [MOT, SC] }
+  - { id: "G-DigitalnyZoznamUloh", name: "Digitálny zoznam úloh a požiadaviek", type: "Goal", views: [MOT, SC] }
+  - { id: "G-EvidenciaFakturSFS", name: "Evidencia faktúr s FS", type: "Goal", views: [MOT, SC] }
+  - { id: "G-IntegrovanaNonstopPodpora", name: "Integrovaná nonstop podpora", type: "Goal", views: [MOT] }
+  - { id: "G-IntegraciaSExternymiRozhraniami", name: "Integrácia s externými rozhraniami", type: "Goal", views: [MOT, SC] }
+  - { id: "G-OptimalizaciaCienAVynosov", name: "Optimalizácia cien a výnosov", type: "Goal", views: [MOT, SC] }
+  - { id: "G-PrehladBlokovanychAObsadenychIzieb", name: "Prehľad blokovaných a obsadených izieb", type: "Goal", views: [MOT, SC] }
+  - { id: "G-PriamePrepojenieOddeleni", name: "Priame prepojenie oddelení", type: "Goal", views: [MOT, SC] }
+  - { id: "G-RealTimePrehladStavuIzieb", name: "Real-time prehľad stavu izieb", type: "Goal", views: [MOT, SC] }
+  - { id: "G-ZrychleneVyhladavacieProcesy", name: "Zrýchlené vyhľadávacie procesy", type: "Goal", views: [MOT, SC] }
+
+  # ---------- Motivation: Requirements ----------
+  - { id: "R-AutomatickaAktualizaciaStavuIzby", name: "Automatická aktualizácia stavu izby", type: "Requirement", views: [MOT, REQ] }
+  - { id: "R-AutomatickeVystavovanieFaktur", name: "Automatické vystavovanie faktúr z údajov", type: "Requirement", views: [MOT, REQ] }
+  - { id: "R-CentralizovanyMonitorovaciATicketSystem", name: "Centralizovaný monitorovací a ticket systém", type: "Requirement", views: [MOT, REQ] }
+  - { id: "R-EvidenciaServisnychTicketov", name: "Evidencia servisných ticketov", type: "Requirement", views: [MOT, REQ] }
+  - { id: "R-IntegraciaBankovychVypisov", name: "Integrácia bankových výpisov", type: "Requirement", views: [MOT, REQ] }
+  - { id: "R-InteraktivnyKalendarObsadenosti", name: "Interaktívny kalendár obsadenosti", type: "Requirement", views: [MOT, REQ] }
+  - { id: "R-KomplexneVyhladavacieMoznosti", name: "Komplexné vyhľadávacie možnosti", type: "Requirement", views: [MOT, REQ] }
+  - { id: "R-NastrojNaFlexibilnuSpravuCennikov", name: "Nástroj na flexibilnú správu cenníkov", type: "Requirement", views: [MOT, REQ] }
+  - { id: "R-PrepojenieAktualizacieUlohMedziOddeleniami", name: "Prepojenie aktualizácie úloh medzi oddeleniami", type: "Requirement", views: [MOT, REQ] }
+  - { id: "R-PrepojenieSoStatnymPortalomEFaktur", name: "Prepojenie so štátnym portálom e-faktúr", type: "Requirement", views: [MOT, REQ] }
+  - { id: "R-RealTimeAktualizaciaUloh", name: "Real-time aktualizácia úloh", type: "Requirement", views: [MOT, REQ] }
+  - { id: "R-RESTAPIRozhranie", name: "REST API rozhranie", type: "Requirement", views: [MOT, REQ] }
+
+  # ---------- Organization ----------
+  - { id: "ACT-NasaOrganizacia", name: "Naša organizácia", type: "Business Actor", views: [ORG] }
+  - { id: "ACT-Financie", name: "Financie", type: "Business Actor", views: [ORG] }
+  - { id: "ACT-PredajAMarketing", name: "Predaj a marketing", type: "Business Actor", views: [ORG] }
+  - { id: "ACT-VyvojATechnologie", name: "Vývoj a technológie", type: "Business Actor", views: [ORG] }
+  - { id: "ROLE-FinancnyManazer", name: "Finančný manažér", type: "Business Role", views: [ORG] }
+  - { id: "ROLE-ManazerZmluv", name: "Manažér zmlúv", type: "Business Role", views: [ORG] }
+  - { id: "ROLE-Pravnik", name: "Právnik", type: "Business Role", views: [ORG] }
+  - { id: "ROLE-Uctovnik", name: "Účtovník", type: "Business Role", views: [ORG] }
+  - { id: "ROLE-MarketingovySpecialista", name: "Marketingový špecialista", type: "Business Role", views: [ORG] }
+  - { id: "ROLE-ObchodnyManazer", name: "Obchodný manažér", type: "Business Role", views: [ORG] }
+  - { id: "ROLE-ObchodnyZastupca", name: "Obchodný zástupca", type: "Business Role", views: [ORG] }
+  - { id: "ROLE-FrontendBackendVyvojar", name: "Frontend / backend vývojár", type: "Business Role", views: [ORG] }
+  - { id: "ROLE-ManazerAPIAIntegracii", name: "Manažér pre API a integrácie", type: "Business Role", views: [ORG] }
+  - { id: "ROLE-SystemovyArchitekt", name: "Systémový architekt", type: "Business Role", views: [ORG] }
+  - { id: "ROLE-VyvojarSoftveru", name: "Vývojár softvéru", type: "Business Role", views: [ORG] }
+  - { id: "ROLE-DevOpsCloudInzinier", name: "DevOps / Cloud inžinier", type: "Business Role", views: [ORG], note: "Doplnené podľa obrázka Organization View; v .md exporte chýbalo." }
+
+  # ---------- Business actors (hotel side) ----------
+  - { id: "ACT-HotelovyManazer", name: "Hotelový manažér", type: "Business Actor", views: [SC, BPC03, SR] }
+  - { id: "ACT-PracovnikUdrzby", name: "Pracovník údržby", type: "Business Actor", views: [SC, BPC02, SR] }
+  - { id: "ACT-Recepcny", name: "Recepčný", type: "Business Actor", views: [SC, BPC01, BPC02, SR] }
+  - { id: "ACT-UctovnikFinancnyPracovnik", name: "Účtovník / finančný pracovník", type: "Business Actor", views: [SC, BPC01, BPC04, SR] }
+  - { id: "ACT-OTA", name: "OTA", type: "Business Actor", views: [BPC01, BPC03, SR] }
+  - { id: "ACT-StatnaSpravaActor", name: "Štátna správa", type: "Business Actor", views: [BPC01, SR] }
+  - { id: "ACT-ObsluhaRestauracie", name: "Obsluha reštaurácie", type: "Business Actor", views: [BPC04, SR] }
+
+  # ---------- Business processes ----------
+  - { id: "BP-CheckIn", name: "Check-in", type: "Business Process", views: [BPC01, SR] }
+  - { id: "BP-CheckOut", name: "Check-out", type: "Business Process", views: [BPC01, SR] }
+  - { id: "BP-PrijatieRezervacie", name: "Prijatie rezervácie", type: "Business Process", views: [BPC01, SR] }
+  - { id: "BP-SpravaPobytuHosta", name: "Správa pobytu hosťa", type: "Business Process", views: [BPC01, AU] }
+  - { id: "BP-VyuctovanieAFakturacia", name: "Vyúčtovanie a fakturácia", type: "Business Process", views: [BPC01, BPC04, AU, SR], note: "V SR obrázku sa zobrazuje dvakrát (riadok reštaurácie aj riadok pobytu); potvrdiť, že ide o ten istý element." }
+  - { id: "BP-AktualizaciaStavuIzby", name: "Aktualizácia stavu izby", type: "Business Process", views: [BPC02, AU, SR] }
+  - { id: "BP-RiesenieZiadavky", name: "Riešenie požiadavky", type: "Business Process", views: [BPC02, AU] }
+  - { id: "BP-VykonanieUdrzby", name: "Vykonanie údržby", type: "Business Process", views: [BPC02, AU, SR] }
+  - { id: "BP-ZaevidovaniePoziadavky", name: "Zaevidovanie požiadavky", type: "Business Process", views: [BPC02, SR] }
+  - { id: "BP-NastavenieCennika", name: "Nastavenie cenníka", type: "Business Process", views: [BPC03, SR] }
+  - { id: "BP-TvorbaCennika", name: "Tvorba cenníka", type: "Business Process", views: [BPC03, AU] }
+  - { id: "BP-VyhodnotenieObsadenostiAVynosov", name: "Vyhodnotenie obsadenosti a výnosov", type: "Business Process", views: [BPC03, AU, SR] }
+  - { id: "BP-ZverejnenieCien", name: "Zverejnenie cien", type: "Business Process", views: [BPC03, SR] }
+  - { id: "BP-EvidenciaSpotreby", name: "Evidencia spotreby", type: "Business Process", views: [BPC04, AU, SR] }
+  - { id: "BP-SpravaRestauracie", name: "Správa reštaurácie", type: "Business Process", views: [BPC04] }
+  - { id: "BP-SpravaHotela", name: "Správa hotela", type: "Business Process", views: [AU] }
+
+  # ---------- Business services ----------
+  - { id: "BS-FakturaciaAZuctovanie", name: "Fakturácia a zúčtovanie", type: "Business Service", views: [BPC01, BPC04, SR] }
+  - { id: "BS-SpravaRezervacii", name: "Správa rezervácií", type: "Business Service", views: [BPC01, SR] }
+  - { id: "BS-SynchronizaciaSExternymiSystemami", name: "Synchronizácia s externými systémami", type: "Business Service", views: [BPC01, BPC03, SR] }
+  - { id: "BS-ServisAUdrzbaIzieb", name: "Servis a údržba izieb", type: "Business Service", views: [BPC02, SR] }
+  - { id: "BS-SpravaCien", name: "Správa cien", type: "Business Service", views: [BPC03, SR] }
+  - { id: "BS-SpravaRestauracnychSluzieb", name: "Správa reštauračných služieb", type: "Business Service", views: [BPC04, SR] }
+
+  # ---------- Business events ----------
+  - { id: "BE-PobytUzavretyAVyuctovany", name: "Pobyt uzavretý a vyúčtovaný", type: "Business Event", views: [BPC01, SR] }
+  - { id: "BE-ZiadostORezervaciu", name: "Žiadosť o rezerváciu", type: "Business Event", views: [BPC01, SR] }
+  - { id: "BE-IzbaPripravenaNaUbytovanie", name: "Izba pripravená na ubytovanie", type: "Business Event", views: [BPC02, SR] }
+  - { id: "BE-PoziadavkaNahlasena", name: "Požiadavka nahlásená", type: "Business Event", views: [BPC02, SR] }
+  - { id: "BE-NoveCeny", name: "Nové ceny", type: "Business Event", views: [BPC03, SR] }
+  - { id: "BE-PotrebaZmenyCien", name: "Potreba zmeny cien", type: "Business Event", views: [BPC03, SR] }
+  - { id: "BE-Objednavka", name: "Objednávka", type: "Business Event", views: [BPC04, SR] }
+  - { id: "BE-SpotrebaVyuctovana", name: "Spotreba vyúčtovaná", type: "Business Event", views: [BPC04, SR] }
+
+  # ---------- Business objects ----------
+  - { id: "BO-Faktura", name: "Faktúra", type: "Business Object", views: [BPC01, BPC04, AU, IS] }
+  - { id: "BO-HlasenieSpobytu", name: "Hlásenie pobytu", type: "Business Object", views: [BPC01] }
+  - { id: "BO-Rezervacia", name: "Rezervácia", type: "Business Object", views: [BPC01, AU, IS] }
+  - { id: "BO-StavIzby", name: "Stav izby", type: "Business Object", views: [BPC01, BPC02, AU, IS] }
+  - { id: "BO-ServisnyTicket", name: "Servisný ticket", type: "Business Object", views: [BPC02, AU, IS] }
+  - { id: "BO-Cennik", name: "Cenník", type: "Business Object", views: [BPC03, AU, IS] }
+  - { id: "BO-ReportObsadenostiAVynosov", name: "Report obsadenosti a výnosov", type: "Business Object", views: [BPC03] }
+  - { id: "BO-Spotreba", name: "Spotreba", type: "Business Object", views: [BPC04, AU, IS] }
+
+  # ---------- Application components ----------
+  - { id: "AC-HotelovaAplikacia", name: "Hotelová aplikácia", type: "Application Component", views: [SC, AST, ACO, TU] }
+  - { id: "AC-FakturaciaAUctovnictvo", name: "Fakturácia a účtovníctvo", type: "Application Component", views: [SC, AU, AST, ACO, TU] }
+  - { id: "AC-IntegracnaBrana", name: "Integračná brána (API Gateway)", type: "Application Component", views: [SC, REQ, ACO, TU] }
+  - { id: "AC-ManazmentACenotvorba", name: "Manažment a cenotvorba (cenníky, výnosy, reporty)", type: "Application Component", views: [SC, AU, AST, ACO, TU] }
+  - { id: "AC-OTABookingKanaly", name: "OTA/booking kanály (externé služby)", type: "Application Component", views: [SC, AST, ACO] }
+  - { id: "AC-RecepciaARezervacie", name: "Recepcia a rezervácie", type: "Application Component", views: [SC, AU, AST, ACO, TU] }
+  - { id: "AC-UdrzbaAServis", name: "Údržba a servis", type: "Application Component", views: [SC, AU, AST, ACO, TU] }
+  - { id: "AC-StatnyPortalEFaktur", name: "Štátny portál e-faktúr (Externé služby)", type: "Application Component", views: [SC, AST, ACO] }
+  - { id: "AC-EvidenciaSpotreby", name: "Evidencia Spotreby", type: "Application Component", views: [AU, AST, ACO, TU] }
+  - { id: "AC-PlatobnyTerminal", name: "Platobný terminál", type: "Application Component", views: [AU, AST, ACO, TU] }
+  - { id: "AC-BookingAplikacia", name: "Booking aplikácia", type: "Application Component", views: [ACO] }
+
+  # ---------- Application collaborations / groupings / locations ----------
+  - { id: "ACOL-AktualnyStavIzieb", name: "Aktuálny stav izieb", type: "Application Collaboration", views: [SC, AST] }
+  - { id: "ACOL-Administrativa", name: "Administratíva", type: "Application Collaboration", views: [AST], note: "V exporte má názov s koncovou medzerou." }
+  - { id: "ACOL-ExterneSluzby", name: "Externé služby", type: "Application Collaboration", views: [AST] }
+  - { id: "ACOL-RestauracneSluzby", name: "Reštauračné služby", type: "Application Collaboration", views: [AST] }
+  - { id: "GRP-HotelioveSluzby", name: "Hotelové služby", type: "Grouping", views: [ACO] }
+  - { id: "GRP-RestauracneSluzby", name: "Reštauračné služby", type: "Grouping", views: [ACO] }
+  - { id: "GRP-JednotnySystem", name: "Jednotný systém", type: "Grouping", views: [AU] }
+  - { id: "LOC-Hotel", name: "Hotel", type: "Location", views: [ACO, TECH, TU] }
+  - { id: "LOC-Kancelaria", name: "Kancelária", type: "Location", views: [ACO] }
+
+  # ---------- Application interfaces ----------
+  - { id: "AI-RecepcneRozhranie", name: "Recepčné rozhranie", type: "Application Interface", views: [AU, AST] }
+  - { id: "AI-RozhranieRestauracnehoSystemu", name: "Rozhranie reštauračného systému", type: "Application Interface", views: [AU, AST] }
+  - { id: "AI-RozhranieTerminalu", name: "Rozhranie terminálu", type: "Application Interface", views: [AU, AST] }
+
+  # ---------- Application services ----------
+  - { id: "AS-ParovaniePlatieb", name: "Párovanie platieb", type: "Application Service", views: [SC, AU, SR, REQ] }
+  - { id: "AS-SpravaCennikovAOptimalizaciaCien", name: "Správa cenníkov a optimalizácia cien", type: "Application Service", views: [SC, AU, SR, REQ] }
+  - { id: "AS-SpravaRezervaciiACheckIn", name: "Správa rezervácií a check-in", type: "Application Service", views: [SC, AU, SR, REQ] }
+  - { id: "AS-SpravaSpotreby", name: "Správa spotreby", type: "Application Service", views: [AU, SR] }
+  - { id: "AS-SpravaUlohAPoziadaviekUdrzby", name: "Správa úloh a požiadaviek údržby", type: "Application Service", views: [SC, AU, SR, REQ] }
+  - { id: "AS-VyhladavanieRezervacii", name: "Vyhľadávanie rezervácií", type: "Application Service", views: [SC, AU, SR, REQ] }
+  - { id: "AS-AutomatickaFakturacia", name: "Automatická fakturácia", type: "Application Service", views: [SC, SR, REQ] }
+  - { id: "AS-RealTimeStavIzieb", name: "Real-time stav izieb", type: "Application Service", views: [SC, SR, REQ] }
+  - { id: "AS-RESTAPISluzba", name: "REST API služba", type: "Application Service", views: [SC, SR, REQ] }
+  - { id: "AS-ServisneTickety", name: "Servisné tickety", type: "Application Service", views: [SC, SR, REQ] }
+
+  # ---------- Data objects ----------
+  - { id: "DO-CennikATarify", name: "Cenník a tarify", type: "Data Object", views: [AST, IS] }
+  - { id: "DO-DanovyVykaz", name: "Daňový výkaz", type: "Data Object", views: [AST, IS] }
+  - { id: "DO-ExternaObjednavka", name: "Externá objednávka", type: "Data Object", views: [AST] }
+  - { id: "DO-KonzumnyListok", name: "Konzumný lístok", type: "Data Object", views: [AST, IS] }
+  - { id: "DO-ProfilHosta", name: "Profil hosťa", type: "Data Object", views: [AST, IS] }
+  - { id: "DO-StavIzby", name: "Stav izby", type: "Data Object", views: [AST, IS], note: "Rovnaký názov ako BO-StavIzby; v modeli ide o samostatný element (DataObject vs BusinessObject)." }
+  - { id: "DO-VynosovyReport", name: "Výnosový report", type: "Data Object", views: [AST, IS] }
+  - { id: "DO-ZaznamRezervacie", name: "Záznam rezervácie", type: "Data Object", views: [AST, IS] }
+  - { id: "DO-UdrzbovaPoziadavka", name: "Údržbová požiadavka", type: "Data Object", views: [AST, IS] }
+  - { id: "DO-UctovnyDoklad", name: "Účtovný doklad", type: "Data Object", views: [AST, IS] }
+
+  # ---------- Information Structure: Meaning / Artifact ----------
+  - { id: "MEAN-FinancnePohladavky", name: "Finančné pohľadávky", type: "Meaning", views: [IS] }
+  - { id: "MEAN-Kapacity", name: "Kapacity", type: "Meaning", views: [IS] }
+  - { id: "MEAN-PoskytnutUbytovanie", name: "Poskytnúť ubytovanie", type: "Meaning", views: [IS] }
+  - { id: "ART-FinancialDb", name: "financial.db", type: "Artifact", views: [IS, TECH] }
+  - { id: "ART-GuestsDb", name: "guests.db", type: "Artifact", views: [IS, TECH] }
+  - { id: "ART-HotelDb", name: "hotel.db", type: "Artifact", views: [IS, TECH] }
+  - { id: "ART-ReportPdf", name: "report.pdf", type: "Artifact", views: [IS, TECH] }
+
+  # ---------- Technology ----------
+  - { id: "NODE-CloudPlatform", name: "Cloudová platforma (SaaS)", type: "Node", views: [TECH, TU] }
+  - { id: "NODE-AplikacnyServer", name: "Aplikačný server", type: "Node", views: [TECH, TU] }
+  - { id: "NODE-DatabazovyServer", name: "Databázový server", type: "Node", views: [TECH, TU] }
+  - { id: "NODE-UlozisteZalohADokumentov", name: "Úložisko záloh a dokumentov", type: "Node", views: [TECH, TU] }
+  - { id: "NODE-BankovySystem", name: "Bankový systém", type: "Node", views: [TECH] }
+  - { id: "NODE-ServerPortaluEFaktur", name: "Server portálu e-faktúr", type: "Node", views: [TECH] }
+  - { id: "NODE-ServeryOTAKanalov", name: "Servery OTA kanálov", type: "Node", views: [TECH] }
+  - { id: "DEV-PCKancelarie", name: "PC kancelárie", type: "Device", views: [TECH] }
+  - { id: "DEV-PCRecepcie", name: "PC recepcie", type: "Device", views: [TECH] }
+  - { id: "DEV-PokladnaRestauracie", name: "Pokladňa reštaurácie", type: "Device", views: [TECH] }
+  - { id: "DEV-POSPlatobnyTerminal", name: "POS platobný terminál", type: "Device", views: [TECH, TU] }
+  - { id: "DEV-TabletUdrzby", name: "Tablet údržby", type: "Device", views: [TECH] }
+  - { id: "NET-HotelovaLanWifi", name: "Hotelová LAN / Wi-Fi", type: "Communication Network", views: [TECH] }
+  - { id: "NET-Internet", name: "Internet", type: "Communication Network", views: [TECH] }
+  - { id: "SSW-Docker", name: "Docker (kontajnery)", type: "System Software", views: [TECH] }
+  - { id: "SSW-LinuxOS", name: "Linux OS", type: "System Software", views: [TECH] }
+  - { id: "SSW-MonitorovaciSystem", name: "Monitorovací systém", type: "System Software", views: [TECH, TU] }
+  - { id: "SSW-NGINX", name: "NGINX (API Gateway)", type: "System Software", views: [TECH, TU] }
+  - { id: "SSW-PostgreSQL", name: "PostgreSQL DBMS", type: "System Software", views: [TECH] }
+  - { id: "TI-HTTPSWebRozhranie", name: "HTTPS webové rozhranie", type: "Technology Interface", views: [TECH] }
+  - { id: "TI-RESTAPIHTTPS", name: "REST API (HTTPS)", type: "Technology Interface", views: [TECH] }
+  - { id: "TS-APIKomunikacia", name: "API komunikácia", type: "Technology Service", views: [TECH, TU] }
+  - { id: "TS-DatabazovaSluzba", name: "Databázová služba", type: "Technology Service", views: [TECH, TU] }
+  - { id: "TS-HostingAplikacie", name: "Hosting aplikácie", type: "Technology Service", views: [TECH, TU] }
+  - { id: "TS-MonitoringSystemu", name: "Monitoring systému", type: "Technology Service", views: [REQ, TECH, TU] }
+  - { id: "TS-ZalohovanieDat", name: "Zálohovanie dát", type: "Technology Service", views: [TECH, TU] }
+  - { id: "TS-SpracovanieKartovychPlatieb", name: "Spracovanie kartových platieb", type: "Technology Service", views: [TU] }
+
+relationship_notes:
+  # ===== MOT: Motivation =====
+  - { source: "STK-ApiIntegracie", type: "Association", target: "DRV-Synchronizacia", views: [MOT] }
+  - { source: "ASM-ChybovostManualnehoVystavovania", type: "Association", target: "G-AutomatizaciaVyplnaniaUdajov", views: [MOT] }
+  - { source: "ASM-ChybajucaEvidenciaPoziadaviek", type: "Association", target: "G-DigitalnyZoznamUloh", views: [MOT] }
+  - { source: "ASM-ChybajuceOTARozhrania", type: "Association", target: "G-IntegraciaSExternymiRozhraniami", views: [MOT] }
+  - { source: "DRV-DanovaEvidencia", type: "Association", target: "ASM-RizikoNeplneniaLegislativy", views: [MOT] }
+  - { source: "ASM-DuplicitaPrace", type: "Association", target: "G-CentralizaciaUdajovAUloh", views: [MOT] }
+  - { source: "DRV-EfektivitaPrevadzky", type: "Association", target: "ASM-DuplicitaPrace", views: [MOT] }
+  - { source: "DRV-EfektivitaPrevadzky", type: "Association", target: "ASM-ManualneZadavanieProcesov", views: [MOT] }
+  - { source: "DRV-Fakturacia", type: "Association", target: "ASM-ChybovostManualnehoVystavovania", views: [MOT] }
+  - { source: "DRV-Fakturacia", type: "Association", target: "ASM-PomaleParovaniePlatieb", views: [MOT] }
+  - { source: "STK-FinancneOddelenie", type: "Association", target: "DRV-Fakturacia", views: [MOT] }
+  - { source: "STK-HotelManagement", type: "Association", target: "DRV-EfektivitaPrevadzky", views: [MOT] }
+  - { source: "STK-HotelManagement", type: "Association", target: "DRV-MaximalnyZisk", views: [MOT] }
+  - { source: "STK-ITSupport", type: "Association", target: "DRV-StabilitaSystemu", views: [MOT] }
+  - { source: "ASM-ManualneZadavanieProcesov", type: "Association", target: "G-AutomatizaciaHotelovychProcesov", views: [MOT] }
+  - { source: "DRV-MaximalnyZisk", type: "Association", target: "ASM-VysokeProvizie", views: [MOT] }
+  - { source: "ASM-NeaktualizovanyStavIzieb", type: "Association", target: "G-RealTimePrehladStavuIzieb", views: [MOT] }
+  - { source: "ASM-Overbooking", type: "Association", target: "G-PrehladBlokovanychAObsadenychIzieb", views: [MOT] }
+  - { source: "ASM-PomalaIdentifikaciaRezervacii", type: "Association", target: "G-ZrychleneVyhladavacieProcesy", views: [MOT] }
+  - { source: "ASM-PomaleParovaniePlatieb", type: "Association", target: "G-AutomatickeParovaniePlatieb", views: [MOT] }
+  - { source: "DRV-PrehladRezervacii", type: "Association", target: "ASM-NeaktualizovanyStavIzieb", views: [MOT] }
+  - { source: "DRV-PrehladRezervacii", type: "Association", target: "ASM-Overbooking", views: [MOT] }
+  - { source: "STK-RecepciaZamestnanci", type: "Association", target: "DRV-PrehladRezervacii", views: [MOT] }
+  - { source: "STK-RecepciaZamestnanci", type: "Association", target: "DRV-RychlyCheckIn", views: [MOT] }
+  - { source: "ASM-RizikoNeplneniaLegislativy", type: "Association", target: "G-EvidenciaFakturSFS", views: [MOT] }
+  - { source: "DRV-RychlyCheckIn", type: "Association", target: "ASM-PomalaIdentifikaciaRezervacii", views: [MOT] }
+  - { source: "DRV-SpravaUloh", type: "Association", target: "ASM-ChybajucaEvidenciaPoziadaviek", views: [MOT] }
+  - { source: "DRV-StabilitaSystemu", type: "Association", target: "ASM-CasteVypadky", views: [MOT] }
+  - { source: "DRV-StavIzieb", type: "Association", target: "ASM-ZlaKomunikaciaSRecepciou", views: [MOT] }
+  - { source: "DRV-Synchronizacia", type: "Association", target: "ASM-ChybajuceOTARozhrania", views: [MOT] }
+  - { source: "ASM-VysokeProvizie", type: "Association", target: "G-OptimalizaciaCienAVynosov", views: [MOT] }
+  - { source: "ASM-ZlaKomunikaciaSRecepciou", type: "Association", target: "G-PriamePrepojenieOddeleni", views: [MOT] }
+  - { source: "STK-UdrzbaZamestnanci", type: "Association", target: "DRV-SpravaUloh", views: [MOT] }
+  - { source: "STK-UdrzbaZamestnanci", type: "Association", target: "DRV-StavIzieb", views: [MOT] }
+  - { source: "ASM-CasteVypadky", type: "Association", target: "G-IntegrovanaNonstopPodpora", views: [MOT] }
+  - { source: "STK-StatnaSprava", type: "Association", target: "DRV-DanovaEvidencia", views: [MOT] }
+  - { source: "PRC-AutomatizovaneProcesyAUlohy", type: "Influence", target: "G-AutomatizaciaHotelovychProcesov", views: [MOT] }
+  - { source: "PRC-AutomatizovaneProcesyAUlohy", type: "Influence", target: "G-CentralizaciaUdajovAUloh", views: [MOT] }
+  - { source: "PRC-AutomatizovaneProcesyAUlohy", type: "Influence", target: "G-DigitalnyZoznamUloh", views: [MOT] }
+  - { source: "PRC-AutomatizovaneProcesyAUlohy", type: "Influence", target: "G-PriamePrepojenieOddeleni", views: [MOT] }
+  - { source: "R-AutomatickaAktualizaciaStavuIzby", type: "Realization", target: "G-RealTimePrehladStavuIzieb", views: [MOT] }
+  - { source: "R-AutomatickeVystavovanieFaktur", type: "Realization", target: "G-AutomatizaciaVyplnaniaUdajov", views: [MOT] }
+  - { source: "R-CentralizovanyMonitorovaciATicketSystem", type: "Realization", target: "G-IntegrovanaNonstopPodpora", views: [MOT] }
+  - { source: "R-EvidenciaServisnychTicketov", type: "Realization", target: "PRC-AutomatizovaneProcesyAUlohy", views: [MOT], question: "Requirement realizuje Principle (nie Goal) - potvrdiť zámer." }
+  - { source: "R-IntegraciaBankovychVypisov", type: "Realization", target: "G-AutomatickeParovaniePlatieb", views: [MOT] }
+  - { source: "R-InteraktivnyKalendarObsadenosti", type: "Realization", target: "G-PrehladBlokovanychAObsadenychIzieb", views: [MOT] }
+  - { source: "R-KomplexneVyhladavacieMoznosti", type: "Realization", target: "G-ZrychleneVyhladavacieProcesy", views: [MOT] }
+  - { source: "R-NastrojNaFlexibilnuSpravuCennikov", type: "Realization", target: "G-OptimalizaciaCienAVynosov", views: [MOT] }
+  - { source: "R-PrepojenieAktualizacieUlohMedziOddeleniami", type: "Realization", target: "PRC-AutomatizovaneProcesyAUlohy", views: [MOT], question: "Requirement realizuje Principle - potvrdiť zámer." }
+  - { source: "R-PrepojenieSoStatnymPortalomEFaktur", type: "Realization", target: "G-EvidenciaFakturSFS", views: [MOT] }
+  - { source: "R-RealTimeAktualizaciaUloh", type: "Realization", target: "PRC-AutomatizovaneProcesyAUlohy", views: [MOT], question: "Requirement realizuje Principle - potvrdiť zámer." }
+  - { source: "R-RESTAPIRozhranie", type: "Realization", target: "G-IntegraciaSExternymiRozhraniami", views: [MOT] }
+
+  # ===== REQ: Requirements Realization =====
+  - { source: "AS-AutomatickaFakturacia", type: "Realization", target: "R-AutomatickeVystavovanieFaktur", views: [REQ] }
+  - { source: "AC-IntegracnaBrana", type: "Realization", target: "R-PrepojenieSoStatnymPortalomEFaktur", views: [REQ] }
+  - { source: "AC-IntegracnaBrana", type: "Realization", target: "AS-RESTAPISluzba", views: [REQ, SC] }
+  - { source: "TS-MonitoringSystemu", type: "Realization", target: "R-CentralizovanyMonitorovaciATicketSystem", views: [REQ], question: "Technology Service realizuje Requirement priamo - potvrdiť (vrstvový presah)." }
+  - { source: "AS-ParovaniePlatieb", type: "Realization", target: "R-IntegraciaBankovychVypisov", views: [REQ] }
+  - { source: "AS-RealTimeStavIzieb", type: "Realization", target: "R-AutomatickaAktualizaciaStavuIzby", views: [REQ] }
+  - { source: "AS-RealTimeStavIzieb", type: "Realization", target: "R-InteraktivnyKalendarObsadenosti", views: [REQ] }
+  - { source: "AS-RESTAPISluzba", type: "Realization", target: "R-RESTAPIRozhranie", views: [REQ] }
+  - { source: "AS-ServisneTickety", type: "Realization", target: "R-EvidenciaServisnychTicketov", views: [REQ] }
+  - { source: "AS-SpravaCennikovAOptimalizaciaCien", type: "Realization", target: "R-NastrojNaFlexibilnuSpravuCennikov", views: [REQ] }
+  - { source: "AS-SpravaRezervaciiACheckIn", type: "Realization", target: "R-InteraktivnyKalendarObsadenosti", views: [REQ] }
+  - { source: "AS-SpravaUlohAPoziadaviekUdrzby", type: "Realization", target: "R-PrepojenieAktualizacieUlohMedziOddeleniami", views: [REQ] }
+  - { source: "AS-SpravaUlohAPoziadaviekUdrzby", type: "Realization", target: "R-RealTimeAktualizaciaUloh", views: [REQ] }
+  - { source: "AS-VyhladavanieRezervacii", type: "Realization", target: "R-KomplexneVyhladavacieMoznosti", views: [REQ] }
+
+  # ===== ORG: Organization =====
+  - { source: "ACT-Financie", type: "Composition", target: "ROLE-FinancnyManazer", views: [ORG] }
+  - { source: "ACT-Financie", type: "Composition", target: "ROLE-ManazerZmluv", views: [ORG] }
+  - { source: "ACT-Financie", type: "Composition", target: "ROLE-Pravnik", views: [ORG] }
+  - { source: "ACT-Financie", type: "Composition", target: "ROLE-Uctovnik", views: [ORG] }
+  - { source: "ACT-NasaOrganizacia", type: "Composition", target: "ACT-Financie", views: [ORG] }
+  - { source: "ACT-NasaOrganizacia", type: "Composition", target: "ACT-PredajAMarketing", views: [ORG] }
+  - { source: "ACT-NasaOrganizacia", type: "Composition", target: "ACT-VyvojATechnologie", views: [ORG] }
+  - { source: "ACT-PredajAMarketing", type: "Composition", target: "ROLE-MarketingovySpecialista", views: [ORG] }
+  - { source: "ACT-PredajAMarketing", type: "Composition", target: "ROLE-ObchodnyManazer", views: [ORG] }
+  - { source: "ACT-PredajAMarketing", type: "Composition", target: "ROLE-ObchodnyZastupca", views: [ORG] }
+  - { source: "ACT-VyvojATechnologie", type: "Composition", target: "ROLE-FrontendBackendVyvojar", views: [ORG] }
+  - { source: "ACT-VyvojATechnologie", type: "Composition", target: "ROLE-ManazerAPIAIntegracii", views: [ORG] }
+  - { source: "ACT-VyvojATechnologie", type: "Composition", target: "ROLE-SystemovyArchitekt", views: [ORG] }
+  - { source: "ACT-VyvojATechnologie", type: "Composition", target: "ROLE-VyvojarSoftveru", views: [ORG] }
+  - { source: "ACT-VyvojATechnologie", type: "Composition", target: "ROLE-DevOpsCloudInzinier", views: [ORG], question: "Typ väzby je odvodený z vnorenia v obrázku (v .md exporte chýba) - potvrdiť, že ide o Composition." }
+
+  # ===== SC: Solution Concept =====
+  - { source: "ACOL-AktualnyStavIzieb", type: "Aggregation", target: "AC-ManazmentACenotvorba", views: [AST] }
+  - { source: "ACOL-AktualnyStavIzieb", type: "Aggregation", target: "AC-RecepciaARezervacie", views: [SC, AST] }
+  - { source: "ACOL-AktualnyStavIzieb", type: "Aggregation", target: "AC-UdrzbaAServis", views: [SC, AST] }
+  - { source: "ACOL-AktualnyStavIzieb", type: "Realization", target: "G-PriamePrepojenieOddeleni", views: [SC] }
+  - { source: "ACOL-AktualnyStavIzieb", type: "Realization", target: "AS-RealTimeStavIzieb", views: [SC] }
+  - { source: "AS-AutomatickaFakturacia", type: "Realization", target: "G-AutomatizaciaVyplnaniaUdajov", views: [SC] }
+  - { source: "AC-FakturaciaAUctovnictvo", type: "Realization", target: "AS-AutomatickaFakturacia", views: [SC] }
+  - { source: "AC-FakturaciaAUctovnictvo", type: "Realization", target: "AS-ParovaniePlatieb", views: [SC] }
+  - { source: "AC-FakturaciaAUctovnictvo", type: "Serving", target: "AC-HotelovaAplikacia", views: [SC, TU], note: "V TU zobrazené iba vnorením komponentu do Hotelovej aplikácie, nie čiarou; v AST sa nezobrazuje." }
+  - { source: "AC-FakturaciaAUctovnictvo", type: "Serving", target: "AC-IntegracnaBrana", views: [SC] }
+  - { source: "AC-HotelovaAplikacia", type: "Realization", target: "G-CentralizaciaUdajovAUloh", views: [SC] }
+  - { source: "AC-HotelovaAplikacia", type: "Realization", target: "G-DigitalnyZoznamUloh", views: [SC] }
+  - { source: "AC-HotelovaAplikacia", type: "Serving", target: "ACT-HotelovyManazer", views: [SC] }
+  - { source: "AC-HotelovaAplikacia", type: "Serving", target: "ACT-PracovnikUdrzby", views: [SC] }
+  - { source: "AC-HotelovaAplikacia", type: "Serving", target: "ACT-Recepcny", views: [SC] }
+  - { source: "AC-HotelovaAplikacia", type: "Serving", target: "ACT-UctovnikFinancnyPracovnik", views: [SC] }
+  - { source: "AC-IntegracnaBrana", type: "Realization", target: "G-EvidenciaFakturSFS", views: [SC] }
+  - { source: "AC-IntegracnaBrana", type: "Realization", target: "G-IntegraciaSExternymiRozhraniami", views: [SC] }
+  - { source: "AC-IntegracnaBrana", type: "Serving", target: "AC-OTABookingKanaly", views: [SC, ACO] }
+  - { source: "AC-IntegracnaBrana", type: "Serving", target: "AC-StatnyPortalEFaktur", views: [SC] }
+  - { source: "AC-ManazmentACenotvorba", type: "Realization", target: "AS-SpravaCennikovAOptimalizaciaCien", views: [SC] }
+  - { source: "AC-ManazmentACenotvorba", type: "Serving", target: "AC-HotelovaAplikacia", views: [SC, TU], note: "V TU zobrazené iba vnorením komponentu do Hotelovej aplikácie, nie čiarou; v AST sa nezobrazuje." }
+  - { source: "AS-ParovaniePlatieb", type: "Realization", target: "G-AutomatickeParovaniePlatieb", views: [SC] }
+  - { source: "AS-RealTimeStavIzieb", type: "Realization", target: "G-PrehladBlokovanychAObsadenychIzieb", views: [SC] }
+  - { source: "AS-RealTimeStavIzieb", type: "Realization", target: "G-RealTimePrehladStavuIzieb", views: [SC] }
+  - { source: "AC-RecepciaARezervacie", type: "Realization", target: "AS-SpravaRezervaciiACheckIn", views: [SC] }
+  - { source: "AC-RecepciaARezervacie", type: "Realization", target: "AS-VyhladavanieRezervacii", views: [SC] }
+  - { source: "AC-RecepciaARezervacie", type: "Serving", target: "AC-HotelovaAplikacia", views: [SC, TU], note: "V TU zobrazené iba vnorením komponentu do Hotelovej aplikácie, nie čiarou; v ACO ani AST sa nezobrazuje." }
+  - { source: "AC-RecepciaARezervacie", type: "Serving", target: "AC-IntegracnaBrana", views: [SC] }
+  - { source: "AS-SpravaCennikovAOptimalizaciaCien", type: "Realization", target: "G-OptimalizaciaCienAVynosov", views: [SC] }
+  - { source: "AS-VyhladavanieRezervacii", type: "Realization", target: "G-ZrychleneVyhladavacieProcesy", views: [SC] }
+  - { source: "AC-UdrzbaAServis", type: "Realization", target: "AS-ServisneTickety", views: [SC] }
+  - { source: "AC-UdrzbaAServis", type: "Realization", target: "AS-SpravaUlohAPoziadaviekUdrzby", views: [SC] }
+  - { source: "AC-UdrzbaAServis", type: "Serving", target: "AC-HotelovaAplikacia", views: [SC, TU], note: "V TU zobrazené iba vnorením komponentu do Hotelovej aplikácie, nie čiarou; v AST sa nezobrazuje." }
+
+  # ===== BPC01 / SR =====
+  - { source: "BP-CheckIn", type: "Access", target: "BO-HlasenieSpobytu", views: [BPC01] }
+  - { source: "BP-CheckIn", type: "Access", target: "BO-Rezervacia", views: [BPC01] }
+  - { source: "BP-CheckIn", type: "Access", target: "BO-StavIzby", views: [BPC01] }
+  - { source: "BP-CheckIn", type: "Realization", target: "BS-SynchronizaciaSExternymiSystemami", views: [BPC01] }
+  - { source: "BP-CheckIn", type: "Triggering", target: "BP-CheckOut", views: [BPC01, SR] }
+  - { source: "BP-CheckOut", type: "Access", target: "BO-HlasenieSpobytu", views: [BPC01] }
+  - { source: "BP-CheckOut", type: "Access", target: "BO-StavIzby", views: [BPC01] }
+  - { source: "BP-CheckOut", type: "Realization", target: "BS-SynchronizaciaSExternymiSystemami", views: [BPC01] }
+  - { source: "BP-CheckOut", type: "Triggering", target: "BP-VyuctovanieAFakturacia", views: [BPC01, SR] }
+  - { source: "BP-PrijatieRezervacie", type: "Access", target: "BO-Rezervacia", views: [BPC01] }
+  - { source: "BP-PrijatieRezervacie", type: "Access", target: "BO-StavIzby", views: [BPC01] }
+  - { source: "BP-PrijatieRezervacie", type: "Realization", target: "BS-SpravaRezervacii", views: [BPC01, SR] }
+  - { source: "BP-PrijatieRezervacie", type: "Realization", target: "BS-SynchronizaciaSExternymiSystemami", views: [BPC01, SR] }
+  - { source: "BP-PrijatieRezervacie", type: "Triggering", target: "BP-CheckIn", views: [BPC01, SR] }
+  - { source: "ACT-Recepcny", type: "Assignment", target: "BP-SpravaPobytuHosta", views: [BPC01], question: "V SR je Recepčný priradený na Check-in/Check-out/Prijatie rezervácie, v BPC01 na Správa pobytu hosťa - potvrdiť, či ide o konzistentné priradenia." }
+  - { source: "BS-SynchronizaciaSExternymiSystemami", type: "Serving", target: "ACT-OTA", views: [BPC01, BPC03, SR] }
+  - { source: "BS-SynchronizaciaSExternymiSystemami", type: "Serving", target: "ACT-StatnaSpravaActor", views: [BPC01, SR] }
+  - { source: "BP-VyuctovanieAFakturacia", type: "Access", target: "BO-Faktura", views: [BPC01, BPC04, AU] }
+  - { source: "BP-VyuctovanieAFakturacia", type: "Realization", target: "BS-FakturaciaAZuctovanie", views: [BPC01, BPC04, SR] }
+  - { source: "BP-VyuctovanieAFakturacia", type: "Realization", target: "BS-SynchronizaciaSExternymiSystemami", views: [BPC01, SR] }
+  - { source: "BP-VyuctovanieAFakturacia", type: "Triggering", target: "BE-PobytUzavretyAVyuctovany", views: [BPC01, SR] }
+  - { source: "ACT-UctovnikFinancnyPracovnik", type: "Assignment", target: "BP-VyuctovanieAFakturacia", views: [BPC01, BPC04, SR] }
+  - { source: "BE-ZiadostORezervaciu", type: "Triggering", target: "BP-PrijatieRezervacie", views: [BPC01, SR] }
+
+  # ===== BPC02 / SR =====
+  - { source: "BP-AktualizaciaStavuIzby", type: "Access", target: "BO-StavIzby", views: [BPC02] }
+  - { source: "BP-AktualizaciaStavuIzby", type: "Triggering", target: "BE-IzbaPripravenaNaUbytovanie", views: [BPC02, SR] }
+  - { source: "BE-PoziadavkaNahlasena", type: "Triggering", target: "BP-ZaevidovaniePoziadavky", views: [BPC02, SR] }
+  - { source: "ACT-PracovnikUdrzby", type: "Assignment", target: "BP-AktualizaciaStavuIzby", views: [BPC02, SR] }
+  - { source: "ACT-PracovnikUdrzby", type: "Assignment", target: "BP-VykonanieUdrzby", views: [BPC02, SR] }
+  - { source: "ACT-Recepcny", type: "Assignment", target: "BP-ZaevidovaniePoziadavky", views: [BPC02] }
+  - { source: "BP-VykonanieUdrzby", type: "Access", target: "BO-ServisnyTicket", views: [BPC02] }
+  - { source: "BP-VykonanieUdrzby", type: "Realization", target: "BS-ServisAUdrzbaIzieb", views: [BPC02, SR] }
+  - { source: "BP-VykonanieUdrzby", type: "Triggering", target: "BP-AktualizaciaStavuIzby", views: [BPC02, SR] }
+  - { source: "BP-ZaevidovaniePoziadavky", type: "Access", target: "BO-ServisnyTicket", views: [BPC02] }
+  - { source: "BP-ZaevidovaniePoziadavky", type: "Triggering", target: "BP-VykonanieUdrzby", views: [BPC02, SR] }
+
+  # ===== BPC03 / SR =====
+  - { source: "ACT-HotelovyManazer", type: "Assignment", target: "BP-TvorbaCennika", views: [BPC03] }
+  - { source: "BP-NastavenieCennika", type: "Access", target: "BO-Cennik", views: [BPC03] }
+  - { source: "BP-NastavenieCennika", type: "Realization", target: "BS-SpravaCien", views: [BPC03, SR] }
+  - { source: "BP-NastavenieCennika", type: "Triggering", target: "BP-ZverejnenieCien", views: [BPC03, SR] }
+  - { source: "BE-PotrebaZmenyCien", type: "Triggering", target: "BP-VyhodnotenieObsadenostiAVynosov", views: [BPC03, SR] }
+  - { source: "BP-VyhodnotenieObsadenostiAVynosov", type: "Access", target: "BO-ReportObsadenostiAVynosov", views: [BPC03] }
+  - { source: "BP-VyhodnotenieObsadenostiAVynosov", type: "Triggering", target: "BP-NastavenieCennika", views: [BPC03, SR] }
+  - { source: "BP-ZverejnenieCien", type: "Access", target: "BO-Cennik", views: [BPC03] }
+  - { source: "BP-ZverejnenieCien", type: "Realization", target: "BS-SynchronizaciaSExternymiSystemami", views: [BPC03, SR] }
+  - { source: "BP-ZverejnenieCien", type: "Triggering", target: "BE-NoveCeny", views: [BPC03, SR] }
+
+  # ===== BPC04 / SR =====
+  - { source: "BP-EvidenciaSpotreby", type: "Access", target: "BO-Spotreba", views: [BPC04, AU] }
+  - { source: "BP-EvidenciaSpotreby", type: "Realization", target: "BS-SpravaRestauracnychSluzieb", views: [BPC04, SR] }
+  - { source: "BP-EvidenciaSpotreby", type: "Triggering", target: "BP-VyuctovanieAFakturacia", views: [BPC04, SR] }
+  - { source: "BE-Objednavka", type: "Triggering", target: "BP-EvidenciaSpotreby", views: [BPC04, SR] }
+  - { source: "ACT-ObsluhaRestauracie", type: "Assignment", target: "BP-EvidenciaSpotreby", views: [BPC04, SR] }
+  - { source: "BP-VyuctovanieAFakturacia", type: "Triggering", target: "BE-SpotrebaVyuctovana", views: [BPC04, SR] }
+
+  # ===== SR only =====
+  - { source: "AS-AutomatickaFakturacia", type: "Serving", target: "BP-VyuctovanieAFakturacia", views: [SR] }
+  - { source: "ACT-HotelovyManazer", type: "Assignment", target: "BP-NastavenieCennika", views: [SR] }
+  - { source: "ACT-HotelovyManazer", type: "Assignment", target: "BP-VyhodnotenieObsadenostiAVynosov", views: [SR] }
+  - { source: "AS-RealTimeStavIzieb", type: "Serving", target: "BP-AktualizaciaStavuIzby", views: [SR] }
+  - { source: "ACT-Recepcny", type: "Assignment", target: "BP-CheckIn", views: [SR] }
+  - { source: "ACT-Recepcny", type: "Assignment", target: "BP-CheckOut", views: [SR] }
+  - { source: "ACT-Recepcny", type: "Assignment", target: "BP-PrijatieRezervacie", views: [SR] }
+  - { source: "AS-RESTAPISluzba", type: "Serving", target: "BP-PrijatieRezervacie", views: [SR] }
+  - { source: "AS-ServisneTickety", type: "Serving", target: "BP-ZaevidovaniePoziadavky", views: [SR] }
+  - { source: "AS-SpravaCennikovAOptimalizaciaCien", type: "Serving", target: "BP-NastavenieCennika", views: [SR] }
+  - { source: "AS-SpravaCennikovAOptimalizaciaCien", type: "Serving", target: "BP-VyhodnotenieObsadenostiAVynosov", views: [SR, AU] }
+  - { source: "AS-SpravaRezervaciiACheckIn", type: "Serving", target: "BP-AktualizaciaStavuIzby", views: [AU] }
+  - { source: "AS-SpravaRezervaciiACheckIn", type: "Serving", target: "BP-CheckIn", views: [SR] }
+  - { source: "AS-SpravaRezervaciiACheckIn", type: "Serving", target: "BP-CheckOut", views: [SR] }
+  - { source: "AS-VyhladavanieRezervacii", type: "Serving", target: "BP-PrijatieRezervacie", views: [SR] }
+  - { source: "AS-ParovaniePlatieb", type: "Serving", target: "BP-VyuctovanieAFakturacia", views: [SR, AU] }
+  - { source: "AS-SpravaSpotreby", type: "Serving", target: "BP-EvidenciaSpotreby", views: [SR, AU] }
+  - { source: "AS-SpravaUlohAPoziadaviekUdrzby", type: "Serving", target: "BP-VykonanieUdrzby", views: [SR, AU] }
+
+  # ===== AU: Application Usage =====
+  - { source: "GRP-JednotnySystem", type: "Realization", target: "AI-RecepcneRozhranie", views: [AU] }
+  - { source: "GRP-JednotnySystem", type: "Realization", target: "AI-RozhranieRestauracnehoSystemu", views: [AU] }
+  - { source: "GRP-JednotnySystem", type: "Specialization", target: "AS-SpravaCennikovAOptimalizaciaCien", views: [AU], question: "Specialization medzi Grouping a Application Service je nezvyčajná - potvrdiť, či nejde o chybu modelu." }
+  - { source: "AC-PlatobnyTerminal", type: "Realization", target: "AI-RozhranieTerminalu", views: [AU] }
+  - { source: "AS-ParovaniePlatieb", type: "Association", target: "AI-RozhranieTerminalu", views: [AU] }
+  - { source: "BP-RiesenieZiadavky", type: "Access", target: "BO-ServisnyTicket", views: [AU] }
+  - { source: "BP-RiesenieZiadavky", type: "Access", target: "BO-StavIzby", views: [AU] }
+  - { source: "BP-RiesenieZiadavky", type: "Triggering", target: "BP-AktualizaciaStavuIzby", views: [AU] }
+  - { source: "BP-RiesenieZiadavky", type: "Triggering", target: "BP-VykonanieUdrzby", views: [AU] }
+  - { source: "BP-SpravaPobytuHosta", type: "Access", target: "BO-Rezervacia", views: [AU] }
+  - { source: "BP-SpravaPobytuHosta", type: "Access", target: "BO-StavIzby", views: [AU] }
+  - { source: "BP-SpravaPobytuHosta", type: "Aggregation", target: "BP-VyuctovanieAFakturacia", views: [AU] }
+  - { source: "BP-SpravaPobytuHosta", type: "Triggering", target: "BP-AktualizaciaStavuIzby", views: [AU] }
+  - { source: "AS-SpravaRezervaciiACheckIn", type: "Association", target: "AI-RecepcneRozhranie", views: [AU] }
+  - { source: "AS-SpravaRezervaciiACheckIn", type: "Serving", target: "BP-SpravaPobytuHosta", views: [AU] }
+  - { source: "AS-SpravaSpotreby", type: "Association", target: "AI-RozhranieRestauracnehoSystemu", views: [AU] }
+  - { source: "AS-SpravaUlohAPoziadaviekUdrzby", type: "Association", target: "AI-RecepcneRozhranie", views: [AU] }
+  - { source: "AS-SpravaCennikovAOptimalizaciaCien", type: "Serving", target: "BP-TvorbaCennika", views: [AU] }
+  - { source: "BP-TvorbaCennika", type: "Access", target: "BO-Cennik", views: [AU] }
+  - { source: "AS-VyhladavanieRezervacii", type: "Association", target: "AI-RecepcneRozhranie", views: [AU] }
+  - { source: "AS-VyhladavanieRezervacii", type: "Serving", target: "BP-SpravaPobytuHosta", views: [AU] }
+
+  # ===== AST: Application Structure =====
+  - { source: "ACOL-Administrativa", type: "Aggregation", target: "AC-FakturaciaAUctovnictvo", views: [AST] }
+  - { source: "ACOL-Administrativa", type: "Aggregation", target: "AC-ManazmentACenotvorba", views: [AST] }
+  - { source: "ACOL-Administrativa", type: "Aggregation", target: "AC-StatnyPortalEFaktur", views: [AST] }
+  - { source: "ACOL-Administrativa", type: "Composition", target: "AI-RozhranieTerminalu", views: [AST] }
+  - { source: "ACOL-AktualnyStavIzieb", type: "Composition", target: "AI-RecepcneRozhranie", views: [AST] }
+  - { source: "AC-EvidenciaSpotreby", type: "Access", target: "DO-KonzumnyListok", views: [AST] }
+  - { source: "ACOL-ExterneSluzby", type: "Aggregation", target: "AC-OTABookingKanaly", views: [AST] }
+  - { source: "ACOL-ExterneSluzby", type: "Composition", target: "AI-RecepcneRozhranie", views: [AST] }
+  - { source: "AC-FakturaciaAUctovnictvo", type: "Access", target: "DO-UctovnyDoklad", views: [AST] }
+  - { source: "AC-ManazmentACenotvorba", type: "Access", target: "DO-CennikATarify", views: [AST] }
+  - { source: "AC-ManazmentACenotvorba", type: "Access", target: "DO-VynosovyReport", views: [AST] }
+  - { source: "ACOL-RestauracneSluzby", type: "Aggregation", target: "AC-ManazmentACenotvorba", views: [AST], note: "Smer opravený podľa obrázka: kosoštvorec je na strane Reštauračných služieb (v .md exporte bol smer opačný)." }
+  - { source: "AC-OTABookingKanaly", type: "Access", target: "DO-ExternaObjednavka", views: [AST] }
+  - { source: "AC-RecepciaARezervacie", type: "Access", target: "DO-ProfilHosta", views: [AST] }
+  - { source: "AC-RecepciaARezervacie", type: "Access", target: "DO-ZaznamRezervacie", views: [AST] }
+  - { source: "AI-RecepcneRozhranie", type: "Serving", target: "AC-HotelovaAplikacia", views: [AST] }
+  - { source: "ACOL-RestauracneSluzby", type: "Aggregation", target: "AC-EvidenciaSpotreby", views: [AST] }
+  - { source: "ACOL-RestauracneSluzby", type: "Composition", target: "AI-RozhranieRestauracnehoSystemu", views: [AST] }
+  - { source: "AI-RozhranieRestauracnehoSystemu", type: "Serving", target: "AC-HotelovaAplikacia", views: [AST] }
+  - { source: "AI-RozhranieTerminalu", type: "Serving", target: "AC-PlatobnyTerminal", views: [AST] }
+  - { source: "AC-UdrzbaAServis", type: "Access", target: "DO-StavIzby", views: [AST] }
+  - { source: "AC-UdrzbaAServis", type: "Access", target: "DO-UdrzbovaPoziadavka", views: [AST] }
+  - { source: "AC-StatnyPortalEFaktur", type: "Access", target: "DO-DanovyVykaz", views: [AST] }
+
+  # ===== ACO: Application Cooperation =====
+  - { source: "AC-BookingAplikacia", type: "Flow", target: "AC-OTABookingKanaly", views: [ACO] }
+  - { source: "AC-FakturaciaAUctovnictvo", type: "Composition", target: "AC-PlatobnyTerminal", views: [ACO] }
+  - { source: "AC-HotelovaAplikacia", type: "Flow", target: "AC-FakturaciaAUctovnictvo", views: [ACO] }
+  - { source: "AC-HotelovaAplikacia", type: "Serving", target: "AC-ManazmentACenotvorba", views: [ACO], question: "Existuje aj opačná väzba Serving (AC-ManazmentACenotvorba -> AC-HotelovaAplikacia) v SC. Potvrdiť obojsmernosť." }
+  - { source: "GRP-HotelioveSluzby", type: "Composition", target: "AC-HotelovaAplikacia", views: [ACO] }
+  - { source: "AC-IntegracnaBrana", type: "Flow", target: "AC-HotelovaAplikacia", views: [ACO] }
+  - { source: "AC-PlatobnyTerminal", type: "Flow", target: "AC-StatnyPortalEFaktur", views: [ACO] }
+  - { source: "GRP-RestauracneSluzby", type: "Composition", target: "AC-HotelovaAplikacia", views: [ACO], question: "Grouping Reštauračné služby je v ACO samostatný element od ACOL-RestauracneSluzby v AST - potvrdiť, či ide o ten istý element." }
+
+  # ===== IS: Information Structure =====
+  - { source: "BO-Cennik", type: "Association", target: "BO-Faktura", views: [IS] }
+  - { source: "DO-CennikATarify", type: "Realization", target: "BO-Cennik", views: [IS] }
+  - { source: "BO-Faktura", type: "Association", target: "BO-Spotreba", views: [IS] }
+  - { source: "ART-FinancialDb", type: "Association", target: "DO-CennikATarify", views: [IS] }
+  - { source: "MEAN-FinancnePohladavky", type: "Association", target: "BO-Cennik", views: [IS] }
+  - { source: "MEAN-Kapacity", type: "Association", target: "BO-StavIzby", views: [IS] }
+  - { source: "DO-KonzumnyListok", type: "Association", target: "ART-HotelDb", views: [IS] }
+  - { source: "DO-KonzumnyListok", type: "Realization", target: "BO-Spotreba", views: [IS] }
+  - { source: "MEAN-PoskytnutUbytovanie", type: "Association", target: "BO-Rezervacia", views: [IS] }
+  - { source: "MEAN-PoskytnutUbytovanie", type: "Association", target: "BO-Spotreba", views: [IS] }
+  - { source: "DO-ProfilHosta", type: "Association", target: "ART-GuestsDb", views: [IS] }
+  - { source: "ART-ReportPdf", type: "Association", target: "DO-VynosovyReport", views: [IS] }
+  - { source: "BO-Rezervacia", type: "Association", target: "BO-ServisnyTicket", views: [IS] }
+  - { source: "DO-StavIzby", type: "Association", target: "ART-HotelDb", views: [IS], note: "Zdroj opravený z BO-StavIzby na DO-StavIzby podľa obrázka (čiara končí pri modrom Data Object)." }
+  - { source: "BO-StavIzby", type: "Association", target: "BO-Rezervacia", views: [IS] }
+  - { source: "DO-StavIzby", type: "Realization", target: "BO-StavIzby", views: [IS] }
+  - { source: "DO-VynosovyReport", type: "Composition", target: "DO-DanovyVykaz", views: [IS] }
+  - { source: "DO-ZaznamRezervacie", type: "Aggregation", target: "DO-ProfilHosta", views: [IS] }
+  - { source: "DO-ZaznamRezervacie", type: "Association", target: "ART-HotelDb", views: [IS] }
+  - { source: "DO-ZaznamRezervacie", type: "Realization", target: "BO-Rezervacia", views: [IS] }
+  - { source: "DO-UdrzbovaPoziadavka", type: "Association", target: "ART-HotelDb", views: [IS] }
+  - { source: "DO-UdrzbovaPoziadavka", type: "Realization", target: "BO-ServisnyTicket", views: [IS] }
+  - { source: "DO-UctovnyDoklad", type: "Aggregation", target: "DO-VynosovyReport", views: [IS], note: "Obrázok ukazuje jediný konektor s prázdnym kosoštvorcom; Composition z .md exportu je odstránená." }
+  - { source: "DO-UctovnyDoklad", type: "Association", target: "ART-FinancialDb", views: [IS] }
+  - { source: "DO-UctovnyDoklad", type: "Realization", target: "BO-Faktura", views: [IS] }
+
+  # ===== TECH: Technology =====
+  - { source: "NODE-AplikacnyServer", type: "Composition", target: "SSW-Docker", views: [TECH] }
+  - { source: "NODE-AplikacnyServer", type: "Composition", target: "TI-HTTPSWebRozhranie", views: [TECH] }
+  - { source: "NODE-AplikacnyServer", type: "Composition", target: "SSW-LinuxOS", views: [TECH] }
+  - { source: "NODE-AplikacnyServer", type: "Composition", target: "SSW-MonitorovaciSystem", views: [TECH] }
+  - { source: "NODE-AplikacnyServer", type: "Composition", target: "SSW-NGINX", views: [TECH] }
+  - { source: "NODE-AplikacnyServer", type: "Realization", target: "TS-HostingAplikacie", views: [TECH, TU] }
+  - { source: "NODE-CloudPlatform", type: "Association", target: "NET-Internet", views: [TECH] }
+  - { source: "NODE-CloudPlatform", type: "Composition", target: "NODE-AplikacnyServer", views: [TECH, TU] }
+  - { source: "NODE-CloudPlatform", type: "Composition", target: "NODE-DatabazovyServer", views: [TECH, TU] }
+  - { source: "NODE-CloudPlatform", type: "Composition", target: "NODE-UlozisteZalohADokumentov", views: [TECH, TU] }
+  - { source: "NODE-DatabazovyServer", type: "Composition", target: "SSW-PostgreSQL", views: [TECH] }
+  - { source: "NODE-DatabazovyServer", type: "Realization", target: "TS-DatabazovaSluzba", views: [TECH, TU] }
+  - { source: "LOC-Hotel", type: "Aggregation", target: "NET-HotelovaLanWifi", views: [TECH] }
+  - { source: "LOC-Hotel", type: "Aggregation", target: "DEV-PCKancelarie", views: [TECH] }
+  - { source: "LOC-Hotel", type: "Aggregation", target: "DEV-PCRecepcie", views: [TECH] }
+  - { source: "LOC-Hotel", type: "Aggregation", target: "DEV-PokladnaRestauracie", views: [TECH] }
+  - { source: "LOC-Hotel", type: "Aggregation", target: "DEV-POSPlatobnyTerminal", views: [TECH, TU] }
+  - { source: "LOC-Hotel", type: "Aggregation", target: "DEV-TabletUdrzby", views: [TECH] }
+  - { source: "NET-HotelovaLanWifi", type: "Association", target: "DEV-PCKancelarie", views: [TECH] }
+  - { source: "NET-HotelovaLanWifi", type: "Association", target: "DEV-PCRecepcie", views: [TECH] }
+  - { source: "NET-HotelovaLanWifi", type: "Association", target: "DEV-PokladnaRestauracie", views: [TECH] }
+  - { source: "NET-HotelovaLanWifi", type: "Association", target: "DEV-POSPlatobnyTerminal", views: [TECH] }
+  - { source: "NET-HotelovaLanWifi", type: "Association", target: "DEV-TabletUdrzby", views: [TECH] }
+  - { source: "NET-Internet", type: "Association", target: "NODE-BankovySystem", views: [TECH] }
+  - { source: "NET-Internet", type: "Association", target: "NET-HotelovaLanWifi", views: [TECH] }
+  - { source: "NET-Internet", type: "Association", target: "NODE-ServerPortaluEFaktur", views: [TECH] }
+  - { source: "NET-Internet", type: "Association", target: "NODE-ServeryOTAKanalov", views: [TECH] }
+  - { source: "SSW-MonitorovaciSystem", type: "Realization", target: "TS-MonitoringSystemu", views: [TECH, TU] }
+  - { source: "SSW-NGINX", type: "Composition", target: "TI-RESTAPIHTTPS", views: [TECH] }
+  - { source: "SSW-NGINX", type: "Realization", target: "TS-APIKomunikacia", views: [TECH, TU] }
+  - { source: "DEV-POSPlatobnyTerminal", type: "Realization", target: "TS-SpracovanieKartovychPlatieb", views: [TU] }
+  - { source: "SSW-PostgreSQL", type: "Assignment", target: "ART-FinancialDb", views: [TECH] }
+  - { source: "SSW-PostgreSQL", type: "Assignment", target: "ART-GuestsDb", views: [TECH] }
+  - { source: "SSW-PostgreSQL", type: "Assignment", target: "ART-HotelDb", views: [TECH] }
+  - { source: "NODE-UlozisteZalohADokumentov", type: "Assignment", target: "ART-ReportPdf", views: [TECH] }
+  - { source: "NODE-UlozisteZalohADokumentov", type: "Realization", target: "TS-ZalohovanieDat", views: [TECH, TU] }
+
+  # ===== TU: Technology Usage =====
+  - { source: "TS-APIKomunikacia", type: "Serving", target: "AC-IntegracnaBrana", views: [TU] }
+  - { source: "TS-DatabazovaSluzba", type: "Serving", target: "AC-HotelovaAplikacia", views: [TU] }
+  - { source: "TS-HostingAplikacie", type: "Serving", target: "AC-HotelovaAplikacia", views: [TU] }
+  - { source: "TS-MonitoringSystemu", type: "Serving", target: "AC-HotelovaAplikacia", views: [TU] }
+  - { source: "TS-MonitoringSystemu", type: "Serving", target: "AC-IntegracnaBrana", views: [TU] }
+  - { source: "TS-SpracovanieKartovychPlatieb", type: "Serving", target: "AC-PlatobnyTerminal", views: [TU] }
+  - { source: "TS-ZalohovanieDat", type: "Serving", target: "AC-HotelovaAplikacia", views: [TU] }
