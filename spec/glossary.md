@@ -1,0 +1,29 @@
+# Glossary
+
+## Servisný ticket
+Záznam o nahlásenej požiadavke na údržbu izby, s ktorým pracuje recepcia aj údržba.
+- IDs: BO-ServisnyTicket, DO-UdrzbovaPoziadavka
+- Nepoužívať ako synonymum: úloha, tiket, objednávka
+
+## Nahlásená požiadavka
+Oznámenie, že v izbe treba vykonať údržbu alebo opravu. Je podnetom na vytvorenie servisného ticketu.
+- IDs: BE-PoziadavkaNahlasena
+- Nepoužívať ako synonymum: Requirement (požiadavka na systém), servisný ticket
+
+## Stav izby
+Informácia o tom, či je izba pripravená na ubytovanie alebo je v údržbe.
+- IDs: BO-StavIzby, DO-StavIzby
+- Nepoužívať ako synonymum: obsadenosť izby
+
+## Servis a údržba izieb
+Služba hotela, ktorou sa nahlásená porucha alebo potreba údržby v izbe vyrieši a izba sa vráti do prevádzky.
+- IDs: BS-ServisAUdrzbaIzieb
+- Nepoužívať ako synonymum: upratovanie
+
+## Recepčný
+Zamestnanec recepcie, ktorý zaznamenáva nahlásené požiadavky na údržbu.
+- IDs: ACT-Recepcny
+
+## Pracovník údržby
+Zamestnanec, ktorý údržbu vykoná a po jej dokončení aktualizuje stav izby.
+- IDs: ACT-PracovnikUdrzby

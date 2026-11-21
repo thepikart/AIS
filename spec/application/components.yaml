@@ -1,0 +1,13 @@
+application_components:
+  - id: "AC-UdrzbaAServis"
+    name: "Údržba a servis"
+    responsibility: >
+      Eviduje servisné tickety a spravuje úlohy a požiadavky údržby izieb.
+    provides_services:
+      - "AS-ServisneTickety"
+      - "AS-SpravaUlohAPoziadaviekUdrzby"
+    uses_services: []
+    owns_data_objects: []
+    allowed_dependencies: []
+    requirements:
+      - "R-EvidenciaServisnychTicketov"

@@ -1,0 +1,9 @@
+interactions:
+  - id: "INT-001"
+    consumer: "ACT-Recepcny"
+    provider: "AC-UdrzbaAServis"
+    uses_application_service: "AS-ServisneTickety"
+    information: ["DO-UdrzbovaPoziadavka"]
+    communication_style: "undecided"
+    requirements: ["R-EvidenciaServisnychTicketov"]
+    decision: null

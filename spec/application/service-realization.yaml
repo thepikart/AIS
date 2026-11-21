@@ -1,0 +1,10 @@
+service_realization:
+  - business_service: "BS-ServisAUdrzbaIzieb"
+    used_by_roles: []
+    realized_by_business_processes:
+      - "BP-VykonanieUdrzby"
+    supported_by_application_services:
+      - "AS-ServisneTickety"
+    provided_by_components:
+      - "AC-UdrzbaAServis"
+    requirements: ["R-EvidenciaServisnychTicketov"]

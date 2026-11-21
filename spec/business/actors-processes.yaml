@@ -1,0 +1,43 @@
+actors_roles:
+  - id: "ACT-Recepcny"
+    name: "Recepčný"
+    responsibility: "Zaeviduje nahlásenú požiadavku na údržbu izby ako servisný ticket."
+  - id: "ACT-PracovnikUdrzby"
+    name: "Pracovník údržby"
+    responsibility: "Vykoná údržbu podľa servisného ticketu a následne aktualizuje stav izby."
+
+processes:
+  - id: "BP-ZaevidovaniePoziadavky"
+    name: "Zaevidovanie požiadavky"
+    owner: "ACT-Recepcny"
+    trigger: "BE-PoziadavkaNahlasena - požiadavka na údržbu izby bola nahlásená."
+    preconditions: []
+    main_flow:
+      - "Recepčný zaznamená nahlásenú požiadavku."
+      - "Systém uloží požiadavku ako servisný ticket (BO-ServisnyTicket)."
+    exceptions: []
+    outcome: "Servisný ticket je zaevidovaný a spúšťa BP-VykonanieUdrzby."
+    provides_business_services: []
+
+  - id: "BP-VykonanieUdrzby"
+    name: "Vykonanie údržby"
+    owner: "ACT-PracovnikUdrzby"
+    trigger: "BP-ZaevidovaniePoziadavky - servisný ticket je zaevidovaný."
+    preconditions: []
+    main_flow:
+      - "Pracovník údržby spracuje servisný ticket a vykoná údržbu."
+    exceptions: []
+    outcome: "Údržba je vykonaná; nasleduje BP-AktualizaciaStavuIzby."
+    provides_business_services:
+      - "BS-ServisAUdrzbaIzieb"
+
+  - id: "BP-AktualizaciaStavuIzby"
+    name: "Aktualizácia stavu izby"
+    owner: "ACT-PracovnikUdrzby"
+    trigger: "BP-VykonanieUdrzby - údržba bola vykonaná."
+    preconditions: []
+    main_flow:
+      - "Pracovník údržby aktualizuje stav izby podľa vykonanej údržby."
+    exceptions: []
+    outcome: "Stav izby je aktualizovaný."
+    provides_business_services: []

@@ -1,0 +1,22 @@
+technology_context:
+  status: "draft"
+  reason: >
+    AC-UdrzbaAServis beží v rámci AC-HotelovaAplikacia, ktorú podľa Technology
+    Usage view obsluhuje hosting aplikácie a databázová služba. Údržbová
+    požiadavka je spojená s artefaktom hotel.db (ART-HotelDb).
+nodes:
+  - id: "NODE-AplikacnyServer"
+    name: "Aplikačný server"
+  - id: "NODE-DatabazovyServer"
+    name: "Databázový server"
+system_software:
+  - id: "SSW-PostgreSQL"
+    name: "PostgreSQL DBMS"
+    host_node: "NODE-DatabazovyServer"
+    provides_services: ["TS-DatabazovaSluzba"]
+
+technology_services:
+  - id: "TS-HostingAplikacie"
+    used_by: ["AC-HotelovaAplikacia"]
+  - id: "TS-DatabazovaSluzba"
+    used_by: ["AC-HotelovaAplikacia"]

@@ -1,0 +1,14 @@
+data_objects:
+  - id: "DO-UdrzbovaPoziadavka"
+    name: "Údržbová požiadavka"
+    meaning: "Informácia o nahlásenej požiadavke na údržbu izby a jej spracovaní, teda údaje servisného ticketu."
+    owner_component: null
+    related_business_object: "BO-ServisnyTicket"
+    sensitive_data: null
+
+  - id: "DO-StavIzby"
+    name: "Stav izby"
+    meaning: "Informácia o tom, či je izba pripravená na ubytovanie alebo je v údržbe."
+    owner_component: null
+    related_business_object: "BO-StavIzby"
+    sensitive_data: null

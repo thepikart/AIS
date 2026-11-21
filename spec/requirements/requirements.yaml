@@ -1,0 +1,17 @@
+requirements:
+  - id: "R-EvidenciaServisnychTicketov"
+    title: "Evidencia servisných ticketov"
+    statement: >
+      Systém musí umožniť evidovať nahlásené požiadavky na údržbu izieb
+      ako servisné tickety a sledovať ich spracovanie.
+    rationale: >
+      V súčasnosti chýba evidencia požiadaviek na údržbu a komunikácia
+      medzi recepciou a údržbou je nedostatočná.
+    source_goals: ["G-AutomatizaciaHotelovychProcesov", "G-CentralizaciaUdajovAUloh"]
+    owner: ["ACT-Recepcny", "ACT-PracovnikUdrzby"]
+    priority: "must"
+    status: "draft"
+    realized_by: ["AS-ServisneTickety"]
+    acceptance_scenarios: []
+
+constraints: []
