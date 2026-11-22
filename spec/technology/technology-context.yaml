@@ -9,6 +9,8 @@ technology_context:
     Usage view vlastný technologický element. Implementácia je rovnaká ako
     v ADR-004 (Python, štandardná knižnica, in-memory úložisko); PostgreSQL
     adaptér a deployable Artifact sú mimo rozsahu (ADR-005).
+    Pre R-RealTimeAktualizaciaUloh: žiadna nová technológia; implementácia ako
+    v ADR-004 a komunikácia ako v ADR-002 (synchronous REST, bez brokera).
 reviewed_by: "Flóra"
 confirmed_by_role: "Adriana"
 nodes:

@@ -45,4 +45,31 @@ requirements:
     scope_notes:
       - "Obsadenosť izby, check-in, check-out a kalendár obsadenosti (R-InteraktivnyKalendarObsadenosti) sú mimo rozsahu (DEC-5)."
 
+  - id: "R-RealTimeAktualizaciaUloh"
+    title: "Real-time aktualizácia úloh"
+    statement: >
+      Systém musí zabezpečiť, aby zmena servisného ticketu (úlohy údržby)
+      bola bez ďalšieho ručného prenosu viditeľná recepčnému aj pracovníkovi
+      údržby pri najbližšom čítaní.
+    rationale: >
+      V modeli chýba evidencia požiadaviek (ASM-ChybajucaEvidenciaPoziadaviek)
+      a nie je priame prepojenie oddelení; požiadavka realizuje princíp
+      PRC-AutomatizovaneProcesyAUlohy.
+    source_goals: ["G-AutomatizaciaHotelovychProcesov", "G-CentralizaciaUdajovAUloh", "G-DigitalnyZoznamUloh", "G-PriamePrepojenieOddeleni"]
+    owner: ["ACT-PracovnikUdrzby"]
+    priority: "must"
+    status: "approved"
+    reviewed_by: "Flóra"
+    realized_by: ["AS-SpravaUlohAPoziadaviekUdrzby", "AS-ServisneTickety"]
+    acceptance_scenarios: ["SC-033", "SC-034", "SC-035"]
+    decisions:
+      - "DEC-1 (A): Úloha údržby je servisný ticket (DO-UdrzbovaPoziadavka); nový Data Object nevzniká. Glossary upravený."
+      - "DEC-2 (A): „Real-time“ znamená, že zmena servisného ticketu je viditeľná pri najbližšom čítaní; bez push, bez brokera; synchronous HTTP REST ako v ADR-002 a ADR-003 (QR-005). Approved contract servisne-tickety sa nemení; nový ADR nevzniká."
+      - "DEC-3 (A): Requirement dopĺňa iba kvalitatívnu vlastnosť viditeľnosti zmien nad existujúce tickety pre ACT-Recepcny aj ACT-PracovnikUdrzby. R-PrepojenieAktualizacieUlohMedziOddeleniami sa rieši samostatne."
+      - "DEC-4 (A): AS-ServisneTickety je realizátorom Requirementu (čítanie recepčným cez INT-001). Application Service Realization view (REQ) túto väzbu nezobrazuje; model sa nemení, ide o známy rozdiel oproti B-01."
+      - "DEC-5 (B): Approved contract servisne-tickety 0.1.1 a jeho mapping sa nemenia; SC-033..SC-035 overujú acceptance testy a traceability."
+    scope_notes:
+      - "Nové oprávnenia, stavy ticketu ani nové operácie nad ticketmi sú mimo rozsahu; platia BR-001..BR-005 a LC-DO-UdrzbovaPoziadavka."
+      - "Technológia je rovnaká ako ADR-004 (Python, štandardná knižnica, in-memory úložisko); nová technológia ani deployable Artifact nevzniká."
+
 constraints: []

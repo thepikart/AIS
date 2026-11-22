@@ -3,7 +3,8 @@
 ## Servisný ticket
 Záznam o nahlásenej požiadavke na údržbu izby, s ktorým pracuje recepcia aj údržba.
 - IDs: BO-ServisnyTicket, DO-UdrzbovaPoziadavka
-- Nepoužívať ako synonymum: úloha, tiket, objednávka
+- Synonymum: úloha údržby (DEC-1 pri R-RealTimeAktualizaciaUloh)
+- Nepoužívať ako synonymum: tiket, objednávka
 
 ## Nahlásená požiadavka
 Oznámenie, že v izbe treba vykonať údržbu alebo opravu. Je podnetom na vytvorenie servisného ticketu.
@@ -42,3 +43,8 @@ Udalosť, keď je izba po aktualizácii stavu opäť pripravená na ubytovanie h
 Stav izby, ktorý pracovník údržby zaznamenal a ktorý je viditeľný pri najbližšom čítaní bez ďalšieho ručného prenosu.
 - IDs: AS-RealTimeStavIzieb, QR-003
 - Nepoužívať ako synonymum: notifikácia, obsadenosť izby
+
+## Aktualizácia úloh v reálnom čase
+Zmena servisného ticketu (úlohy údržby), ktorá je bez ďalšieho ručného prenosu viditeľná recepčnému aj pracovníkovi údržby pri najbližšom čítaní.
+- IDs: R-RealTimeAktualizaciaUloh, AS-SpravaUlohAPoziadaviekUdrzby, QR-005
+- Nepoužívať ako synonymum: notifikácia, push

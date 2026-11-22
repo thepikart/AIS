@@ -1,8 +1,8 @@
 ## VERIFY_CHANGE
 Mode: VERIFY_CHANGE
-Change: R-AutomatickaAktualizaciaStavuIzby
-Specification baseline: 0.2.0
-Approved contract: stav-izby 0.1.0
+Change: R-RealTimeAktualizaciaUloh
+Specification baseline: 0.3.0
+Approved contract: servisne-tickety 0.1.1 (bez zmeny; nový contract nevznikol)
 
 Nemeň specification, contract, code, tests ani rozhodnutia.
 Výsledok môžeš zapísať iba ako nový validation report do reports/.
