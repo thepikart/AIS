@@ -2,10 +2,12 @@ application_components:
   - id: "AC-UdrzbaAServis"
     name: "Údržba a servis"
     responsibility: >
-      Eviduje servisné tickety a spravuje úlohy a požiadavky údržby izieb.
+      Eviduje servisné tickety, spravuje úlohy a požiadavky údržby izieb
+      a ako jediný komponent mení stav izby (DO-StavIzby, ADR-005).
     provides_services:
       - "AS-ServisneTickety"
       - "AS-SpravaUlohAPoziadaviekUdrzby"
+      - "AS-RealTimeStavIzieb"
     uses_services: []
     owns_data_objects:
       - "DO-UdrzbovaPoziadavka"
@@ -13,11 +15,15 @@ application_components:
     allowed_dependencies: []
     requirements:
       - "R-EvidenciaServisnychTicketov"
+      - "R-AutomatickaAktualizaciaStavuIzby"
 
   - id: "ACOL-AktualnyStavIzieb"
     name: "Aktuálny stav izieb"
     type: "Application Collaboration"
-    responsibility: null
+    responsibility: >
+      Kolaborácia, ktorá v modeli realizuje AS-RealTimeStavIzieb. Pre R-AutomatickaAktualizaciaStavuIzby
+      AS-RealTimeStavIzieb poskytuje AC-UdrzbaAServis; AC-RecepciaARezervacie
+      a AC-ManazmentACenotvorba stav izby nemenia (DEC-2, ADR-005).
     aggregates_components:
       - "AC-UdrzbaAServis"
       - "AC-RecepciaARezervacie"

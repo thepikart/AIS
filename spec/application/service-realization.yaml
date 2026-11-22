@@ -17,9 +17,11 @@ service_realization:
     supported_by_application_services:
       - "AS-RealTimeStavIzieb"
     provided_by_components:
-      - "ACOL-AktualnyStavIzieb"
+      - "AC-UdrzbaAServis"
     requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
     model_notes:
       - "BPC02, SR: BP-AktualizaciaStavuIzby nerealizuje v modeli žiadnu Business Service."
+      - "SC: AS-RealTimeStavIzieb realizuje ACOL-AktualnyStavIzieb; poskytujúci komponent je AC-UdrzbaAServis (DEC-2, ADR-005)."
+      - "AU: BP-AktualizaciaStavuIzby obsluhuje aj AS-SpravaRezervaciiACheckIn; pre tento Requirement sa nepoužíva (DEC-2)."
     status: "approved"
     reviewed_by: "Flóra"

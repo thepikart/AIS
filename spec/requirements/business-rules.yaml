@@ -45,3 +45,14 @@ business_rules:
     owner: "ACT-PracovnikUdrzby"
     requirements: ["R-EvidenciaServisnychTicketov"]
     scenarios: ["SC-012"]
+  - id: "BR-006"
+    title: "Zmena a čítanie stavu izby"
+    type: "rule"
+    statement: >
+      ACT-PracovnikUdrzby môže zaznamenať stav izby a čítať ho.
+      ACT-Recepcny môže stav izby iba čítať, nemôže ho zmeniť.
+    owner: "ACT-PracovnikUdrzby"
+    requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
+    scenarios: []
+    status: "approved"
+    reviewed_by: "Flóra"

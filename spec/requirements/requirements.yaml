@@ -17,8 +17,9 @@ requirements:
   - id: "R-AutomatickaAktualizaciaStavuIzby"
     title: "Automatická aktualizácia stavu izby"
     statement: >
-      Systém musí automaticky aktualizovať stav izby, aby bol aktuálny
-      stav izieb k dispozícii v reálnom čase.
+      Systém musí umožniť pracovníkovi údržby zaznamenať stav izby po vykonanej
+      údržbe a zaznamenaný stav musí byť bez ďalšieho ručného prenosu okamžite
+      dostupný recepčnému aj pracovníkovi údržby.
     rationale: >
       Stav izieb sa neaktualizuje včas (ASM-NeaktualizovanyStavIzieb),
       čo sťažuje prehľad recepcie o izbách.
@@ -29,5 +30,15 @@ requirements:
     reviewed_by: "Flóra"
     realized_by: ["AS-RealTimeStavIzieb"]
     acceptance_scenarios: []
+    decisions:
+      - "DEC-1 (B): Stav izby nastavuje pracovník údržby v systéme; „automaticky“ znamená, že nový stav je okamžite dostupný ostatným bez ručného prepisovania. Zmena stavu servisného ticketu stav izby nemení."
+      - "DEC-2 (A): Stav izby (DO-StavIzby) mení iba AC-UdrzbaAServis; ostatné komponenty ho nemenia (ADR-005)."
+      - "DEC-3 (A): INT-003 a INT-004 sú synchronous HTTP REST; „v reálnom čase“ znamená, že zmena je viditeľná pri najbližšom čítaní (ADR-005, QR-003)."
+      - "DEC-4: AS-RealTimeStavIzieb sa sprístupňuje cez AI-RecepcneRozhranie (AC-HotelovaAplikacia) ako INT-001 a INT-002 (ADR-003, ADR-005); Application Usage view túto väzbu nezobrazuje, Application Structure view áno (ACOL-AktualnyStavIzieb obsahuje AI-RecepcneRozhranie)."
+      - "DEC-5: Stav izby čítajú ACT-Recepcny aj ACT-PracovnikUdrzby."
+      - "F13: Technológia rovnaká ako ADR-004 (Python, štandardná knižnica, in-memory úložisko); deployable Artifact not applicable."
+      - "F14: Owner ostáva ACT-PracovnikUdrzby (priradený k BP-AktualizaciaStavuIzby v BPC02 a SR)."
+    scope_notes:
+      - "Obsadenosť izby, check-in, check-out a kalendár obsadenosti (R-InteraktivnyKalendarObsadenosti) sú mimo rozsahu (DEC-5)."
 
 constraints: []

@@ -19,3 +19,15 @@ quality_requirements:
     measure: "SC-005 a SC-009: akcia bez oprávnenia sa nevykoná a actor dostane informáciu o chýbajúcom oprávnení."
     owner: "AC-UdrzbaAServis"
     status: "approved"
+  - id: "QR-003"
+    category: "reliability"
+    statement: >
+      Zaznamenaný stav izby je viditeľný pri najbližšom čítaní stavu izby
+      recepčným alebo pracovníkom údržby. Ak je AS-RealTimeStavIzieb dočasne
+      nedostupná, rozhranie zobrazí chybu a actor zopakuje akciu manuálne;
+      systém nevyžaduje automatický retry ani push notifikáciu.
+    measure: "Po úspešnom zaznamenaní stavu izby vráti najbližšie čítanie nový stav; pri zlyhaní volania INT-003 alebo INT-004 sa zobrazí chybová hláška."
+    owner: "AC-UdrzbaAServis"
+    requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
+    status: "approved"
+    reviewed_by: "Flóra"
