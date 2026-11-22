@@ -27,7 +27,7 @@ quality_requirements:
       nedostupná, rozhranie zobrazí chybu a actor zopakuje akciu manuálne;
       systém nevyžaduje automatický retry ani push notifikáciu.
     measure: "Po úspešnom zaznamenaní stavu izby vráti najbližšie čítanie nový stav; pri zlyhaní volania INT-003 alebo INT-004 sa zobrazí chybová hláška."
-    scenarios: ["SC-020", "SC-021", "SC-023"]
+    scenarios: ["SC-020", "SC-021", "SC-023", "SC-032"]
     owner: "AC-UdrzbaAServis"
     requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
     status: "approved"
@@ -39,7 +39,7 @@ quality_requirements:
       (AC-HotelovaAplikacia) s rolou ACT-Recepcny alebo ACT-PracovnikUdrzby; oprávnenia
       podľa BR-006 sa vyhodnocujú na základe tejto roly rovnako ako v QR-002 a
       contract-design-profile.yaml. Nepovolená akcia je zamietnutá a actor je informovaný (DEC-8).
-    measure: "SC-022 a SC-029: akcia bez prihlásenia alebo bez oprávnenia sa nevykoná a actor dostane informáciu."
+    measure: "SC-022, SC-029 a SC-031: akcia bez prihlásenia alebo bez oprávnenia sa nevykoná a actor dostane informáciu."
     owner: "AC-UdrzbaAServis"
     requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
     status: "approved"

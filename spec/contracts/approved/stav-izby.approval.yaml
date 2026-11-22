@@ -1,0 +1,19 @@
+approval:
+  contract_id: "stav-izby"
+  version: "0.1.0"
+  status: "approved"
+  specification_version: "0.2.0"
+  requirement: "R-AutomatickaAktualizaciaStavuIzby"
+  approved_by_role: "Flóra"
+  approved_on: "2026-11-22"
+  approved_in_pull_request: null
+  unresolved_decisions: []
+  accepted_notes:
+    - "O1: Application Usage view nezobrazuje AS-RealTimeStavIzieb; rozhranie určuje ADR-005 (DEC-4)."
+    - "O2: BR-011 (súbeh) nemá scenár; overí sa testom úložiska."
+    - "O3: doplnené SC-031 (403) a SC-032 (503) pre čítanie."
+    - "O4: typ HTTP bezpečnostnej schémy sa nedefinuje, rovnako ako v servisne-tickety."
+    - "O5: zápis ostáva POST /stavy-izieb/{cisloIzby}/zmeny-stavu s 201, rovnako ako v servisne-tickety; 409 pre rovnaký stav a prehratý súbeh, 400 pre neplatnú hodnotu, bez 404."
+    - "O6: servers sa neuvádzajú; API Gateway sa nepoužíva (ADR-003)."
+    - "O7: SC-024 (BR-007) sa overí pri implementácii; servisne-tickety sa nemení."
+    - "O8: manifest specification 0.2.0 je approved."

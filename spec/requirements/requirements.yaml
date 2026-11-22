@@ -29,7 +29,7 @@ requirements:
     status: "approved"
     reviewed_by: "Flóra"
     realized_by: ["AS-RealTimeStavIzieb"]
-    acceptance_scenarios: ["SC-018", "SC-019", "SC-020", "SC-021", "SC-022", "SC-023", "SC-024", "SC-025", "SC-026", "SC-027", "SC-028", "SC-029", "SC-030"]
+    acceptance_scenarios: ["SC-018", "SC-019", "SC-020", "SC-021", "SC-022", "SC-023", "SC-024", "SC-025", "SC-026", "SC-027", "SC-028", "SC-029", "SC-030", "SC-031", "SC-032"]
     decisions:
       - "DEC-1 (B): Stav izby nastavuje pracovník údržby v systéme; „automaticky“ znamená, že nový stav je okamžite dostupný ostatným bez ručného prepisovania. Zmena stavu servisného ticketu stav izby nemení."
       - "DEC-2 (A): Stav izby (DO-StavIzby) mení iba AC-UdrzbaAServis; ostatné komponenty ho nemenia (ADR-005)."

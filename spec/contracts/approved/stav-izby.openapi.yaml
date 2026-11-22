@@ -1,6 +1,6 @@
 # Mode: DESIGN_CONTRACT | spec baseline 0.2.0 | architektonický baseline B-01
 # Requirement: R-AutomatickaAktualizaciaStavuIzby | INT-003, INT-004 | ADR-003, ADR-005
-# STATUS: PROPOSED – čaká na ľudské schválenie.
+# STATUS: APPROVED – schválila Flóra 2026-11-22 (stav-izby.approval.yaml).
 # Použitá policy: spec/policies/contract-design-profile.yaml (OpenAPI 3.1, kebab-case plural nouns,
 #   lowerCamelCase operationId, RFC 3339 UTC, problem-details, bez retry a bez idempotency key, autorizácia per operation,
 #   X-Role: 401 pri chýbajúcej role, 403 pri role bez oprávnenia).
@@ -8,7 +8,7 @@
 openapi: 3.1.0
 info:
   title: Stav izby
-  version: 0.1.0-proposed
+  version: 0.1.0
   description: >
     HTTP REST contract pre zaznamenanie a čítanie stavu izby (R-AutomatickaAktualizaciaStavuIzby).
     Poskytuje AC-UdrzbaAServis cez AI-RecepcneRozhranie v AC-HotelovaAplikacia (ADR-005, ADR-003).
@@ -19,7 +19,7 @@ info:
     Autorizácia sa vyhodnocuje podľa role pri každej operácii (BR-006).
     Bez automatického retry a bez idempotency key (QR-003): pri chybe actor akciu zopakuje manuálne.
     Servery (base URL) nie sú v spec určené, preto nie sú uvedené.
-  x-status: proposed
+  x-status: approved
   x-requirements: [R-AutomatickaAktualizaciaStavuIzby]
   x-component: AC-UdrzbaAServis
   x-exposed-by: AI-RecepcneRozhranie
@@ -42,7 +42,7 @@ paths:
       x-business-rules: [BR-006, BR-009]
       x-quality-requirements: [QR-003, QR-004]
       x-data-objects: [DO-StavIzby]
-      x-scenarios: [SC-030, SC-029]
+      x-scenarios: [SC-030, SC-029, SC-031, SC-032]
       responses:
         '200':
           description: Zoznam izieb so zaznamenaným stavom (môže byť prázdny).
@@ -77,7 +77,7 @@ paths:
       x-business-rules: [BR-006, BR-009]
       x-quality-requirements: [QR-003, QR-004]
       x-data-objects: [DO-StavIzby]
-      x-scenarios: [SC-020, SC-021, SC-027, SC-029]
+      x-scenarios: [SC-020, SC-021, SC-027, SC-029, SC-031, SC-032]
       responses:
         '200':
           description: Stav izby.

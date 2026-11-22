@@ -53,7 +53,7 @@ business_rules:
       ACT-Recepcny môže stav izby iba čítať, nemôže ho zmeniť.
     owner: "ACT-PracovnikUdrzby"
     requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
-    scenarios: ["SC-018", "SC-019", "SC-020", "SC-021", "SC-022", "SC-030"]
+    scenarios: ["SC-018", "SC-019", "SC-020", "SC-021", "SC-022", "SC-030", "SC-031"]
     status: "approved"
     reviewed_by: "Flóra"
   - id: "BR-007"

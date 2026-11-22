@@ -31,3 +31,17 @@ Feature: Zobrazenie stavu izby recepčným (US-004)
     Given pracovník údržby zaznamenal stav izieb 101 a 205
     When recepčný zobrazí zoznam stavov izieb
     Then recepčný vidí izby 101 a 205 s ich stavom
+
+  @SC-031 @R-AutomatickaAktualizaciaStavuIzby @BR-006 @QR-004
+  Scenario: Používateľ bez oprávnenia nevidí stav izby
+    Given používateľ je prihlásený s rolou, ktorá nie je recepčný ani pracovník údržby
+    When sa pokúsi zobraziť stav izby
+    Then stav izby sa nezobrazí
+    And používateľ je informovaný o chýbajúcom oprávnení
+
+  @SC-032 @R-AutomatickaAktualizaciaStavuIzby @QR-003
+  Scenario: Nedostupná služba stavu izieb pri čítaní stavu
+    Given služba stavu izieb je dočasne nedostupná
+    When recepčný zobrazí stav izby
+    Then recepčný vidí chybovú hlášku
+    And môže akciu zopakovať ručne
