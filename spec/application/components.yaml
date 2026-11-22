@@ -16,6 +16,7 @@ application_components:
     requirements:
       - "R-EvidenciaServisnychTicketov"
       - "R-AutomatickaAktualizaciaStavuIzby"
+      - "R-RealTimeAktualizaciaUloh"
 
   - id: "ACOL-AktualnyStavIzieb"
     name: "Aktuálny stav izieb"
