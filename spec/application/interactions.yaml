@@ -16,3 +16,27 @@ interactions:
     communication_style: "synchronous"
     requirements: ["R-EvidenciaServisnychTicketov"]
     decision: "ADR-002: synchronous HTTP REST; ADR-003: cez AI-RecepcneRozhranie."
+
+  - id: "INT-003"
+    consumer: "ACT-PracovnikUdrzby"
+    provider: "AC-UdrzbaAServis"
+    uses_application_service: "AS-RealTimeStavIzieb"
+    information: ["DO-StavIzby"]
+    purpose: "zaznamenanie a čítanie stavu izby"
+    communication_style: "synchronous"
+    requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
+    decision: "ADR-005: synchronous HTTP REST cez AI-RecepcneRozhranie; DO-StavIzby mení iba AC-UdrzbaAServis."
+    status: "approved"
+    reviewed_by: "Flóra"
+
+  - id: "INT-004"
+    consumer: "ACT-Recepcny"
+    provider: "AC-UdrzbaAServis"
+    uses_application_service: "AS-RealTimeStavIzieb"
+    information: ["DO-StavIzby"]
+    purpose: "čítanie stavu jednej izby a zoznamu izieb so zaznamenaným stavom (DEC-9)"
+    communication_style: "synchronous"
+    requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
+    decision: "ADR-005: synchronous HTTP REST cez AI-RecepcneRozhranie; DEC-5."
+    status: "approved"
+    reviewed_by: "Flóra"

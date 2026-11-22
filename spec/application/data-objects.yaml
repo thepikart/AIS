@@ -23,3 +23,9 @@ data_objects:
     fields:
       - { name: "cislo", type: "text", required: true }
       - { name: "stav", type: "text", values: ["Pripravena", "VUdrzbe"], required: true }
+      - { name: "zmenil", type: "reference", ref: "ACT-PracovnikUdrzby", required: false, note: "rola actora poslednej zmeny; prázdne pre izbu bez záznamu (BR-010)" }
+      - { name: "zmenene_kedy", type: "datetime", required: false, note: "čas poslednej zmeny; prázdne pre izbu bez záznamu (BR-010)" }
+    lifecycle: "LC-DO-StavIzby"
+    requirements: ["R-EvidenciaServisnychTicketov", "R-AutomatickaAktualizaciaStavuIzby"]
+    status: "approved"
+    reviewed_by: "Flóra"

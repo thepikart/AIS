@@ -1,7 +1,7 @@
 ## DESIGN_CONTRACT
 Mode: DESIGN_CONTRACT
-Change: R-007
-Specification baseline: 0.4.0
+Change: R-AutomatickaAktualizaciaStavuIzby
+Specification baseline: 0.2.0
 
 Navrhni contract podľa approved architecture a contract design profile.
 Použi registrované a človekom overené obrázky a textové podklady.

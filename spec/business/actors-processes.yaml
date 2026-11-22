@@ -1,7 +1,7 @@
 actors_roles:
   - id: "ACT-Recepcny"
     name: "Recepčný"
-    responsibility: "Zaeviduje nahlásenú požiadavku na údržbu izby ako servisný ticket."
+    responsibility: "Zaeviduje nahlásenú požiadavku na údržbu izby ako servisný ticket a sleduje stav izby."
   - id: "ACT-PracovnikUdrzby"
     name: "Pracovník údržby"
     responsibility: "Vykoná údržbu podľa servisného ticketu a následne aktualizuje stav izby."
@@ -41,7 +41,17 @@ processes:
     trigger: "BP-VykonanieUdrzby - údržba bola vykonaná."
     preconditions: []
     main_flow:
-      - "Pracovník údržby aktualizuje stav izby podľa vykonanej údržby."
+      - "Pracovník údržby po vykonaní údržby zaznamená v systéme stav izby (DEC-1)."
+      - "Systém zaznamenaný stav izby okamžite sprístupní recepčnému aj pracovníkovi údržby (DEC-3, DEC-5)."
     exceptions: []
-    outcome: "Stav izby je aktualizovaný."
+    outcome: "Stav izby je aktualizovaný; pri zázname stavu Pripravena nastáva BE-IzbaPripravenaNaUbytovanie (business výsledok, systém ju neeviduje, DEC-9)."
     provides_business_services: []
+    accesses_business_objects: ["BO-StavIzby"]
+    served_by_application_services: ["AS-RealTimeStavIzieb"]
+    model_notes:
+      - "BPC02, SR: BP-VykonanieUdrzby spúšťa BP-AktualizaciaStavuIzby; BP-AktualizaciaStavuIzby spúšťa BE-IzbaPripravenaNaUbytovanie."
+      - "AU: BP-AktualizaciaStavuIzby spúšťajú aj BP-RiesenieZiadavky a BP-SpravaPobytuHosta."
+      - "AU: BP-AktualizaciaStavuIzby obsluhuje aj AS-SpravaRezervaciiACheckIn."
+    requirements: ["R-EvidenciaServisnychTicketov", "R-AutomatickaAktualizaciaStavuIzby"]
+    status: "approved"
+    reviewed_by: "Flóra"

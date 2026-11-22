@@ -1,11 +1,13 @@
-"""AI-RecepcneRozhranie: HTTP REST podľa approved contractu servisne-tickety 0.1.0 (INT-001, INT-002).
+"""AI-RecepcneRozhranie: HTTP REST podľa approved contractov servisne-tickety (INT-001, INT-002)
+a stav-izby 0.1.0 (INT-003, INT-004).
 
 Autentifikácia: AC-HotelovaAplikacia po prihlásení pošle rolu v hlavičke X-Role (profil).
 Chýbajúca rola -> 401; rola bez oprávnenia (aj neznáma hodnota) -> 403 (ADR-004).
-Chyby: application/problem+json. Bez retry a bez idempotency key (QR-001).
+Chyby: application/problem+json. Bez retry a bez idempotency key (QR-001, QR-003).
 """
 import json
 from datetime import timezone
+from urllib.parse import unquote
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import NamedTuple
 
@@ -14,6 +16,7 @@ from udrzba_a_servis.sluzby import (NeopravnenyPristup, NeplatnyVstup, TicketNen
 from udrzba_a_servis.uloziste import UlozisteNedostupne
 
 ZAKLAD = "servisne-tickety"
+ZAKLAD_IZIEB = "stavy-izieb"
 
 
 class Odpoved(NamedTuple):
@@ -40,6 +43,15 @@ def ticket_na_json(t):
     }
 
 
+def stav_izby_na_json(s):
+    return {
+        "cisloIzby": s.cislo,
+        "stav": s.stav,
+        "zmenil": s.zmenil,
+        "zmeneneKedy": _cas(s.zmenene_kedy) if s.zmenene_kedy is not None else None,
+    }
+
+
 def _chyba(status, nazov, detail):
     return Odpoved(status, {"type": "about:blank", "title": nazov, "status": status, "detail": detail},
                    "application/problem+json")
@@ -55,9 +67,10 @@ _CHYBY = (
 
 
 class RecepcneRozhranie:
-    def __init__(self, servisne_tickety, sprava_uloh):
+    def __init__(self, servisne_tickety, sprava_uloh, stav_izieb):
         self._servisne = servisne_tickety   # AS-ServisneTickety (INT-001)
         self._sprava = sprava_uloh          # AS-SpravaUlohAPoziadaviekUdrzby (INT-002)
+        self._izby = stav_izieb             # AS-RealTimeStavIzieb (INT-003, INT-004)
 
     def _sluzba_pre_citanie(self, rola):
         # Čítanie obsluhuje služba podľa actora; neznáma rola skončí v AS-ServisneTickety ako 403.
@@ -65,12 +78,19 @@ class RecepcneRozhranie:
 
     def spracuj(self, metoda, cesta, rola, telo_bajty) -> Odpoved:
         casti = [c for c in cesta.split("?")[0].split("/") if c]
-        if not casti or casti[0] != ZAKLAD or len(casti) > 3 or (len(casti) == 3 and casti[2] != "zmeny-stavu"):
+        if not casti or casti[0] not in (ZAKLAD, ZAKLAD_IZIEB) or len(casti) > 3                 or (len(casti) == 3 and casti[2] != "zmeny-stavu"):
             return _chyba(404, "Cesta neexistuje", "Neznáma cesta.")
-        operacia = {
-            (1, "POST"): self._vytvorit, (1, "GET"): self._zoznam,
-            (2, "GET"): self._zobrazit, (3, "POST"): self._zmenit_stav,
-        }.get((len(casti), metoda))
+        if casti[0] == ZAKLAD:
+            operacie = {
+                (1, "POST"): self._vytvorit, (1, "GET"): self._zoznam,
+                (2, "GET"): self._zobrazit, (3, "POST"): self._zmenit_stav,
+            }
+        else:
+            operacie = {
+                (1, "GET"): self._zoznam_izieb, (2, "GET"): self._zobrazit_izbu,
+                (3, "POST"): self._zaznamenat_stav_izby,
+            }
+        operacia = operacie.get((len(casti), metoda))
         if operacia is None:
             return _chyba(405, "Metóda nie je povolená", "Metóda nie je pre túto cestu podporovaná.")
         if rola is None or not rola.strip():
@@ -105,6 +125,16 @@ class RecepcneRozhranie:
 
     def _zmenit_stav(self, rola, casti, data):
         return Odpoved(201, ticket_na_json(self._sprava.zmenit_stav(rola, casti[1], data)), "application/json")
+
+    def _zoznam_izieb(self, rola, casti, data):
+        return Odpoved(200, [stav_izby_na_json(s) for s in self._izby.zoznam(rola)], "application/json")
+
+    def _zobrazit_izbu(self, rola, casti, data):
+        return Odpoved(200, stav_izby_na_json(self._izby.zobrazit(rola, unquote(casti[1]))), "application/json")
+
+    def _zaznamenat_stav_izby(self, rola, casti, data):
+        return Odpoved(201, stav_izby_na_json(self._izby.zaznamenat(rola, unquote(casti[1]), data)),
+                       "application/json")
 
 
 def vytvor_server(rozhranie: RecepcneRozhranie, host="127.0.0.1", port=0) -> ThreadingHTTPServer:

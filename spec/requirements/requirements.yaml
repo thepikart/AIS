@@ -14,4 +14,35 @@ requirements:
     realized_by: ["AS-ServisneTickety", "AS-SpravaUlohAPoziadaviekUdrzby"]
     acceptance_scenarios: ["SC-001", "SC-002", "SC-003", "SC-004", "SC-005", "SC-006", "SC-007", "SC-008", "SC-009", "SC-010", "SC-011", "SC-012", "SC-013", "SC-014", "SC-015", "SC-016", "SC-017"]
 
+  - id: "R-AutomatickaAktualizaciaStavuIzby"
+    title: "Automatická aktualizácia stavu izby"
+    statement: >
+      Systém musí umožniť pracovníkovi údržby zaznamenať stav izby po vykonanej
+      údržbe a zaznamenaný stav musí byť bez ďalšieho ručného prenosu okamžite
+      dostupný recepčnému aj pracovníkovi údržby.
+    rationale: >
+      Stav izieb sa neaktualizuje včas (ASM-NeaktualizovanyStavIzieb),
+      čo sťažuje prehľad recepcie o izbách.
+    source_goals: ["G-RealTimePrehladStavuIzieb"]
+    owner: ["ACT-PracovnikUdrzby"]
+    priority: "must"
+    status: "approved"
+    reviewed_by: "Flóra"
+    realized_by: ["AS-RealTimeStavIzieb"]
+    acceptance_scenarios: ["SC-018", "SC-019", "SC-020", "SC-021", "SC-022", "SC-023", "SC-024", "SC-025", "SC-026", "SC-027", "SC-028", "SC-029", "SC-030", "SC-031", "SC-032"]
+    decisions:
+      - "DEC-1 (B): Stav izby nastavuje pracovník údržby v systéme; „automaticky“ znamená, že nový stav je okamžite dostupný ostatným bez ručného prepisovania. Zmena stavu servisného ticketu stav izby nemení."
+      - "DEC-2 (A): Stav izby (DO-StavIzby) mení iba AC-UdrzbaAServis; ostatné komponenty ho nemenia (ADR-005)."
+      - "DEC-3 (A): INT-003 a INT-004 sú synchronous HTTP REST; „v reálnom čase“ znamená, že zmena je viditeľná pri najbližšom čítaní (ADR-005, QR-003)."
+      - "DEC-4: AS-RealTimeStavIzieb sa sprístupňuje cez AI-RecepcneRozhranie (AC-HotelovaAplikacia) ako INT-001 a INT-002 (ADR-003, ADR-005); Application Usage view túto väzbu nezobrazuje, Application Structure view áno (ACOL-AktualnyStavIzieb obsahuje AI-RecepcneRozhranie)."
+      - "DEC-5: Stav izby čítajú ACT-Recepcny aj ACT-PracovnikUdrzby."
+      - "DEC-6: Pracovník údržby smie zaznamenať iba zmenu na iný stav (Pripravena <-> VUdrzbe); rovnaký stav aj neplatná hodnota sa zamietnu a stav sa nezmení. Izba bez záznamu má stav Pripravena (BR-008, BR-009, LC-DO-StavIzby)."
+      - "DEC-7: Eviduje sa iba posledná zmena stavu izby (rola actora a čas), bez histórie (BR-010)."
+      - "DEC-8: Pre INT-003 a INT-004 platia rovnaké pravidlá prihlásenia, oprávnení a chýb ako pre servisné tickety (QR-004, contract-design-profile.yaml)."
+      - "DEC-9: Číta sa stav jednej izby aj zoznam izieb so zaznamenaným stavom. Súbežné zápisy nemajú zámok, posledný zápis vyhráva (BR-011). BE-IzbaPripravenaNaUbytovanie je business výsledok zaznamenania stavu Pripravena, systém ju neeviduje ani neposiela."
+      - "F13: Technológia rovnaká ako ADR-004 (Python, štandardná knižnica, in-memory úložisko); deployable Artifact not applicable."
+      - "F14: Owner ostáva ACT-PracovnikUdrzby (priradený k BP-AktualizaciaStavuIzby v BPC02 a SR)."
+    scope_notes:
+      - "Obsadenosť izby, check-in, check-out a kalendár obsadenosti (R-InteraktivnyKalendarObsadenosti) sú mimo rozsahu (DEC-5)."
+
 constraints: []

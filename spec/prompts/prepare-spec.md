@@ -1,7 +1,7 @@
 ## PREPARE_SPEC
 Mode: PREPARE_SPEC
-Change: R-007
-Specification baseline: 0.4.0
+Change: R-AutomatickaAktualizaciaStavuIzby
+Specification baseline: 0.2.0
 
 Prečítaj manifest.yaml a registrované podklady v rozsahu úlohy.
 Obrázky zo Sparx EA použi podľa uvedeného baseline a stavu kontroly.

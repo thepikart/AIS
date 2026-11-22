@@ -21,9 +21,24 @@ Služba hotela, ktorou sa nahlásená porucha alebo potreba údržby v izbe vyri
 - Nepoužívať ako synonymum: upratovanie
 
 ## Recepčný
-Zamestnanec recepcie, ktorý zaznamenáva nahlásené požiadavky na údržbu.
+Zamestnanec recepcie, ktorý zaznamenáva nahlásené požiadavky na údržbu a sleduje stav izby.
 - IDs: ACT-Recepcny
 
 ## Pracovník údržby
 Zamestnanec, ktorý údržbu vykoná a po jej dokončení aktualizuje stav izby.
 - IDs: ACT-PracovnikUdrzby
+
+## Aktualizácia stavu izby
+Proces, v ktorom sa po vykonaní údržby zmení stav izby.
+- IDs: BP-AktualizaciaStavuIzby
+- Nepoužívať ako synonymum: upratovanie izby
+
+## Izba pripravená na ubytovanie
+Udalosť, keď je izba po aktualizácii stavu opäť pripravená na ubytovanie hosťa.
+- IDs: BE-IzbaPripravenaNaUbytovanie
+- Nepoužívať ako synonymum: voľná izba, check-out
+
+## Stav izby v reálnom čase
+Stav izby, ktorý pracovník údržby zaznamenal a ktorý je viditeľný pri najbližšom čítaní bez ďalšieho ručného prenosu.
+- IDs: AS-RealTimeStavIzieb, QR-003
+- Nepoužívať ako synonymum: notifikácia, obsadenosť izby

@@ -1,0 +1,84 @@
+contract_mapping:
+  contract: "spec/contracts/approved/stav-izby.openapi.yaml"
+  version: "0.1.0"
+  status: "approved"   # schválila Flóra, stav-izby.approval.yaml
+  specification_baseline: "0.2.0"
+  architecture_baseline: "B-01"
+  requirement: "R-AutomatickaAktualizaciaStavuIzby"
+  decisions: ["ADR-003", "ADR-005"]
+  policy: "spec/policies/contract-design-profile.yaml"
+  component: "AC-UdrzbaAServis"
+  exposed_by: "AI-RecepcneRozhranie (AC-HotelovaAplikacia) podľa ADR-005 a ADR-003"
+  business_process: "BP-AktualizaciaStavuIzby"
+  business_service: null   # model B-01 (SR, BPC02) nemá Business Service pre tento proces
+  events: []   # DEC-9: BE-IzbaPripravenaNaUbytovanie je iba business výsledok; ADR-005: synchronous REST
+
+  operations:
+    - operation_id: "zaznamenatStavIzby"
+      http: "POST /stavy-izieb/{cisloIzby}/zmeny-stavu"
+      roles: ["ACT-PracovnikUdrzby"]
+      interactions: ["INT-003"]
+      application_services: ["AS-RealTimeStavIzieb"]
+      stories: ["US-003"]
+      rules: ["BR-006", "BR-007", "BR-008", "BR-009", "BR-010", "BR-011"]
+      quality: ["QR-003", "QR-004"]
+      data_objects: ["DO-StavIzby"]
+      lifecycle: "LC-DO-StavIzby"
+      scenarios:
+        positive: ["SC-018", "SC-019", "SC-028"]
+        negative: ["SC-025 (409)", "SC-026 (400)", "SC-022 (403)", "SC-029 (401)", "SC-023 (503)"]
+    - operation_id: "zobrazitStavIzby"
+      http: "GET /stavy-izieb/{cisloIzby}"
+      roles: ["ACT-Recepcny", "ACT-PracovnikUdrzby"]
+      interactions: ["INT-003", "INT-004"]
+      application_services: ["AS-RealTimeStavIzieb"]
+      stories: ["US-003", "US-004"]
+      rules: ["BR-006", "BR-009"]
+      quality: ["QR-003", "QR-004"]
+      data_objects: ["DO-StavIzby"]
+      scenarios:
+        positive: ["SC-020", "SC-021", "SC-027"]
+        negative: ["SC-029 (401)", "SC-031 (403)", "SC-032 (503)"]
+    - operation_id: "zobrazitStavyIzieb"
+      http: "GET /stavy-izieb"
+      roles: ["ACT-Recepcny", "ACT-PracovnikUdrzby"]
+      interactions: ["INT-003", "INT-004"]
+      application_services: ["AS-RealTimeStavIzieb"]
+      stories: ["US-004"]
+      rules: ["BR-006", "BR-009"]
+      quality: ["QR-003", "QR-004"]
+      data_objects: ["DO-StavIzby"]
+      scenarios:
+        positive: ["SC-030"]
+        negative: ["SC-029 (401)", "SC-031 (403)", "SC-032 (503)"]
+
+  scenario_coverage:
+    SC-018: ["zaznamenatStavIzby"]
+    SC-019: ["zaznamenatStavIzby"]
+    SC-020: ["zobrazitStavIzby"]
+    SC-021: ["zobrazitStavIzby"]
+    SC-022: ["zaznamenatStavIzby"]
+    SC-023: ["zaznamenatStavIzby"]
+    SC-024: []   # BR-007: žiadna operácia tohto contractu nemení stav izby cez ticket; overuje sa na approved servisne-tickety (zmenitStavServisnehoTicketu), ktorý sa nemení
+    SC-025: ["zaznamenatStavIzby"]
+    SC-026: ["zaznamenatStavIzby"]
+    SC-027: ["zobrazitStavIzby"]
+    SC-028: ["zaznamenatStavIzby"]
+    SC-029: ["zaznamenatStavIzby", "zobrazitStavIzby", "zobrazitStavyIzieb"]
+    SC-030: ["zobrazitStavyIzieb"]
+    SC-031: ["zobrazitStavIzby", "zobrazitStavyIzieb"]
+    SC-032: ["zobrazitStavIzby", "zobrazitStavyIzieb"]
+
+  rule_coverage:
+    BR-006: ["zaznamenatStavIzby (403 pre recepčného)", "zobrazitStavIzby", "zobrazitStavyIzieb"]
+    BR-007: ["zaznamenatStavIzby (jediná cesta zmeny stavu izby; ticket stav izby nemení)"]
+    BR-008: ["zaznamenatStavIzby (400, 409)"]
+    BR-009: ["zobrazitStavIzby (default Pripravena)", "zobrazitStavyIzieb (iba zaznamenané)", "zaznamenatStavIzby (izba sa neoveruje, bez 404)"]
+    BR-010: ["zaznamenatStavIzby (zmenil, zmeneneKedy)", "zobrazitStavIzby", "zobrazitStavyIzieb"]
+    BR-011: ["zaznamenatStavIzby (409 pri prehratom súbehu)"]   # BR-011.scenarios je [] – pozri report O2
+
+  out_of_scope:
+    - "Obsadenosť izby, check-in, check-out, R-InteraktivnyKalendarObsadenosti (requirements.yaml scope_notes, DEC-5)"
+    - "Event BE-IzbaPripravenaNaUbytovanie (DEC-9: systém ju neeviduje ani neposiela)"
+    - "História zmien stavu izby (BR-010)"
+    - "Zmena approved contractu servisne-tickety (ADR-005 Consequences)"

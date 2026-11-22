@@ -4,6 +4,12 @@ technology_context:
     AC-UdrzbaAServis beží v rámci AC-HotelovaAplikacia, ktorú podľa Technology
     Usage view obsluhuje hosting aplikácie a databázová služba. Údržbová
     požiadavka je spojená s artefaktom hotel.db (ART-HotelDb).
+    Pre R-AutomatickaAktualizaciaStavuIzby: DO-StavIzby je podľa Information
+    Structure view spojený s ART-HotelDb; AS-RealTimeStavIzieb nemá v Technology
+    Usage view vlastný technologický element. Implementácia je rovnaká ako
+    v ADR-004 (Python, štandardná knižnica, in-memory úložisko); PostgreSQL
+    adaptér a deployable Artifact sú mimo rozsahu (ADR-005).
+reviewed_by: "Flóra"
 confirmed_by_role: "Adriana"
 nodes:
   - id: "NODE-AplikacnyServer"

@@ -16,3 +16,23 @@ lifecycles:
         to: "Vyriesena"
         trigger: "pracovník údržby uzavrel servisný ticket"
         requirements: ["R-EvidenciaServisnychTicketov"]
+
+  - id: "LC-DO-StavIzby"
+    data_object: "DO-StavIzby"
+    initial_state: "Pripravena"   # izba bez záznamu (BR-009)
+    transitions:
+      - from: "Pripravena"
+        to: "VUdrzbe"
+        trigger: "pracovník údržby zaznamenal stav izby VUdrzbe"
+        guard_rules: ["BR-006", "BR-008"]
+        requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
+      - from: "VUdrzbe"
+        to: "Pripravena"
+        trigger: "pracovník údržby zaznamenal stav izby Pripravena"
+        guard_rules: ["BR-006", "BR-008"]
+        requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
+    notes:
+      - "Zmena stavu servisného ticketu stav izby nemení (BR-007)."
+      - "Zaznamenanie rovnakého stavu je zamietnuté (BR-008)."
+    status: "approved"
+    reviewed_by: "Flóra"
