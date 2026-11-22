@@ -9,3 +9,17 @@ service_realization:
     provided_by_components:
       - "AC-UdrzbaAServis"
     requirements: ["R-EvidenciaServisnychTicketov"]
+
+  - business_service: null
+    used_by_roles: ["ACT-PracovnikUdrzby"]
+    realized_by_business_processes:
+      - "BP-AktualizaciaStavuIzby"
+    supported_by_application_services:
+      - "AS-RealTimeStavIzieb"
+    provided_by_components:
+      - "ACOL-AktualnyStavIzieb"
+    requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
+    model_notes:
+      - "BPC02, SR: BP-AktualizaciaStavuIzby nerealizuje v modeli žiadnu Business Service."
+    status: "approved"
+    reviewed_by: "Flóra"

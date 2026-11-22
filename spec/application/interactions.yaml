@@ -16,3 +16,14 @@ interactions:
     communication_style: "synchronous"
     requirements: ["R-EvidenciaServisnychTicketov"]
     decision: "ADR-002: synchronous HTTP REST; ADR-003: cez AI-RecepcneRozhranie."
+
+  - id: "INT-003"
+    consumer: "ACT-PracovnikUdrzby"
+    provider: "ACOL-AktualnyStavIzieb"
+    uses_application_service: "AS-RealTimeStavIzieb"
+    information: ["DO-StavIzby"]
+    communication_style: "undecided"
+    requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
+    decision: null
+    status: "approved"
+    reviewed_by: "Flóra"

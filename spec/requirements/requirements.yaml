@@ -14,4 +14,20 @@ requirements:
     realized_by: ["AS-ServisneTickety", "AS-SpravaUlohAPoziadaviekUdrzby"]
     acceptance_scenarios: ["SC-001", "SC-002", "SC-003", "SC-004", "SC-005", "SC-006", "SC-007", "SC-008", "SC-009", "SC-010", "SC-011", "SC-012", "SC-013", "SC-014", "SC-015", "SC-016", "SC-017"]
 
+  - id: "R-AutomatickaAktualizaciaStavuIzby"
+    title: "Automatická aktualizácia stavu izby"
+    statement: >
+      Systém musí automaticky aktualizovať stav izby, aby bol aktuálny
+      stav izieb k dispozícii v reálnom čase.
+    rationale: >
+      Stav izieb sa neaktualizuje včas (ASM-NeaktualizovanyStavIzieb),
+      čo sťažuje prehľad recepcie o izbách.
+    source_goals: ["G-RealTimePrehladStavuIzieb"]
+    owner: ["ACT-PracovnikUdrzby"]
+    priority: "must"
+    status: "approved"
+    reviewed_by: "Flóra"
+    realized_by: ["AS-RealTimeStavIzieb"]
+    acceptance_scenarios: []
+
 constraints: []

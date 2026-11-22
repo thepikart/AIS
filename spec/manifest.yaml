@@ -1,6 +1,6 @@
 specification:
-  version: "0.1.0"
-  status: "approved"
+  version: "0.2.0"
+  status: "draft"
   architecture_baseline: "B-01"
   ai_rules_version: "4.0"
 

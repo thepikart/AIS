@@ -27,3 +27,13 @@ Zamestnanec recepcie, ktorý zaznamenáva nahlásené požiadavky na údržbu.
 ## Pracovník údržby
 Zamestnanec, ktorý údržbu vykoná a po jej dokončení aktualizuje stav izby.
 - IDs: ACT-PracovnikUdrzby
+
+## Aktualizácia stavu izby
+Proces, v ktorom sa po vykonaní údržby zmení stav izby.
+- IDs: BP-AktualizaciaStavuIzby
+- Nepoužívať ako synonymum: upratovanie izby
+
+## Izba pripravená na ubytovanie
+Udalosť, keď je izba po aktualizácii stavu opäť pripravená na ubytovanie hosťa.
+- IDs: BE-IzbaPripravenaNaUbytovanie
+- Nepoužívať ako synonymum: voľná izba, check-out

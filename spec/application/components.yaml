@@ -13,3 +13,23 @@ application_components:
     allowed_dependencies: []
     requirements:
       - "R-EvidenciaServisnychTicketov"
+
+  - id: "ACOL-AktualnyStavIzieb"
+    name: "Aktuálny stav izieb"
+    type: "Application Collaboration"
+    responsibility: null
+    aggregates_components:
+      - "AC-UdrzbaAServis"
+      - "AC-RecepciaARezervacie"
+      - "AC-ManazmentACenotvorba"
+    provides_services:
+      - "AS-RealTimeStavIzieb"
+    uses_services: []
+    owns_data_objects: []
+    allowed_dependencies: []
+    requirements:
+      - "R-AutomatickaAktualizaciaStavuIzby"
+    model_notes:
+      - "SC: ACOL-AktualnyStavIzieb realizuje AS-RealTimeStavIzieb; AST: agreguje tri komponenty a obsahuje AI-RecepcneRozhranie."
+    status: "approved"
+    reviewed_by: "Flóra"

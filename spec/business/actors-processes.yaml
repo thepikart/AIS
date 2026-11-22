@@ -43,5 +43,14 @@ processes:
     main_flow:
       - "Pracovník údržby aktualizuje stav izby podľa vykonanej údržby."
     exceptions: []
-    outcome: "Stav izby je aktualizovaný."
+    outcome: "Stav izby je aktualizovaný; nastáva BE-IzbaPripravenaNaUbytovanie."
     provides_business_services: []
+    accesses_business_objects: ["BO-StavIzby"]
+    served_by_application_services: ["AS-RealTimeStavIzieb"]
+    model_notes:
+      - "BPC02, SR: BP-VykonanieUdrzby spúšťa BP-AktualizaciaStavuIzby; BP-AktualizaciaStavuIzby spúšťa BE-IzbaPripravenaNaUbytovanie."
+      - "AU: BP-AktualizaciaStavuIzby spúšťa aj BP-RiesenieZiadavky a BP-SpravaPobytuHosta."
+      - "AU: BP-AktualizaciaStavuIzby obsluhuje aj AS-SpravaRezervaciiACheckIn."
+    requirements: ["R-EvidenciaServisnychTicketov", "R-AutomatickaAktualizaciaStavuIzby"]
+    status: "approved"
+    reviewed_by: "Flóra"
