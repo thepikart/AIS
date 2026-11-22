@@ -1,7 +1,7 @@
 ## IMPLEMENT_CHANGE
 Mode: IMPLEMENT_CHANGE
-Change: R-RealTimeAktualizaciaUloh
-Specification baseline: 0.3.0
+Change: R-PrepojenieAktualizacieUlohMedziOddeleniami
+Specification baseline: 0.4.0
 Approved contract: servisne-tickety 0.1.1 (bez zmeny; nový contract nevznikol)
 
 Najprv priprav impact analysis a generation plan po súboroch.

@@ -1,3 +1,5 @@
+> ZAPRACOVANÉ: DEC-1 (A) a DEC-2 (A) sú rozhodnuté v requirements.yaml; glossary (Oddelenie), traceability, interakcie, BP a technology-context sú v spec. Nahrádza ho DRAFT-R-PrepojenieAktualizacieUlohMedziOddeleniami-v2.md. Nepoužíva sa ako vstup.
+
 # DRAFT – R-PrepojenieAktualizacieUlohMedziOddeleniami
 
 Stav: **DRAFT / Proposed** – nič nie je schválené. Mode: PREPARE_SPEC, specification baseline 0.4.0 (manifest `status: draft`), architektonický baseline B-01.

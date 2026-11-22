@@ -1,7 +1,7 @@
 ## DESIGN_CONTRACT
 Mode: DESIGN_CONTRACT
-Change: R-RealTimeAktualizaciaUloh
-Specification baseline: 0.3.0
+Change: R-PrepojenieAktualizacieUlohMedziOddeleniami
+Specification baseline: 0.4.0
 
 Navrhni contract podľa approved architecture a contract design profile.
 Použi registrované a človekom overené obrázky a textové podklady.
