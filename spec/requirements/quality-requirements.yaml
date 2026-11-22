@@ -51,7 +51,7 @@ quality_requirements:
       čítaní recepčným aj pracovníkom údržby. Push notifikácia ani event sa nevyžadujú.
       Pri nedostupnosti služby platí QR-001 (DEC-2).
     measure: "Po úspešnej zmene servisného ticketu vráti najbližšie čítanie nový stav alebo nový ticket."
-    scenarios: ["SC-033", "SC-034"]
+    scenarios: ["SC-033", "SC-034", "SC-035"]
     owner: "AC-UdrzbaAServis"
     requirements: ["R-RealTimeAktualizaciaUloh"]
     status: "approved"
