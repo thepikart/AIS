@@ -53,6 +53,64 @@ business_rules:
       ACT-Recepcny môže stav izby iba čítať, nemôže ho zmeniť.
     owner: "ACT-PracovnikUdrzby"
     requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
+    scenarios: ["SC-018", "SC-019", "SC-020", "SC-021", "SC-022", "SC-030"]
+    status: "approved"
+    reviewed_by: "Flóra"
+  - id: "BR-007"
+    title: "Zmena stavu servisného ticketu nemení stav izby"
+    type: "invariant"
+    statement: >
+      Zmena stavu servisného ticketu stav izby (DO-StavIzby) nemení. Stav izby sa mení
+      iba tým, že ho pracovník údržby zaznamená cez INT-003 (DEC-1).
+    owner: "ACT-PracovnikUdrzby"
+    requirements: ["R-AutomatickaAktualizaciaStavuIzby", "R-EvidenciaServisnychTicketov"]
+    scenarios: ["SC-024"]
+    status: "approved"
+    reviewed_by: "Flóra"
+  - id: "BR-008"
+    title: "Povolené hodnoty a zmeny stavu izby"
+    type: "invariant"
+    statement: >
+      Stav izby je "Pripravena" alebo "VUdrzbe". Pracovník údržby smie zaznamenať iba
+      zmenu na iný stav; zaznamenanie rovnakého stavu alebo inej hodnoty je zamietnuté
+      a stav izby sa nezmení (DEC-6).
+    owner: "ACT-PracovnikUdrzby"
+    requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
+    scenarios: ["SC-018", "SC-019", "SC-025", "SC-026"]
+    status: "approved"
+    reviewed_by: "Flóra"
+  - id: "BR-009"
+    title: "Izba bez zaznamenaného stavu"
+    type: "rule"
+    statement: >
+      Izba, pre ktorú ešte nikto nezaznamenal stav, má stav "Pripravena". Existencia izby
+      sa neoveruje (ADR-003). Zoznam stavov izieb obsahuje iba izby so zaznamenaným stavom (DEC-6, DEC-9).
+    owner: "ACT-PracovnikUdrzby"
+    requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
+    scenarios: ["SC-027", "SC-030"]
+    status: "approved"
+    reviewed_by: "Flóra"
+  - id: "BR-010"
+    title: "Záznam poslednej zmeny stavu izby"
+    type: "rule"
+    statement: >
+      Pri každej zmene stavu izby sa zaznamená rola actora a čas zmeny. Uchováva sa iba
+      posledná zmena, história sa nevedie (DEC-7).
+    owner: "ACT-PracovnikUdrzby"
+    requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
+    scenarios: ["SC-028"]
+    status: "approved"
+    reviewed_by: "Flóra"
+  - id: "BR-011"
+    title: "Súbežný záznam stavu tej istej izby"
+    type: "rule"
+    statement: >
+      Súbežné zaznamenania stavu tej istej izby sa nezamykajú; povolenosť zmeny (BR-008)
+      sa posudzuje podľa stavu izby v čase požiadavky a ako posledná zmena (BR-010) ostane
+      neskorší zápis. Požiadavka spracovaná až po inom zázname, ktorý izbu už do cieľového
+      stavu zmenil, je zamietnutá podľa BR-008 (DEC-9).
+    owner: "ACT-PracovnikUdrzby"
+    requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
     scenarios: []
     status: "approved"
     reviewed_by: "Flóra"

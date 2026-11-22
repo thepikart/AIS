@@ -34,7 +34,7 @@ interactions:
     provider: "AC-UdrzbaAServis"
     uses_application_service: "AS-RealTimeStavIzieb"
     information: ["DO-StavIzby"]
-    purpose: "čítanie stavu izby"
+    purpose: "čítanie stavu jednej izby a zoznamu izieb so zaznamenaným stavom (DEC-9)"
     communication_style: "synchronous"
     requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
     decision: "ADR-005: synchronous HTTP REST cez AI-RecepcneRozhranie; DEC-5."

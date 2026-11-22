@@ -1,3 +1,5 @@
+> ZASTARANÉ: nahradené DRAFT v2; DEC-1 až DEC-5 sú zapísané v requirements.yaml a ADR-005. Nepoužíva sa ako vstup.
+
 # DRAFT v1 – R-AutomatickaAktualizaciaStavuIzby
 
 Stav: **DRAFT / Proposed** – nič nie je schválené. Mode: PREPARE_SPEC, specification baseline 0.2.0, architektonický baseline B-01.

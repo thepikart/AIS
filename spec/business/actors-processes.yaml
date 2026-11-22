@@ -44,7 +44,7 @@ processes:
       - "Pracovník údržby po vykonaní údržby zaznamená v systéme stav izby (DEC-1)."
       - "Systém zaznamenaný stav izby okamžite sprístupní recepčnému aj pracovníkovi údržby (DEC-3, DEC-5)."
     exceptions: []
-    outcome: "Stav izby je aktualizovaný; nastáva BE-IzbaPripravenaNaUbytovanie."
+    outcome: "Stav izby je aktualizovaný; pri zázname stavu Pripravena nastáva BE-IzbaPripravenaNaUbytovanie (business výsledok, systém ju neeviduje, DEC-9)."
     provides_business_services: []
     accesses_business_objects: ["BO-StavIzby"]
     served_by_application_services: ["AS-RealTimeStavIzieb"]
