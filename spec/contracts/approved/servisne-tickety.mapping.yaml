@@ -1,0 +1,93 @@
+contract_mapping:
+  contract: "spec/contracts/approved/servisne-tickety.openapi.yaml"
+  status: "approved"
+  specification_baseline: "0.1.0"
+  architecture_baseline: "B-01"
+  requirement: "R-EvidenciaServisnychTicketov"
+  decisions: ["ADR-002", "ADR-003"]
+  policy: "spec/policies/contract-design-profile.yaml"
+  component: "AC-UdrzbaAServis"
+  exposed_by: "AI-RecepcneRozhranie (AC-HotelovaAplikacia) podľa ADR-003"
+  events: []   # spec ich nežiada; ADR-002: synchronous REST
+
+  operations:
+    - operation_id: "vytvoritServisnyTicket"
+      http: "POST /servisne-tickety"
+      roles: ["ACT-Recepcny"]
+      interactions: ["INT-001"]
+      application_services: ["AS-ServisneTickety"]
+      business_process: "BP-ZaevidovaniePoziadavky"
+      rules: ["BR-001", "BR-003", "BR-004"]
+      quality: ["QR-001", "QR-002"]
+      data_objects: ["DO-UdrzbovaPoziadavka"]
+      scenarios:
+        positive: ["SC-001", "SC-008"]
+        negative: ["SC-002 (400)", "SC-009 (403)", "SC-011 (503)"]
+    - operation_id: "zobrazitServisneTickety"
+      http: "GET /servisne-tickety"
+      roles: ["ACT-Recepcny", "ACT-PracovnikUdrzby"]
+      interactions: ["INT-001", "INT-002"]
+      application_services: ["AS-ServisneTickety", "AS-SpravaUlohAPoziadaviekUdrzby"]
+      business_process: "BP-VykonanieUdrzby"
+      rules: ["BR-001", "BR-002"]
+      quality: ["QR-001", "QR-002"]
+      data_objects: ["DO-UdrzbovaPoziadavka"]
+      scenarios:
+        positive: ["SC-014", "SC-001 (tickety dostupné pracovníkovi údržby)"]
+        negative: ["SC-017 (401)"]
+    - operation_id: "zobrazitServisnyTicket"
+      http: "GET /servisne-tickety/{idTicketu}"
+      roles: ["ACT-Recepcny", "ACT-PracovnikUdrzby"]
+      interactions: ["INT-001", "INT-002"]
+      application_services: ["AS-ServisneTickety", "AS-SpravaUlohAPoziadaviekUdrzby"]
+      business_process: "BP-ZaevidovaniePoziadavky / BP-VykonanieUdrzby"
+      rules: ["BR-001", "BR-002"]
+      quality: ["QR-001", "QR-002"]
+      data_objects: ["DO-UdrzbovaPoziadavka"]
+      scenarios:
+        positive: ["SC-007"]
+        negative: []   # 404 a 503 nemajú scenár – pozri report, návrh SC-DRAFT
+    - operation_id: "zmenitStavServisnehoTicketu"
+      http: "POST /servisne-tickety/{idTicketu}/zmeny-stavu"
+      roles: ["ACT-PracovnikUdrzby"]
+      interactions: ["INT-002"]
+      application_services: ["AS-SpravaUlohAPoziadaviekUdrzby"]
+      business_process: "BP-VykonanieUdrzby"
+      rules: ["BR-002", "BR-003", "BR-005", "BR-001 (recepčný nesmie meniť stav)"]
+      quality: ["QR-001", "QR-002"]
+      data_objects: ["DO-UdrzbovaPoziadavka"]
+      lifecycle: "lifecycles.yaml (DO-UdrzbovaPoziadavka)"
+      scenarios:
+        positive: ["SC-003", "SC-006", "SC-010", "SC-013"]
+        negative: ["SC-004 (409)", "SC-005 (403)", "SC-012 (409)", "SC-015 (409)", "SC-016 (503)"]
+
+  scenario_coverage:
+    SC-001: ["vytvoritServisnyTicket", "zobrazitServisneTickety"]
+    SC-002: ["vytvoritServisnyTicket"]
+    SC-003: ["zmenitStavServisnehoTicketu"]
+    SC-004: ["zmenitStavServisnehoTicketu"]
+    SC-005: ["zmenitStavServisnehoTicketu"]
+    SC-006: ["zmenitStavServisnehoTicketu"]
+    SC-007: ["zobrazitServisnyTicket"]
+    SC-008: ["vytvoritServisnyTicket"]
+    SC-009: ["vytvoritServisnyTicket"]
+    SC-010: ["zmenitStavServisnehoTicketu"]
+    SC-011: ["vytvoritServisnyTicket"]
+    SC-012: ["zmenitStavServisnehoTicketu"]
+    SC-013: ["zmenitStavServisnehoTicketu"]
+    SC-014: ["zobrazitServisneTickety"]
+    SC-015: ["zmenitStavServisnehoTicketu"]
+    SC-016: ["zmenitStavServisnehoTicketu"]
+    SC-017: ["zobrazitServisneTickety"]
+
+  rule_coverage:
+    BR-001: ["vytvoritServisnyTicket", "zobrazitServisneTickety", "zobrazitServisnyTicket", "zmenitStavServisnehoTicketu (403)"]
+    BR-002: ["zobrazitServisneTickety", "zobrazitServisnyTicket", "zmenitStavServisnehoTicketu", "vytvoritServisnyTicket (403)"]
+    BR-003: ["vytvoritServisnyTicket", "zmenitStavServisnehoTicketu"]
+    BR-004: ["vytvoritServisnyTicket (bez kontroly jedinečnosti)"]
+    BR-005: ["zmenitStavServisnehoTicketu (409)"]
+
+  out_of_scope:
+    - "DO-StavIzby (žiadna operácia; ADR-003: existencia izby sa neoveruje, lifecycle Vyriesena nemení DO-StavIzby)"
+    - "BP-AktualizaciaStavuIzby"
+    - "Zrušenie a opätovné otvorenie ticketu (lifecycle ich nepozná)"

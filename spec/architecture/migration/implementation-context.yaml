@@ -1,0 +1,13 @@
+implementation:
+  current_plateau: "PL-ASIS"
+  target_plateau: "PL-TOBE"
+  work_packages:
+    - id: "WP-NasadenieHotelovejAplikacie"
+      name: "Nasadenie hotelovej aplikácie"
+      delivers: ["D-ApiServisneTickety", "D-HotelovaAplikaciaVPrevadzke"]
+      realizes_requirements: ["R-EvidenciaServisnychTicketov"]
+  deliverables:
+    - id: "D-ApiServisneTickety"
+      type: "approved contract"
+    - id: "D-HotelovaAplikaciaVPrevadzke"
+      type: "Hotelová aplikácia v prevádzke"

@@ -1,0 +1,4 @@
+deployment:
+  status: "not applicable"
+  reason: "Zadanie nevyžaduje deployable Artifact; ADR-004 určuje iba candidate code a tests."
+  confirmed_by_role: "Adriana"

@@ -1,0 +1,9 @@
+approval:
+  contract_id: "servisne-tickety"
+  version: "0.1.1"
+  status: "approved"
+  specification_version: "0.1.0"
+  approved_by_role: "Adriana"
+  approved_on: "2026-11-22"
+  approved_in_pull_request: null
+  unresolved_decisions: []

@@ -7,7 +7,9 @@ application_components:
       - "AS-ServisneTickety"
       - "AS-SpravaUlohAPoziadaviekUdrzby"
     uses_services: []
-    owns_data_objects: []
+    owns_data_objects:
+      - "DO-UdrzbovaPoziadavka"
+      - "DO-StavIzby"
     allowed_dependencies: []
     requirements:
       - "R-EvidenciaServisnychTicketov"

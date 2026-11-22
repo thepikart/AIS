@@ -1,6 +1,6 @@
 specification:
   version: "0.1.0"
-  status: "draft"
+  status: "approved"
   architecture_baseline: "B-01"
   ai_rules_version: "4.0"
 
@@ -37,92 +37,92 @@ supporting:
     - path: "spec/architecture/views/B-01-application-cooperation.png"
       viewpoint: "Application Cooperation"
       model_baseline: "B-01"
-      status: "draft"
-      reviewed_by: null
+      status: "approved"
+      reviewed_by: "Adriana"
 
     - path: "spec/architecture/views/B-01-application-structure.png"
       viewpoint: "Application Structure"
       model_baseline: "B-01"
-      status: "draft"
-      reviewed_by: null
+      status: "approved"
+      reviewed_by: "Adriana"
 
     - path: "spec/architecture/views/B-01-application-usage.png"
       viewpoint: "Application Usage"
       model_baseline: "B-01"
-      status: "draft"
-      reviewed_by: null
+      status: "approved"
+      reviewed_by: "Adriana"
 
     - path: "spec/architecture/views/B-01-business-process-cooperation-01.png"
       viewpoint: "Business Process Cooperation 01"
       model_baseline: "B-01"
-      status: "draft"
-      reviewed_by: null
+      status: "approved"
+      reviewed_by: "Adriana"
 
     - path: "spec/architecture/views/B-01-business-process-cooperation-02.png"
       viewpoint: "Business Process Cooperation 02"
       model_baseline: "B-01"
-      status: "draft"
-      reviewed_by: null
+      status: "approved"
+      reviewed_by: "Adriana"
 
     - path: "spec/architecture/views/B-01-business-process-cooperation-03.png"
       viewpoint: "Business Process Cooperation 03"
       model_baseline: "B-01"
-      status: "draft"
-      reviewed_by: null
+      status: "approved"
+      reviewed_by: "Adriana"
 
     - path: "spec/architecture/views/B-01-business-process-cooperation-04.png"
       viewpoint: "Business Process Cooperation 04"
       model_baseline: "B-01"
-      status: "draft"
-      reviewed_by: null
+      status: "approved"
+      reviewed_by: "Adriana"
 
     - path: "spec/architecture/views/B-01-information-structure.png"
       viewpoint: "Information Structure"
       model_baseline: "B-01"
-      status: "draft"
-      reviewed_by: null
+      status: "approved"
+      reviewed_by: "Adriana"
 
     - path: "spec/architecture/views/B-01-motivation.png"
       viewpoint: "Motivation"
       model_baseline: "B-01"
-      status: "draft"
-      reviewed_by: null
+      status: "approved"
+      reviewed_by: "Adriana"
 
     - path: "spec/architecture/views/B-01-organization.png"
       viewpoint: "Organization"
       model_baseline: "B-01"
-      status: "draft"
-      reviewed_by: null
+      status: "approved"
+      reviewed_by: "Adriana"
 
     - path: "spec/architecture/views/B-01-requirements-realization.png"
       viewpoint: "Requirements Realization"
       model_baseline: "B-01"
-      status: "draft"
-      reviewed_by: null
+      status: "approved"
+      reviewed_by: "Adriana"
 
     - path: "spec/architecture/views/B-01-service-realization.png"
       viewpoint: "Service Realization"
       model_baseline: "B-01"
-      status: "draft"
-      reviewed_by: null
+      status: "approved"
+      reviewed_by: "Adriana"
 
     - path: "spec/architecture/views/B-01-solution-concept.png"
       viewpoint: "Solution Concept"
       model_baseline: "B-01"
-      status: "draft"
-      reviewed_by: null
+      status: "approved"
+      reviewed_by: "Adriana"
 
     - path: "spec/architecture/views/B-01-technology-usage.png"
       viewpoint: "Technology Usage"
       model_baseline: "B-01"
-      status: "draft"
-      reviewed_by: null
+      status: "approved"
+      reviewed_by: "Adriana"
 
     - path: "spec/architecture/views/B-01-technology.png"
       viewpoint: "Technology"
       model_baseline: "B-01"
-      status: "draft"
-      reviewed_by: null
+      status: "approved"
+      reviewed_by: "Adriana"
 
   architecture_context: "spec/architecture/context/architecture-context.yaml"
 

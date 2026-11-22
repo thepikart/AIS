@@ -7,11 +7,11 @@ requirements:
     rationale: >
       V súčasnosti chýba evidencia požiadaviek na údržbu a komunikácia
       medzi recepciou a údržbou je nedostatočná.
-    source_goals: ["G-AutomatizaciaHotelovychProcesov", "G-CentralizaciaUdajovAUloh"]
+    source_goals: ["G-AutomatizaciaHotelovychProcesov", "G-CentralizaciaUdajovAUloh", "G-DigitalnyZoznamUloh"]
     owner: ["ACT-Recepcny", "ACT-PracovnikUdrzby"]
     priority: "must"
-    status: "draft"
-    realized_by: ["AS-ServisneTickety"]
-    acceptance_scenarios: []
+    status: "approved"
+    realized_by: ["AS-ServisneTickety", "AS-SpravaUlohAPoziadaviekUdrzby"]
+    acceptance_scenarios: ["SC-001", "SC-002", "SC-003", "SC-004", "SC-005", "SC-006", "SC-007", "SC-008", "SC-009", "SC-010", "SC-011", "SC-012", "SC-013", "SC-014", "SC-015", "SC-016", "SC-017"]
 
 constraints: []

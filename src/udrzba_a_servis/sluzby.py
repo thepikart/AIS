@@ -1,0 +1,96 @@
+"""Application Services komponentu AC-UdrzbaAServis.
+
+- ServisneTicketySluzba (AS-ServisneTickety, INT-001): actor ACT-Recepcny (BR-001).
+- SpravaUlohAPoziadaviekUdrzbySluzba (AS-SpravaUlohAPoziadaviekUdrzby, INT-002): actor ACT-PracovnikUdrzby (BR-002).
+
+Poradie kontrol (ADR-004): oprávnenie (403) -> vstup (400) -> existencia (404) -> prechod (409).
+Neznáma rola nemá oprávnenie (403). Chýbajúcu rolu (401) rieši rozhranie.
+"""
+from datetime import datetime, timezone
+
+from .domena import (ROLA_PRACOVNIK_UDRZBY, ROLA_RECEPCNY, STAVY, ServisnyTicket)
+from .uloziste import UlozisteTicketov
+
+
+class NeopravnenyPristup(Exception):
+    pass
+
+
+class NeplatnyVstup(Exception):
+    pass
+
+
+class TicketNenajdeny(Exception):
+    pass
+
+
+def _teraz():
+    return datetime.now(timezone.utc)
+
+
+def _over_rolu(rola, povolena):
+    if rola != povolena:
+        raise NeopravnenyPristup("Rola nemá oprávnenie na túto akciu.")
+
+
+def _zobraz(uloziste, id_ticketu):
+    ticket = uloziste.najst(id_ticketu)
+    if ticket is None:
+        raise TicketNenajdeny("Servisný ticket neexistuje.")
+    return ticket
+
+
+class ServisneTicketySluzba:
+    def __init__(self, uloziste: UlozisteTicketov, hodiny=_teraz):
+        self._uloziste = uloziste
+        self._hodiny = hodiny
+
+    def vytvorit(self, rola, data) -> ServisnyTicket:
+        _over_rolu(rola, ROLA_RECEPCNY)
+        if not isinstance(data, dict):
+            raise NeplatnyVstup("Telo požiadavky musí byť JSON objekt.")
+        nezname = set(data) - {"cisloIzby", "popis"}
+        if nezname:
+            raise NeplatnyVstup("Neznáme údaje: " + ", ".join(sorted(nezname)) + ".")
+        for pole in ("cisloIzby", "popis"):
+            hodnota = data.get(pole)
+            if not isinstance(hodnota, str) or len(hodnota) < 1:
+                raise NeplatnyVstup(f"Povinný údaj {pole} chýba alebo je neplatný.")
+        # Existencia izby sa neoveruje (ADR-003); jedinečnosť sa nevynucuje (BR-004).
+        ticket = ServisnyTicket.vytvor(data["cisloIzby"], data["popis"], ROLA_RECEPCNY, self._hodiny())
+        self._uloziste.pridat(ticket)
+        return ticket
+
+    def zobrazit(self, rola, id_ticketu) -> ServisnyTicket:
+        _over_rolu(rola, ROLA_RECEPCNY)
+        return _zobraz(self._uloziste, id_ticketu)
+
+    def zoznam(self, rola) -> list:
+        _over_rolu(rola, ROLA_RECEPCNY)
+        return self._uloziste.zoznam()
+
+
+class SpravaUlohAPoziadaviekUdrzbySluzba:
+    def __init__(self, uloziste: UlozisteTicketov, hodiny=_teraz):
+        self._uloziste = uloziste
+        self._hodiny = hodiny
+
+    def zobrazit(self, rola, id_ticketu) -> ServisnyTicket:
+        _over_rolu(rola, ROLA_PRACOVNIK_UDRZBY)
+        return _zobraz(self._uloziste, id_ticketu)
+
+    def zoznam(self, rola) -> list:
+        _over_rolu(rola, ROLA_PRACOVNIK_UDRZBY)
+        return self._uloziste.zoznam()
+
+    def zmenit_stav(self, rola, id_ticketu, data) -> ServisnyTicket:
+        _over_rolu(rola, ROLA_PRACOVNIK_UDRZBY)
+        if not isinstance(data, dict) or set(data) != {"cielovyStav"} or data["cielovyStav"] not in STAVY:
+            raise NeplatnyVstup("Povinný údaj cielovyStav chýba alebo je neplatný.")
+        cielovy = data["cielovyStav"]
+        kedy = self._hodiny()
+        # NeplatnyPrechod (409) vyvolá doména; úložisko prechod vykoná atomicky (BR-005).
+        ticket = self._uloziste.upravit(id_ticketu, lambda t: t.zmen_stav(cielovy, rola, kedy))
+        if ticket is None:
+            raise TicketNenajdeny("Servisný ticket neexistuje.")
+        return ticket

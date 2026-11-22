@@ -1,0 +1,307 @@
+# Mode: DESIGN_CONTRACT | spec baseline 0.1.0 | architektonický baseline B-01
+# Requirement: R-EvidenciaServisnychTicketov | INT-001, INT-002 | ADR-002, ADR-003
+# Použitá policy: spec/policies/contract-design-profile.yaml (OpenAPI 3.1, kebab-case plural nouns,
+#   lowerCamelCase operationId, RFC 3339 UTC, problem-details, bez retry a bez idempotency key, autorizácia per operation).
+# Mapovanie (Requirement, AS, Component, rules, DO, scenarios) je v x-* poliach a v servisne-tickety.mapping.yaml.
+openapi: 3.1.0
+info:
+  title: Servisné tickety
+  version: 0.1.1
+  description: >
+    HTTP REST contract pre evidenciu a spracovanie servisných ticketov
+    (R-EvidenciaServisnychTicketov). Poskytuje AC-UdrzbaAServis cez AI-RecepcneRozhranie
+    v AC-HotelovaAplikacia (ADR-003). Komunikácia je synchrónna (ADR-002).
+    Autentifikácia: prihlásenie používateľa do AC-HotelovaAplikacia (profil, QR-002);
+    typ HTTP bezpečnostnej schémy profil neurčuje, preto nie je definovaný (pozri otvorené body v reporte).
+    Autorizácia sa vyhodnocuje podľa role (ACT-Recepcny, ACT-PracovnikUdrzby) pri každej operácii.
+    Bez automatického retry a bez idempotency key (QR-001): pri chybe actor akciu zopakuje manuálne.
+    Servery (base URL) nie sú v spec určené, preto nie sú uvedené.
+  x-status: approved
+  x-requirements: [R-EvidenciaServisnychTicketov]
+  x-component: AC-UdrzbaAServis
+  x-exposed-by: AI-RecepcneRozhranie
+tags:
+  - name: servisne-tickety
+paths:
+  /servisne-tickety:
+    post:
+      operationId: vytvoritServisnyTicket
+      tags: [servisne-tickety]
+      summary: Zaevidovať nahlásenú požiadavku ako servisný ticket
+      description: >
+        Vytvorí servisný ticket v stave "Nahlasena". Stav, nahlasujúceho a čas vzniku nastavuje
+        systém (z autentifikovaného actora a času vytvorenia); klient ich nezadáva.
+        Povinný je iba údaj o izbe a popis; existencia izby sa neoveruje (ADR-003).
+        Jedinečnosť sa nevynucuje (BR-004). Vznik ticketu sa zaznamená do historiaStavov (BR-003).
+      x-authorization-roles: [ACT-Recepcny]
+      x-requirements: [R-EvidenciaServisnychTicketov]
+      x-interactions: [INT-001]
+      x-application-services: [AS-ServisneTickety]
+      x-component: AC-UdrzbaAServis
+      x-business-rules: [BR-001, BR-003, BR-004]
+      x-quality-requirements: [QR-001, QR-002]
+      x-data-objects: [DO-UdrzbovaPoziadavka]
+      x-scenarios: [SC-001, SC-002, SC-008, SC-009, SC-011]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VytvorenieTicketuZiadost'
+      responses:
+        '201':
+          description: Servisný ticket bol vytvorený v stave "Nahlasena".
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServisnyTicket'
+        '400':
+          $ref: '#/components/responses/NeplatnyVstup'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/ChybajuceOpravnenie'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+    get:
+      operationId: zobrazitServisneTickety
+      tags: [servisne-tickety]
+      summary: Zobraziť zoznam servisných ticketov
+      description: >
+        Vráti servisné tickety s číslom izby, popisom a stavom. Filtrovanie, poradie ani
+        stránkovanie spec ani profil neurčujú, preto nie sú definované.
+      x-authorization-roles: [ACT-Recepcny, ACT-PracovnikUdrzby]
+      x-requirements: [R-EvidenciaServisnychTicketov]
+      x-interactions: [INT-001, INT-002]
+      x-application-services: [AS-ServisneTickety, AS-SpravaUlohAPoziadaviekUdrzby]
+      x-component: AC-UdrzbaAServis
+      x-business-rules: [BR-001, BR-002]
+      x-quality-requirements: [QR-001, QR-002]
+      x-data-objects: [DO-UdrzbovaPoziadavka]
+      x-scenarios: [SC-001, SC-014, SC-017]
+      responses:
+        '200':
+          description: Zoznam servisných ticketov.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ServisnyTicket'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/ChybajuceOpravnenie'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+  /servisne-tickety/{idTicketu}:
+    parameters:
+      - $ref: '#/components/parameters/IdTicketu'
+    get:
+      operationId: zobrazitServisnyTicket
+      tags: [servisne-tickety]
+      summary: Zobraziť servisný ticket
+      description: Vráti jeden servisný ticket vrátane stavu a historiaStavov.
+      x-authorization-roles: [ACT-Recepcny, ACT-PracovnikUdrzby]
+      x-requirements: [R-EvidenciaServisnychTicketov]
+      x-interactions: [INT-001, INT-002]
+      x-application-services: [AS-ServisneTickety, AS-SpravaUlohAPoziadaviekUdrzby]
+      x-component: AC-UdrzbaAServis
+      x-business-rules: [BR-001, BR-002]
+      x-quality-requirements: [QR-001, QR-002]
+      x-data-objects: [DO-UdrzbovaPoziadavka]
+      x-scenarios: [SC-007]
+      responses:
+        '200':
+          description: Servisný ticket.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServisnyTicket'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/ChybajuceOpravnenie'
+        '404':
+          $ref: '#/components/responses/NenajdeneTicket'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+  /servisne-tickety/{idTicketu}/zmeny-stavu:
+    parameters:
+      - $ref: '#/components/parameters/IdTicketu'
+    post:
+      operationId: zmenitStavServisnehoTicketu
+      tags: [servisne-tickety]
+      summary: Zmeniť stav servisného ticketu
+      description: >
+        Vykoná prechod stavu podľa lifecycle DO-UdrzbovaPoziadavka:
+        Nahlasena→Prijata (prevzatie), Prijata→Vykonavana (začatie údržby), Vykonavana→Vyriesena (uzavretie).
+        Iný prechod (vrátane prechodu z "Vyriesena") je zamietnutý a stav sa nezmení.
+        Pri súbežnom prevzatí toho istého ticketu uspeje iba prvý pokus, ostatné sú zamietnuté (BR-005).
+        Každá úspešná zmena sa zaznamená do historiaStavov s rolou actora a časom (BR-003).
+        Neexistuje zrušenie ani opätovné otvorenie ticketu.
+      x-authorization-roles: [ACT-PracovnikUdrzby]
+      x-requirements: [R-EvidenciaServisnychTicketov]
+      x-interactions: [INT-002]
+      x-application-services: [AS-SpravaUlohAPoziadaviekUdrzby]
+      x-component: AC-UdrzbaAServis
+      x-business-rules: [BR-001, BR-002, BR-003, BR-005]
+      x-quality-requirements: [QR-001, QR-002]
+      x-data-objects: [DO-UdrzbovaPoziadavka]
+      x-lifecycle: LC-DO-UdrzbovaPoziadavka (lifecycles.yaml)
+      x-scenarios: [SC-003, SC-004, SC-005, SC-006, SC-010, SC-012, SC-013, SC-015, SC-016]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ZmenaStavuZiadost'
+      responses:
+        '201':
+          description: Zmena stavu bola vykonaná; vrátený je aktualizovaný servisný ticket.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServisnyTicket'
+        '400':
+          $ref: '#/components/responses/NeplatnyVstup'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/ChybajuceOpravnenie'
+        '404':
+          $ref: '#/components/responses/NenajdeneTicket'
+        '409':
+          description: >
+            Neplatný prechod stavu alebo súbežné prevzatie, ktoré neuspelo (BR-005). Stav ticketu sa nezmenil.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+components:
+  parameters:
+    IdTicketu:
+      name: idTicketu
+      in: path
+      required: true
+      description: Identifikátor servisného ticketu (DO-UdrzbovaPoziadavka.idTicketu).
+      schema:
+        type: string
+        minLength: 1
+  schemas:
+    Stav:
+      type: string
+      enum: [Nahlasena, Prijata, Vykonavana, Vyriesena]
+      description: Stavy podľa LC-DO-UdrzbovaPoziadavka.
+    Rola:
+      type: string
+      enum: [ACT-Recepcny, ACT-PracovnikUdrzby]
+      description: Rola actora (podľa ADR-003 audit zaznamenáva rolu).
+    VytvorenieTicketuZiadost:
+      type: object
+      additionalProperties: false
+      required: [cisloIzby, popis]
+      properties:
+        cisloIzby:
+          type: string
+          minLength: 1
+          description: Číslo izby (DO-UdrzbovaPoziadavka.izba; existencia sa neoveruje).
+        popis:
+          type: string
+          minLength: 1
+          description: Popis požiadavky. Nezadávať osobné údaje hostí (DO sensitive_data=false).
+    ZmenaStavuZiadost:
+      type: object
+      additionalProperties: false
+      required: [cielovyStav]
+      properties:
+        cielovyStav:
+          $ref: '#/components/schemas/Stav'
+    ZaznamZmenyStavu:
+      type: object
+      description: Položka DO-UdrzbovaPoziadavka.historia_stavov (BR-003); nemožno ju upraviť ani zmazať.
+      required: [doStavu, kym, kedy]
+      properties:
+        doStavu:
+          $ref: '#/components/schemas/Stav'
+        kym:
+          $ref: '#/components/schemas/Rola'
+        kedy:
+          type: string
+          format: date-time
+          description: RFC 3339, UTC.
+    ServisnyTicket:
+      type: object
+      description: Reprezentácia DO-UdrzbovaPoziadavka (BO-ServisnyTicket).
+      required: [idTicketu, cisloIzby, popis, nahlasil, vytvoreneKedy, stav, historiaStavov]
+      properties:
+        idTicketu:
+          type: string
+          readOnly: true
+          description: Identifikátor generovaný systémom (DO-UdrzbovaPoziadavka.idTicketu).
+        cisloIzby:
+          type: string
+        popis:
+          type: string
+        nahlasil:
+          type: string
+          const: ACT-Recepcny
+        vytvoreneKedy:
+          type: string
+          format: date-time
+          description: RFC 3339, UTC.
+        stav:
+          $ref: '#/components/schemas/Stav'
+        historiaStavov:
+          type: array
+          items:
+            $ref: '#/components/schemas/ZaznamZmenyStavu'
+    ProblemDetails:
+      type: object
+      description: Chyba podľa problem-details (RFC 9457).
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+  responses:
+    NeplatnyVstup:
+      description: Neplatný alebo neúplný vstup (napr. chýbajúce číslo izby); nič sa nezmenilo.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Neprihlaseny:
+      description: Používateľ nie je prihlásený; actor je vyzvaný na prihlásenie.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    ChybajuceOpravnenie:
+      description: Rola používateľa na túto akciu nemá oprávnenie (BR-001, BR-002, QR-002); nič sa nezmenilo.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    NenajdeneTicket:
+      description: Servisný ticket neexistuje.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Nedostupne:
+      description: Služba je dočasne nedostupná; nič sa nezmenilo, actor akciu zopakuje manuálne (QR-001).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'

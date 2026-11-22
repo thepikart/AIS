@@ -1,0 +1,21 @@
+quality_requirements:
+  - id: "QR-001"
+    category: "reliability"
+    statement: >
+      Ak je AS-ServisneTickety alebo AS-SpravaUlohAPoziadaviekUdrzby dočasne nedostupná,
+      recepčné rozhranie zobrazí chybu a actor zopakuje akciu manuálne;
+      systém nevyžaduje automatický retry ani idempotency key.
+    measure: "Pri zlyhaní volania INT-001 alebo INT-002 sa zobrazí chybová hláška; opakovanie akcie je možné."
+    owner: "AC-UdrzbaAServis"
+    status: "approved"
+  - id: "QR-002"
+    category: "security"
+    statement: >
+      Operácie nad servisnými ticketmi vykonáva iba autentifikovaný používateľ
+      aplikácie (AC-HotelovaAplikacia) s rolou ACT-Recepcny alebo
+      ACT-PracovnikUdrzby; oprávnenia podľa BR-001 a BR-002 sa vyhodnocujú
+      na základe tejto roly. Identita actora z autentifikácie sa použije
+      v audit zázname (BR-003). Nepovolená akcia je zamietnutá a actor je informovaný.
+    measure: "SC-005 a SC-009: akcia bez oprávnenia sa nevykoná a actor dostane informáciu o chýbajúcom oprávnení."
+    owner: "AC-UdrzbaAServis"
+    status: "approved"

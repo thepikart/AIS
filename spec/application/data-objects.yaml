@@ -2,13 +2,24 @@ data_objects:
   - id: "DO-UdrzbovaPoziadavka"
     name: "Údržbová požiadavka"
     meaning: "Informácia o nahlásenej požiadavke na údržbu izby a jej spracovaní, teda údaje servisného ticketu."
-    owner_component: null
+    owner_component: "AC-UdrzbaAServis"
     related_business_object: "BO-ServisnyTicket"
-    sensitive_data: null
+    sensitive_data: false
+    fields:
+      - { name: "idTicketu", type: "text", required: true }
+      - { name: "izba", type: "reference", ref: "DO-StavIzby", required: true }
+      - { name: "popis", type: "text", required: true }
+      - { name: "nahlasil", type: "reference", ref: "ACT-Recepcny", required: true }
+      - { name: "vytvorene_kedy", type: "datetime", required: true }
+      - { name: "stav", type: "text", required: true }
+      - { name: "historia_stavov", type: "list", required: true }
 
   - id: "DO-StavIzby"
     name: "Stav izby"
     meaning: "Informácia o tom, či je izba pripravená na ubytovanie alebo je v údržbe."
-    owner_component: null
+    owner_component: "AC-UdrzbaAServis"
     related_business_object: "BO-StavIzby"
-    sensitive_data: null
+    sensitive_data: false
+    fields:
+      - { name: "cislo", type: "text", required: true }
+      - { name: "stav", type: "text", values: ["Pripravena", "VUdrzbe"], required: true }

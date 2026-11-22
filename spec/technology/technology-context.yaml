@@ -1,9 +1,10 @@
 technology_context:
-  status: "draft"
+  status: "applicable"
   reason: >
     AC-UdrzbaAServis beží v rámci AC-HotelovaAplikacia, ktorú podľa Technology
     Usage view obsluhuje hosting aplikácie a databázová služba. Údržbová
     požiadavka je spojená s artefaktom hotel.db (ART-HotelDb).
+confirmed_by_role: "Adriana"
 nodes:
   - id: "NODE-AplikacnyServer"
     name: "Aplikačný server"

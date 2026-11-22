@@ -1,152 +1,137 @@
-# DRAFT – R-EvidenciaServisnychTicketov
+> ZASTARANÉ: otvorené body v tomto dokumente uzavreli ADR-003, ADR-004, contract-design-profile.yaml a data-objects.yaml. Nepoužíva sa ako vstup.
 
-Stav: **DRAFT / Proposed** – nič nie je schválené. Mode: PREPARE_SPEC, baseline spec 0.1.0, architektonický baseline B-01.
-Neoverené: všetky obrázky B-01 majú status `draft`, `reviewed_by: null`; `architecture_model: null`. Údaje z modelu sú preto čítané len z `architecture-context.yaml` (draft, neoverený človekom) a nie sú potvrdené voči obrázkom v tomto drafte.
+# DRAFT v3 – R-EvidenciaServisnychTicketov
 
-## 1. Inventár kontextu (kapitola 4 AGENTS.md)
+Stav: **DRAFT / Proposed** – nič nie je schválené. Mode: PREPARE_SPEC, spec baseline 0.1.0, architektonický baseline B-01.
+Nahrádza DRAFT v2 (zastaraný: DEC-A..F sa medzitým zapísali do spec, pribudli BR-005, QR-002, SC-001..013, INT-002).
 
-| Položka | Stav | Zdroj / ID |
-|---|---|---|
-| Goal | nájdené | G-AutomatizaciaHotelovychProcesov, G-CentralizaciaUdajovAUloh (requirements.yaml). V MOT zobrazené aj G-DigitalnyZoznamUloh (ASM-ChybajucaEvidenciaPoziadaviek → G-DigitalnyZoznamUloh) – v `source_goals` chýba |
-| Requirement | nájdené, draft | R-EvidenciaServisnychTicketov; `acceptance_scenarios: []` |
-| Actors | nájdené | ACT-Recepcny, ACT-PracovnikUdrzby |
-| Business Process | nájdené | BP-ZaevidovaniePoziadavky, BP-VykonanieUdrzby, BP-AktualizaciaStavuIzby (BP-RiesenieZiadavky je len v AU, nie v actors-processes.yaml) |
-| Business Service | čiastočne | BS-ServisAUdrzbaIzieb (poskytuje len BP-VykonanieUdrzby) |
-| Application Usage | **chýba v spec** | v kontexte: AS-ServisneTickety → Serving → BP-ZaevidovaniePoziadavky (SR); AS-SpravaUlohAPoziadaviekUdrzby → Serving → BP-VykonanieUdrzby (SR, AU) |
-| Application Service / Component | nájdené | AS-ServisneTickety, AC-UdrzbaAServis (SC) |
-| Service Realization | čiastočne | service-realization.yaml viaže BS-ServisAUdrzbaIzieb ↔ BP-VykonanieUdrzby ↔ AS-ServisneTickety, ale AS-ServisneTickety podľa SR obsluhuje BP-ZaevidovaniePoziadavky, nie BP-VykonanieUdrzby |
-| Component responsibility / allowed dependencies | `allowed_dependencies: []`, `uses_services: []`, `owns_data_objects: []` – neurčené |
-| Application Cooperation | INT-001 s `communication_style: "undecided"`, `decision: null` |
-| Data Objects | DO-UdrzbovaPoziadavka (owner_component: null, sensitive_data: null), DO-StavIzby (owner null) |
-| Business rules / invariants / lifecycle | **chýbajú** (business-rules.yaml, lifecycles.yaml prázdne) |
-| Quality, security, privacy, audit | **chýbajú** (quality-requirements.yaml prázdne) |
-| Scenarios | **chýbajú** (US-001.md, US-001.feature, business/scenarios prázdne) |
-| ADR | len ADR-001-example (príklad, nie rozhodnutie pre túto zmenu) |
-| Policy | contract-design-profile.yaml prázdny |
-| Technology | technology-context.yaml draft: NODE-AplikacnyServer, NODE-DatabazovyServer, SSW-PostgreSQL, TS-HostingAplikacie, TS-DatabazovaSluzba; deployment.yaml prázdny. Súvis: DO-UdrzbovaPoziadavka → ART-HotelDb (IS). **Pozor:** SSW-PostgreSQL a „hotel.db" sú nepotvrdené (nezhoda názvu artefaktu so SQL DBMS) |
-| GAP / reuse / implementation context | prázdne – neblokuje, ak sa nepoužije |
+## 1. Použité vstupy a ich stav
 
-## 2. Rozpory a medzery
+- `spec/manifest.yaml` (baseline B-01, `architecture_model: null`, všetky views `approved`, reviewed_by Adriana).
+- Overené voči obrázkom v tomto behu: Service Realization, Requirements Realization, Application Usage, Application Structure, Application Cooperation, BPC02. Technology view overený v behu v2. Ostatné views (MOT, ORG, SC, IS, TU, BPC01/03/04) v tomto behu **neotvorené – UNKNOWN**.
+- Záznamy označené v súboroch ako `DEC-A..F` v components/data-objects/lifecycles/interactions/service-realization nemajú `status` ani odkaz na zaznamenané ľudské rozhodnutie. BR/QR/LC majú `status: proposed` (komentár: „delegovaná revízia, čaká na kontrolu človekom"). Považujem ich za **proposed, nie approved**.
 
-1. Requirement `realized_by: AS-ServisneTickety`, ale AS-SpravaUlohAPoziadaviekUdrzby realizuje iné Requirementy (R-PrepojenieAktualizacieUlohMedziOddeleniami, R-RealTimeAktualizaciaUloh) – hranica medzi nimi nie je určená.
-2. Service Realization: vzťah AS-ServisneTickety ↔ BP-ZaevidovaniePoziadavky v kontexte existuje, v spec chýba; BS-ServisAUdrzbaIzieb viaže BP-VykonanieUdrzby, kým AS-ServisneTickety ho podľa SR neobsluhuje.
-3. Neoverené z modelu: `R-EvidenciaServisnychTicketov → Realization → PRC-AutomatizovaneProcesyAUlohy` (pozn. v kontexte: „potvrdiť zámer").
-4. Requirement hovorí o „sledovať ich spracovanie", no nie je určený životný cyklus ani stavy ticketu.
-5. Owner Requirementu uvádza ACT-Recepcny aj ACT-PracovnikUdrzby; práva jednotlivých actors nie sú určené.
-6. Medzi 2 Requirementmi (R-EvidenciaServisnychTicketov vs. R-CentralizovanyMonitorovaciATicketSystem) nie je vymedzený rozsah „ticket" (servisný vs. monitorovací, TS-MonitoringSystemu).
-7. Vzťah ticketu k izbe/rezervácii: IS zobrazuje BO-Rezervacia – BO-ServisnyTicket (Association); BO-Izba nie je v kontexte, identifikácia izby v tickete nie je určená.
+## 2. Overené voči obrázkom (PASS)
 
-## 3. Impact analysis
+- SR/BPC02: AS-ServisneTickety → Serving → BP-ZaevidovaniePoziadavky; AS-SpravaUlohAPoziadaviekUdrzby → Serving → BP-VykonanieUdrzby; BP-VykonanieUdrzby → Realization → BS-ServisAUdrzbaIzieb; ACT-Recepcny assigned na BP-ZaevidovaniePoziadavky (BPC02), ACT-PracovnikUdrzby na BP-VykonanieUdrzby a BP-AktualizaciaStavuIzby.
+- REQ (aktualizovaný obrázok, 2. beh): AS-ServisneTickety aj AS-SpravaUlohAPoziadaviekUdrzby realizujú R-EvidenciaServisnychTicketov; AS-SpravaUlohAPoziadaviekUdrzby navyše R-PrepojenieAktualizacieUlohMedziOddeleniami a R-RealTimeAktualizaciaUloh. Zhodné s `requirements.yaml` a architecture-context.yaml.
+- AST: AC-UdrzbaAServis má Access na DO-UdrzbovaPoziadavka a DO-StavIzby.
+- BPC02: BP-VykonanieUdrzby aj BP-ZaevidovaniePoziadavky pristupujú k BO-ServisnyTicket.
+
+## 3. Zostávajúce rozpory a medzery
+
+| # | Nález | Dôkaz | Blokuje |
+|---|---|---|---|
+| N1 | ~~Rozpor v rozsahu Requirementu~~ **UZAVRETÉ (PASS).** Aktualizovaný REQ view aj `requirements.yaml` (`realized_by`: AS-ServisneTickety, AS-SpravaUlohAPoziadaviekUdrzby; scope_notes odstránené) a architecture-context.yaml teraz zahŕňajú spracovanie pracovníkom údržby. Zostáva len drobnosť: AS-SpravaUlohAPoziadaviekUdrzby realizuje aj R-PrepojenieAktualizacieUlohMedziOddeleniami a R-RealTimeAktualizaciaUloh – hranica rozsahu voči nim nie je určená (N14). | REQ view (aktualizovaný); requirements.yaml; architecture-context.yaml | – |
+| N14 | Hranica rozsahu voči R-PrepojenieAktualizacieUlohMedziOddeleniami a R-RealTimeAktualizaciaUloh (rovnaká AS). Nie je určené, či tieto Requirementy pridávajú správanie nad rámec BR-002/003/005 a SC-003..013 (napr. real-time notifikácie recepčnému). | REQ view | informatívne; potvrdiť |
+| N2 | **Chýba Application Usage/interface pre AS-ServisneTickety.** V AU view sa AS-ServisneTickety nezobrazuje vôbec; AI-RecepcneRozhranie je asociované iba s AS-SpravaUlohAPoziadaviekUdrzby (Správa rezervácií a Vyhľadávanie rezervácií tiež). INT-001 (ACT-Recepcny → AS-ServisneTickety) tak nemá v AU väzbu na rozhranie. Pre ACT-PracovnikUdrzby nie je v AU/AST žiadne Application Interface (DEV-TabletUdrzby je iba v Technology view). | AU, AST views; interactions.yaml | INT-001/INT-002 (contract) |
+| N3 | **Business Service pre AS-ServisneTickety.** BS-ServisAUdrzbaIzieb realizuje v modeli iba BP-VykonanieUdrzby; BP-ZaevidovaniePoziadavky, ktorý AS-ServisneTickety obsluhuje, nerealizuje žiadnu Business Service. Väzba BS → AS-ServisneTickety v `service-realization.yaml` a traceability („supported_by") nie je v modeli zobrazená, je odvodená. US-001 uvádza BS-ServisAUdrzbaIzieb pri BP-ZaevidovaniePoziadavky. | SR, BPC02 views; service-realization.yaml; traceability.yaml; US-001.md | traceability, §9 checklist |
+| N4 | **Application Cooperation.** AC-UdrzbaAServis je v ACO iba v Grouping „Hotelové služby" a komponovaná do AC-HotelovaAplikacia; neukazuje sa žiadna väzba na AC-IntegracnaBrana pre INT-001/INT-002. Cesta recepčného/pracovníka údržby (cez AC-HotelovaAplikacia alebo AC-IntegracnaBrana) a použitie NGINX nie je určená. | ACO view; ADR-002 | contract |
+| N5 | **Vlastníctvo DO-StavIzby.** `owner_component: AC-UdrzbaAServis` je zapísané, ale AST zobrazuje iba Access, nie vlastníctvo; AC-RecepciaARezervacie Access na DO-StavIzby nemá. R-AutomatickaAktualizaciaStavuIzby (AS-RealTimeStavIzieb) tento DO tiež používa. Neurčené: overuje sa existencia izby pri vytvorení ticketu (SC-002 rieši iba chýbajúce číslo), je `DO-StavIzby.stav` enum? | data-objects.yaml; AST view | rozhodnutie DEC-C potvrdiť |
+| N6 | **Identita actora.** BR-003 a `historia_stavov.kym` odkazujú na rolu (ACT-Recepcny \| ACT-PracovnikUdrzby); QR-002 žiada identitu z autentifikácie. Nie je určené, či sa zaznamenáva individuálny používateľ alebo iba rola, ani zdroj identity (v modeli nie je identity komponent). | data-objects.yaml; quality-requirements.yaml | contract (security) |
+| N7 | **Chýbajúce negatívne scenáre.** BR-005 má iba súbežný prípad; chýba: neexistujúce číslo izby, zmena stavu ticketu v stave `Vyriesena` (koncový stav), nedostupnosť pri čítaní/zmene stavu pracovníkom údržby (QR-001 pokrýva iba vytvorenie recepčným), neprihlásený používateľ (QR-002). | lifecycles.yaml; QR-001/002; features | scenarios |
+| N8 | **Kvalita Gherkin.** SC-010 a SC-003 majú rovnaký When; SC-013 mieša dva výsledky (stav + viditeľnosť pre recepčného – BR-001 viditeľnosť je tiež v SC-007); SC-012 „súčasne" je ťažko pozorovateľné bez definície. SC-001 „dostupný pracovníkovi údržby" závisí od N1/N2. | features | scenarios |
+| N9 | **Business rules.** BR-001..005 sú v spec po slovensky, ale texty používajú `ACT-` ID namiesto glossary pojmov; `status: proposed`. BR-005 nešpecifikuje, čo vidí neúspešný pracovník (koncepčne rieši SC-012). Nie je pravidlo o povinných poliach (SC-002 ho implikuje). | business-rules.yaml | rules |
+| N10 | **Nefunkčné/prevádzkové.** QR-001/002 sú `proposed`; chýba SLA/latencia, retencia auditu, potvrdenie `sensitive_data: false` pre voľný `popis`. | quality-requirements.yaml; data-objects.yaml | contract |
+| N11 | **Lifecycle.** Všetky pravidlá (bez zrušenia, bez opätovného otvorenia, `Vyriesena` nespúšťa BP-AktualizaciaStavuIzby) sú `proposed`. Rozpor s `actors-processes.yaml`: pracovník údržby „po vykonaní aktualizuje stav izby" – potvrdiť, že mimo rozsah. | lifecycles.yaml; actors-processes.yaml | lifecycle |
+| N12 | **Motivation.** R-EvidenciaServisnychTicketov realizuje Principle PRC-AutomatizovaneProcesyAUlohy, nie Goal (otvorená poznámka v kontexte); `source_goals` v requirements.yaml je odvodený. Views MOT neotvorený – UNKNOWN. | architecture-context.yaml | traceability |
+| N13 | `contract-design-profile.yaml` je prázdny (verzovanie, error model, idempotency, autentifikácia). Potrebný pred DESIGN_CONTRACT, nie pre tento režim. `deployment.yaml`, reuse-catalog, gap-analysis, implementation-context neboli posudzované – not applicable potvrdí človek. | policies/ | DESIGN_CONTRACT |
+
+## 4. Impact analysis
 
 ```yaml
 change:
   mode: "PREPARE_SPEC"
   requirement: "R-EvidenciaServisnychTicketov"
   specification_baseline: "0.1.0"
-  reason: "Doplniť chýbajúce specification drafty pre evidenciu servisných ticketov"
+  reason: "Aktualizovať draft po zapracovaní DEC-A..F a nájsť zostávajúce rozpory"
   affected:
-    goals: ["G-AutomatizaciaHotelovychProcesov", "G-CentralizaciaUdajovAUloh"]
+    goals: ["G-AutomatizaciaHotelovychProcesov", "G-CentralizaciaUdajovAUloh", "G-DigitalnyZoznamUloh"]
     actors_roles: ["ACT-Recepcny", "ACT-PracovnikUdrzby"]
     business_processes: ["BP-ZaevidovaniePoziadavky", "BP-VykonanieUdrzby", "BP-AktualizaciaStavuIzby"]
     business_services: ["BS-ServisAUdrzbaIzieb"]
-    application_services: ["AS-ServisneTickety"]
-    application_components: ["AC-UdrzbaAServis"]
-    interfaces_contracts: []        # nerozhodnuté (DEC-01)
-    data_objects: ["DO-UdrzbovaPoziadavka"]
-    technology_elements: []         # nepotvrdené, pozri DEC-07
+    application_services: ["AS-ServisneTickety", "AS-SpravaUlohAPoziadaviekUdrzby"]   # druhá – pozri N1
+    application_components: ["AC-UdrzbaAServis", "AC-HotelovaAplikacia", "AC-IntegracnaBrana"]   # posledné dve – pozri N4
+    interfaces_contracts: ["INT-001", "INT-002"]   # iba interactions.yaml; approved contract neexistuje
+    data_objects: ["DO-UdrzbovaPoziadavka", "DO-StavIzby"]
+    technology_elements: ["NODE-AplikacnyServer", "NODE-DatabazovyServer", "SSW-PostgreSQL", "TS-HostingAplikacie", "TS-DatabazovaSluzba"]
     work_packages_deliverables: []
-    decisions: []
-    scenarios: ["SC-DRAFT-001..005 (nižšie)"]
+    decisions: ["ADR-002"]
+    scenarios: ["SC-001..SC-013"]
     tests: []
-  open_questions: ["DEC-01..DEC-07"]
+  open_questions: ["DEC-2..DEC-5 nižšie (DEC-1 uzavreté)", "N14"]
 ```
 
-## 4. Draft user story (ID navrhnuté; nahrádza prázdny US-001 až po schválení)
+## 5. Navrhovaný výstup (nezávislé drafty, proposed)
 
-**US-DRAFT-001** (R-EvidenciaServisnychTicketov; ACT-Recepcny; BP-ZaevidovaniePoziadavky)
-Ako recepčný chcem zaevidovať nahlásenú požiadavku na údržbu izby ako servisný ticket, aby sa požiadavka nestratila a pracovník údržby ju mohol spracovať.
-
-**US-DRAFT-002** (ACT-PracovnikUdrzby; BP-VykonanieUdrzby)
-Ako pracovník údržby chcem vidieť servisné tickety a sledovať ich spracovanie, aby som vedel, ktorú údržbu mám vykonať.
-
-## 5. Draft Gherkin scenarios (proposed; význam potvrdzuje owner Requirementu)
-
-Hodnoty označené `<…>` sú otvorené – nie sú určené specification.
+### 5.1 Návrh scenárov (SC-DRAFT-014.., nič nenahrádzajú)
 
 ```gherkin
-Feature: Evidencia servisných ticketov (DRAFT, R-EvidenciaServisnychTicketov)
-
-  Scenario: SC-DRAFT-001 Zaevidovanie nahlásenej požiadavky (pozitívny)
-    Given bola nahlásená požiadavka na údržbu izby
-    When recepčný zaeviduje nahlásenú požiadavku
-    Then existuje servisný ticket s údajmi nahlásenej požiadavky
-    And servisný ticket je dostupný pracovníkovi údržby
-
-  Scenario: SC-DRAFT-002 Zaevidovanie s chýbajúcimi povinnými údajmi (negatívny)
-    Given bola nahlásená požiadavka na údržbu izby
-    When recepčný zaeviduje požiadavku bez <povinný údaj – DEC-03>
-    Then servisný ticket nie je vytvorený
-    And recepčný je informovaný o chýbajúcom údaji
-
-  Scenario: SC-DRAFT-003 Sledovanie spracovania ticketu (pozitívny)
-    Given existuje zaevidovaný servisný ticket
-    When pracovník údržby zmení spracovanie ticketu na <stav – DEC-02>
-    Then recepčný vidí aktuálny stav spracovania servisného ticketu
-
-  Scenario: SC-DRAFT-004 Neplatná zmena stavu ticketu (negatívny)
-    Given servisný ticket je v stave <stav – DEC-02>
-    When pracovník údržby sa pokúsi o nepovolený prechod stavu
+  @SC-DRAFT-014 @R-EvidenciaServisnychTicketov @BR-002
+  Scenario: Zmena stavu uzavretého ticketu
+    Given servisný ticket je v stave "Vyriesena"
+    When pracovník údržby sa pokúsi zmeniť stav servisného ticketu
     Then stav servisného ticketu sa nezmení
-    And pracovník údržby je informovaný o zamietnutí
+    And pracovník údržby je informovaný o zamietnutí neplatného prechodu
 
-  Scenario: SC-DRAFT-005 Neoprávnený actor (negatívny)
-    Given existuje servisný ticket
-    When actor bez oprávnenia <DEC-04> sa pokúsi ticket zmeniť
-    Then zmena nie je vykonaná
+  @SC-DRAFT-015 @R-EvidenciaServisnychTicketov @QR-001
+  Scenario: Nedostupná evidencia pri zmene stavu
+    Given služba správy servisných ticketov je dočasne nedostupná
+    When pracovník údržby prevezme servisný ticket
+    Then pracovník údržby je informovaný o chybe
+    And stav servisného ticketu sa nezmení
+    # závisí od DEC-5 (správanie pri nedostupnosti pre INT-002 nie je v QR-001)
+
+  @SC-DRAFT-016 @R-EvidenciaServisnychTicketov @QR-002
+  Scenario: Neprihlásený používateľ nemôže pracovať s ticketom
+    Given používateľ nie je prihlásený
+    When sa pokúsi zobraziť servisný ticket
+    Then prístup je zamietnutý
+    # mechanizmus autentifikácie neurčený (DEC-5)
 ```
 
-## 6. Návrh rules / invariants / lifecycle (iba proposed, bez schválenia)
+Otvorené (nenavrhujem znenie, kým nie je rozhodnutie): neexistujúce číslo izby (N5/DEC-4).
+Návrh úprav: SC-013 rozdeliť na prechod a viditeľnosť pre recepčného (BR-001 už kryje SC-007); SC-010 spojiť s SC-003 alebo ponechať a zjednotiť When; „súčasne" v SC-012 definovať ako dva pokusy bez ohľadu na poradie.
 
-Žiadne konkrétne pravidlo, stav ani prechod sa nenavrhujú – spec ich neurčuje a AGENTS.md zakazuje domýšľanie. Požadované záznamy (prázdne šablóny):
+### 5.2 Návrh doplnenia traceability (proposed riadky na ľudské zapracovanie)
+- BR-002 → SC-DRAFT-014; QR-001 → SC-DRAFT-015; QR-002 → SC-DRAFT-016.
+- Po rozhodnutí DEC-2: väzba AS-ServisneTickety / AS-SpravaUlohAPoziadaviekUdrzby → AI-RecepcneRozhranie (alebo iné rozhranie) v interactions.yaml.
+- Po rozhodnutí DEC-3: oprava väzieb BS-ServisAUdrzbaIzieb ↔ AS-ServisneTickety v service-realization.yaml / traceability.yaml.
 
-- `business-rules.yaml`: BR-DRAFT-001 *Servisný ticket vzniká zo nahlásenej požiadavky (BE-PoziadavkaNahlasena)* – odvodené z BP-ZaevidovaniePoziadavky, **proposed**; ostatné pravidlá (povinné údaje, jedinečnosť, uzavretie) – OPEN.
-- `lifecycles.yaml`: stavy a prechody DO-UdrzbovaPoziadavka – OPEN (DEC-02).
-- `data-objects.yaml`: owner_component DO-UdrzbovaPoziadavka – návrh AC-UdrzbaAServis (podľa Access v AST: AC-UdrzbaAServis → DO-UdrzbovaPoziadavka), vlastníctvo vs. prístup **nepotvrdené** (DEC-05); sensitive_data – OPEN.
-- `service-realization.yaml`: doplniť Application Usage AS-ServisneTickety → BP-ZaevidovaniePoziadavky (z kontextu SR, nepotvrdené človekom).
+## 6. Validation results
 
-## 7. Traceability (návrh)
+- PASS: ID R-, BR-001..005, QR-001/002, SC-001..013, INT-001/002, ADR-002, LC-DO-UdrzbovaPoziadavka, DO-, AC-, AS-, BP-, BS-, ACT- existujú a sú vzájomne konzistentné v requirements/business-rules/US-001/US-002/traceability (každý SC-001..013 je v niektorej US a v traceability).
+- PASS: ADR-002 Accepted; Technology view neukazuje broker (overené v v2).
+- PASS: N1 uzavreté (Requirement ↔ AS-SpravaUlohAPoziadaviekUdrzby zhodné v REQ view, requirements.yaml, architecture-context.yaml).
+- FAIL: N2, N3 (konkrétny rozpor s modelom/medzi spec).
+- UNKNOWN: N4–N6, N12, N14, súlad ostatných views; ľudské potvrdenie DEC-A..F.
+- Not applicable (potvrdí človek): deployable Artifact, reuse catalog, GAP Analysis.
 
-| Requirement | Goal | Actor | Process | AS | AC | DO | Scenario |
-|---|---|---|---|---|---|---|---|
-| R-EvidenciaServisnychTicketov | G-AutomatizaciaHotelovychProcesov, G-CentralizaciaUdajovAUloh | ACT-Recepcny, ACT-PracovnikUdrzby | BP-ZaevidovaniePoziadavky, BP-VykonanieUdrzby | AS-ServisneTickety | AC-UdrzbaAServis | DO-UdrzbovaPoziadavka | SC-DRAFT-001..005 |
+## 7. DECISION REQUIRED
 
-## 8. Validation results
+**DEC-1 – UZAVRETÉ** (rozsah Requirementu zahŕňa spracovanie pracovníkom údržby; zapísané v aktualizovanom REQ view a `requirements.yaml`). Zostáva len informatívna otázka N14 (hranica voči R-PrepojenieAktualizacieUlohMedziOddeleniami a R-RealTimeAktualizaciaUloh) – potvrdiť, že tieto Requirementy nepridávajú správanie do tohto rozsahu.
 
-- PASS: všetky použité ID existujú v `architecture-context.yaml` alebo spec súboroch (nie overené voči natívnemu modelu).
-- UNKNOWN: súlad s obrázkami (neoverené človekom, žiadna vizuálna kontrola v tomto drafte), quality/security/audit/privacy, ADR, policy.
+**DEC-2 – Rozhranie pre INT-001/INT-002 (N2, N4)**
+Ktorý Application Interface a ktorá cesta (AC-HotelovaAplikacia / AC-IntegracnaBrana) sprístupňuje AS-ServisneTickety recepčnému a AS-SpravaUlohAPoziadaviekUdrzby pracovníkovi údržby? A. AI-RecepcneRozhranie pre oboch (doplniť AU väzbu pre AS-ServisneTickety; pre pracovníka údržby doplniť rozhranie/zariadenie). B. Samostatné rozhranie pre údržbu. Zmena modelu je mimo AI.
+Zapísať: interactions.yaml / Contract.
 
-## 9. DECISION REQUIRED (zoznam)
+**DEC-3 – Business Service pre BP-ZaevidovaniePoziadavky (N3)**
+Je prijateľné, že AS-ServisneTickety podporuje BS-ServisAUdrzbaIzieb iba odvodene (cez trigger BP-Zaevidovanie → BP-Vykonanie)? A. Ponechať a v service-realization.yaml označiť väzbu ako odvodenú. B. Doplniť do modelu realizáciu BS procesom BP-ZaevidovaniePoziadavky (zmena modelu).
+Zapísať: service-realization.yaml / model.
 
-Nezávislé drafty (user stories, scenarios, inventár) sú hotové. Contract a code závislé od nasledujúcich bodov sa negenerujú.
+**DEC-4 – DO-StavIzby (N5)**
+Overuje sa existencia izby pri vytvorení ticketu a aký je zoznam hodnôt `DO-StavIzby.stav`? Vlastníctvo AC-UdrzbaAServis potvrdiť (AST ukazuje iba Access; AS-RealTimeStavIzieb tiež pracuje so stavom izby).
+Zapísať: data-objects.yaml / Rule / Scenario.
 
-**DEC-01 – API vs. event**
-Kontext: INT-001, AS-ServisneTickety, AC-UdrzbaAServis, B-01. Čo spec neurčuje: či je interakcia synchronous HTTP API alebo asynchronous event (`communication_style: undecided`).
-A. HTTP API – jednoduché CRUD-like evidovanie. B. Event – asynchrónne oznámenie údržbe.
-Odporúčanie AI: nie je podložené špecifikáciou; rozhodnutie je na človeku.
-Otázka: Aký komunikačný štýl má INT-001? Zapísať: Contract + ADR + `interactions.yaml`.
+**DEC-5 – Identita, autentifikácia, SLA, audit (N6, N10)**
+Zaznamenáva sa individuálny používateľ alebo rola? Aký je zdroj identity, retencia auditu, latencia, správanie INT-002 pri nedostupnosti, potvrdenie `sensitive_data: false`? Zapísať: Quality requirement / Project policy (contract-design-profile.yaml).
 
-**DEC-02 – Lifecycle ticketu** – Aké stavy a povolené prechody má servisný ticket (čo znamená „sledovať spracovanie")? A. Minimálny (zaevidovaný → spracovávaný → vykonaný). B. Iný zoznam určený vlastníkom. Zapísať: `lifecycles.yaml` / Rule.
+Dodatočne na potvrdenie človekom: status DEC-A..F zapísaných v spec (kto rozhodol), N11 a N12.
 
-**DEC-03 – Povinné údaje ticketu a väzba na izbu** – Ktoré údaje DO-UdrzbovaPoziadavka sú povinné a ako sa identifikuje izba (BO-Izba nie je v modeli)? Zapísať: Data Object / Rule.
+## 8. Traceability summary
 
-**DEC-04 – Oprávnenia** – Kto smie vytvárať, meniť stav a čítať tickety (ACT-Recepcny, ACT-PracovnikUdrzby, iní)? Aká je authentication/authorization a audit (kto/kedy zmenil)? Zapísať: Rule / Quality requirement / Project policy.
+R-EvidenciaServisnychTicketov → BP-ZaevidovaniePoziadavky → AS-ServisneTickety → AC-UdrzbaAServis (OK podľa SR/AST). Vetva BP-VykonanieUdrzby → AS-SpravaUlohAPoziadaviekUdrzby → INT-002 → BR-002/003/005 → SC-003/004/006/009/010/012/013 je po uzavretí N1 konzistentná s REQ view (AS realizuje Requirement); ostáva DEC-2 a DEC-5. Väzba na Goals je cez PRC-AutomatizovaneProcesyAUlohy v modeli (N12).
 
-**DEC-05 – Vlastníctvo dát** – Je AC-UdrzbaAServis owner DO-UdrzbovaPoziadavka (v AST je to Access)? Je DO-StavIzby vlastnený iným komponentom? Zapísať: `data-objects.yaml`.
+## 9. ADR
 
-**DEC-06 – Service Realization a rozsah AS** – Má AS-ServisneTickety obsluhovať BP-ZaevidovaniePoziadavky (SR) a aký je rozdiel voči AS-SpravaUlohAPoziadaviekUdrzby a R-CentralizovanyMonitorovaciATicketSystem? Potvrdiť aj BS pre BP-ZaevidovaniePoziadavky (v spec `provides_business_services: []`) a zámer PRC vs. Goal. Zapísať: Requirement / `service-realization.yaml`.
-
-**DEC-07 – Technológia a error behavior** – Potvrdiť technologický kontext (PostgreSQL vs. „hotel.db", deployable Artifact; alebo not applicable), SLA, správanie pri nedostupnosti, opakovaní a súbehu (idempotency, duplicitné nahlásenie). Zapísať: Project policy / ADR / Quality requirement.
-
-**ADR:** zatiaľ žiadny draft – závisí od DEC-01 (komunikačný pattern) a DEC-07 (technológia). Po rozhodnutí sa pripraví ADR so stavom Proposed.
-
-Návrh zmeny manifestu: žiadny (draft je v registrovanom adresári `spec/drafts/`).
+ADR-002 Accepted, nemením. Možný ADR draft po DEC-2 (integračná cesta/komponentová hranica) a DEC-5 (security) – zatiaľ nepripravujem, závisia od odpovedí. Návrh zmeny manifestu: žiadny.

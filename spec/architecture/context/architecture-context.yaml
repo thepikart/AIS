@@ -1,6 +1,6 @@
 architecture_context:
   baseline: "B-01"
-  status: "draft"
+  status: "approved"
   prepared_from:
     - "spec/architecture/views/B-01-application-cooperation.png"
     - "spec/architecture/views/B-01-application-structure.png"
@@ -17,7 +17,7 @@ architecture_context:
     - "spec/architecture/views/B-01-solution-concept.png"
     - "spec/architecture/views/B-01-technology-usage.png"
     - "spec/architecture/views/B-01-technology.png"
-  reviewed_by: null
+  reviewed_by: "Adriana"
 
 views:
   - { code: "MOT", viewpoint: "Motivation", image_path: "spec/architecture/views/B-01-motivation.png" }
@@ -338,6 +338,7 @@ relationship_notes:
   - { source: "AS-SpravaRezervaciiACheckIn", type: "Realization", target: "R-InteraktivnyKalendarObsadenosti", views: [REQ] }
   - { source: "AS-SpravaUlohAPoziadaviekUdrzby", type: "Realization", target: "R-PrepojenieAktualizacieUlohMedziOddeleniami", views: [REQ] }
   - { source: "AS-SpravaUlohAPoziadaviekUdrzby", type: "Realization", target: "R-RealTimeAktualizaciaUloh", views: [REQ] }
+  - { source: "AS-SpravaUlohAPoziadaviekUdrzby", type: "Realization", target: "R-EvidenciaServisnychTicketov", views: [REQ] }
   - { source: "AS-VyhladavanieRezervacii", type: "Realization", target: "R-KomplexneVyhladavacieMoznosti", views: [REQ] }
 
   # ===== ORG: Organization =====

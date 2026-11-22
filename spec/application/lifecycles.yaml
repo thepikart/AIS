@@ -1,0 +1,18 @@
+lifecycles:
+  - id: "LC-DO-UdrzbovaPoziadavka"
+    data_object: "DO-UdrzbovaPoziadavka"
+    initial_state: "Nahlasena"
+    transitions:
+      - from: "Nahlasena"
+        to: "Prijata"
+        trigger: "pracovník údržby prevzal servisný ticket"
+        guard_rules: ["BR-005"]
+        requirements: ["R-EvidenciaServisnychTicketov"]
+      - from: "Prijata"
+        to: "Vykonavana"
+        trigger: "pracovník údržby začal vykonávať údržbu"
+        requirements: ["R-EvidenciaServisnychTicketov"]
+      - from: "Vykonavana"
+        to: "Vyriesena"
+        trigger: "pracovník údržby uzavrel servisný ticket"
+        requirements: ["R-EvidenciaServisnychTicketov"]

@@ -1,0 +1,47 @@
+business_rules:
+  - id: "BR-001"
+    title: "Zaevidovanie a čítanie servisného ticketu recepčným"
+    type: "rule"
+    statement: >
+      ACT-Recepcny môže vytvoriť a čítať servisný ticket, nemôže meniť jeho stav.
+    owner: "ACT-Recepcny"
+    requirements: ["R-EvidenciaServisnychTicketov"]
+    scenarios: ["SC-001", "SC-005", "SC-007"]
+  - id: "BR-002"
+    title: "Spracovanie servisného ticketu pracovníkom údržby"
+    type: "rule"
+    statement: >
+      ACT-PracovnikUdrzby môže čítať servisný ticket a meniť jeho stav,
+      nemôže ho vytvoriť.
+    owner: "ACT-PracovnikUdrzby"
+    requirements: ["R-EvidenciaServisnychTicketov"]
+    scenarios: ["SC-003", "SC-004", "SC-006", "SC-009", "SC-013", "SC-014", "SC-015"]
+  - id: "BR-003"
+    title: "Audit zmeny stavu servisného ticketu"
+    type: "invariant"
+    statement: >
+      Každá zmena stavu servisného ticketu vrátane jeho vzniku sa zaznamená
+      spolu s actorom a časom zmeny. Záznam je súčasťou ticketu
+      (DO-UdrzbovaPoziadavka.historia_stavov) a nemožno ho upraviť ani zmazať.
+    owner: "ACT-PracovnikUdrzby"
+    requirements: ["R-EvidenciaServisnychTicketov"]
+    scenarios: ["SC-010"]
+  - id: "BR-004"
+    title: "Povolené duplicitné nahlásenie"
+    type: "rule"
+    statement: >
+      Systém nevynucuje jedinečnosť servisných ticketov; opakované nahlásenie
+      tej istej poruchy je povolené a vytvorí samostatný ticket.
+    owner: "ACT-Recepcny"
+    requirements: ["R-EvidenciaServisnychTicketov"]
+    scenarios: ["SC-008"]
+  - id: "BR-005"
+    title: "Súbežné prevzatie servisného ticketu"
+    type: "invariant"
+    statement: >
+      Ak sa o prechod servisného ticketu zo stavu "Nahlasena" do stavu
+      "Prijata" pokúsia súčasne viacerí pracovníci údržby, uspeje iba prvý
+      pokus; ostatné pokusy sú zamietnuté.
+    owner: "ACT-PracovnikUdrzby"
+    requirements: ["R-EvidenciaServisnychTicketov"]
+    scenarios: ["SC-012"]

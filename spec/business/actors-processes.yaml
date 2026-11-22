@@ -15,7 +15,9 @@ processes:
     main_flow:
       - "Recepčný zaznamená nahlásenú požiadavku."
       - "Systém uloží požiadavku ako servisný ticket (BO-ServisnyTicket)."
-    exceptions: []
+    exceptions:
+      - "Chýba povinný údaj, ticket sa nevytvorí."
+      - "Služba evidencie je nedostupná, recepčný akciu zopakuje."
     outcome: "Servisný ticket je zaevidovaný a spúšťa BP-VykonanieUdrzby."
     provides_business_services: []
 
@@ -26,7 +28,9 @@ processes:
     preconditions: []
     main_flow:
       - "Pracovník údržby spracuje servisný ticket a vykoná údržbu."
-    exceptions: []
+    exceptions:
+      - "Neplatný prechod stavu je zamietnutý."
+      - "Ticket prevezme súčasne iný pracovník, druhý pokus je zamietnutý."
     outcome: "Údržba je vykonaná; nasleduje BP-AktualizaciaStavuIzby."
     provides_business_services:
       - "BS-ServisAUdrzbaIzieb"
