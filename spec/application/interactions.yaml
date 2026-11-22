@@ -5,7 +5,7 @@ interactions:
     uses_application_service: "AS-ServisneTickety"
     information: ["DO-UdrzbovaPoziadavka"]
     communication_style: "synchronous"
-    requirements: ["R-EvidenciaServisnychTicketov"]
+    requirements: ["R-EvidenciaServisnychTicketov", "R-RealTimeAktualizaciaUloh"]
     decision: "ADR-002: synchronous HTTP REST; ADR-003: cez AI-RecepcneRozhranie."
 
   - id: "INT-002"
@@ -14,7 +14,7 @@ interactions:
     uses_application_service: "AS-SpravaUlohAPoziadaviekUdrzby"
     information: ["DO-UdrzbovaPoziadavka"]
     communication_style: "synchronous"
-    requirements: ["R-EvidenciaServisnychTicketov"]
+    requirements: ["R-EvidenciaServisnychTicketov", "R-RealTimeAktualizaciaUloh"]
     decision: "ADR-002: synchronous HTTP REST; ADR-003: cez AI-RecepcneRozhranie."
 
   - id: "INT-003"

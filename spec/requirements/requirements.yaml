@@ -48,7 +48,9 @@ requirements:
   - id: "R-RealTimeAktualizaciaUloh"
     title: "Real-time aktualizácia úloh"
     statement: >
-      Systém musí zabezpečiť real-time aktualizáciu úloh údržby.
+      Systém musí zabezpečiť, aby zmena servisného ticketu (úlohy údržby)
+      bola bez ďalšieho ručného prenosu viditeľná recepčnému aj pracovníkovi
+      údržby pri najbližšom čítaní.
     rationale: >
       V modeli chýba evidencia požiadaviek (ASM-ChybajucaEvidenciaPoziadaviek)
       a nie je priame prepojenie oddelení; požiadavka realizuje princíp
@@ -59,6 +61,13 @@ requirements:
     status: "approved"
     reviewed_by: "Flóra"
     realized_by: ["AS-SpravaUlohAPoziadaviekUdrzby"]
-    acceptance_scenarios: []
+    acceptance_scenarios: ["SC-033", "SC-034"]
+    decisions:
+      - "DEC-1 (A): Úloha údržby je servisný ticket (DO-UdrzbovaPoziadavka); nový Data Object nevzniká. Glossary upravený."
+      - "DEC-2 (A): „Real-time“ znamená, že zmena servisného ticketu je viditeľná pri najbližšom čítaní; bez push, bez brokera; synchronous HTTP REST ako v ADR-002 a ADR-003 (QR-005). Approved contract servisne-tickety sa nemení; nový ADR nevzniká."
+      - "DEC-3 (A): Requirement dopĺňa iba kvalitatívnu vlastnosť viditeľnosti zmien nad existujúce tickety pre ACT-Recepcny aj ACT-PracovnikUdrzby. R-PrepojenieAktualizacieUlohMedziOddeleniami sa rieši samostatne."
+    scope_notes:
+      - "Nové oprávnenia, stavy ticketu ani nové operácie nad ticketmi sú mimo rozsahu; platia BR-001..BR-005 a LC-DO-UdrzbovaPoziadavka."
+      - "Technológia je rovnaká ako ADR-004 (Python, štandardná knižnica, in-memory úložisko); nová technológia ani deployable Artifact nevzniká."
 
 constraints: []

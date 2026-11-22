@@ -44,3 +44,15 @@ quality_requirements:
     requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
     status: "approved"
     reviewed_by: "Flóra"
+  - id: "QR-005"
+    category: "reliability"
+    statement: >
+      Zmena servisného ticketu (zaevidovanie, zmena stavu) je viditeľná pri najbližšom
+      čítaní recepčným aj pracovníkom údržby. Push notifikácia ani event sa nevyžadujú.
+      Pri nedostupnosti služby platí QR-001 (DEC-2).
+    measure: "Po úspešnej zmene servisného ticketu vráti najbližšie čítanie nový stav alebo nový ticket."
+    scenarios: ["SC-033", "SC-034"]
+    owner: "AC-UdrzbaAServis"
+    requirements: ["R-RealTimeAktualizaciaUloh"]
+    status: "approved"
+    reviewed_by: "Flóra"

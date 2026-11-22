@@ -34,6 +34,7 @@ processes:
     outcome: "Údržba je vykonaná; nasleduje BP-AktualizaciaStavuIzby."
     provides_business_services:
       - "BS-ServisAUdrzbaIzieb"
+    requirements: ["R-EvidenciaServisnychTicketov", "R-RealTimeAktualizaciaUloh"]
 
   - id: "BP-AktualizaciaStavuIzby"
     name: "Aktualizácia stavu izby"
