@@ -2,14 +2,16 @@
 
 - ServisneTicketySluzba (AS-ServisneTickety, INT-001): actor ACT-Recepcny (BR-001).
 - SpravaUlohAPoziadaviekUdrzbySluzba (AS-SpravaUlohAPoziadaviekUdrzby, INT-002): actor ACT-PracovnikUdrzby (BR-002).
+- RealTimeStavIzbiebSluzba (AS-RealTimeStavIzieb, INT-003, INT-004): zápis ACT-PracovnikUdrzby, čítanie obaja (BR-006).
 
 Poradie kontrol (ADR-004): oprávnenie (403) -> vstup (400) -> existencia (404) -> prechod (409).
 Neznáma rola nemá oprávnenie (403). Chýbajúcu rolu (401) rieši rozhranie.
 """
 from datetime import datetime, timezone
 
-from .domena import (ROLA_PRACOVNIK_UDRZBY, ROLA_RECEPCNY, STAVY, ServisnyTicket)
-from .uloziste import UlozisteTicketov
+from .domena import (ROLA_PRACOVNIK_UDRZBY, ROLA_RECEPCNY, STAVY, STAVY_IZBY, ServisnyTicket, StavIzby,
+                     stav_izby_bez_zaznamu, zaznamenaj_stav_izby)
+from .uloziste import UlozisteStavovIzieb, UlozisteTicketov
 
 
 class NeopravnenyPristup(Exception):
@@ -94,3 +96,38 @@ class SpravaUlohAPoziadaviekUdrzbySluzba:
         if ticket is None:
             raise TicketNenajdeny("Servisný ticket neexistuje.")
         return ticket
+
+
+class RealTimeStavIzbiebSluzba:
+    """AS-RealTimeStavIzieb (INT-003, INT-004): zaznamenanie a čítanie DO-StavIzby (BR-006).
+
+    Stav izby mení iba táto služba (ADR-005); servisné tickety ho nemenia (BR-007).
+    """
+
+    def __init__(self, uloziste: UlozisteStavovIzieb, hodiny=_teraz):
+        self._uloziste = uloziste
+        self._hodiny = hodiny
+
+    @staticmethod
+    def _over_citanie(rola):
+        if rola not in (ROLA_RECEPCNY, ROLA_PRACOVNIK_UDRZBY):
+            raise NeopravnenyPristup("Rola nemá oprávnenie na túto akciu.")
+
+    def zobrazit(self, rola, cislo_izby) -> StavIzby:
+        self._over_citanie(rola)
+        return self._uloziste.najst(cislo_izby) or stav_izby_bez_zaznamu(cislo_izby)
+
+    def zoznam(self, rola) -> list:
+        self._over_citanie(rola)
+        return self._uloziste.zoznam()
+
+    def zaznamenat(self, rola, cislo_izby, data) -> StavIzby:
+        _over_rolu(rola, ROLA_PRACOVNIK_UDRZBY)
+        if (not isinstance(data, dict) or set(data) != {"cielovyStav"}
+                or data["cielovyStav"] not in STAVY_IZBY or not cislo_izby):
+            raise NeplatnyVstup("Povinný údaj cielovyStav chýba alebo je neplatný.")
+        cielovy = data["cielovyStav"]
+        kedy = self._hodiny()
+        # Existencia izby sa neoveruje (ADR-003); NeplatnyPrechod (409) vyvolá doména atomicky v úložisku (BR-011).
+        return self._uloziste.zaznamenat(
+            cislo_izby, lambda aktualny: zaznamenaj_stav_izby(aktualny, cislo_izby, cielovy, rola, kedy))

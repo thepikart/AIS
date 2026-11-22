@@ -10,12 +10,15 @@ from typing import NamedTuple
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 
 from hotelova_aplikacia.recepcne_rozhranie import RecepcneRozhranie, vytvor_server  # noqa: E402
-from udrzba_a_servis.sluzby import ServisneTicketySluzba, SpravaUlohAPoziadaviekUdrzbySluzba  # noqa: E402
-from udrzba_a_servis.uloziste import PametoveUloziste, UlozisteNedostupne  # noqa: E402
+from udrzba_a_servis.sluzby import (RealTimeStavIzbiebSluzba, ServisneTicketySluzba,  # noqa: E402
+                                    SpravaUlohAPoziadaviekUdrzbySluzba)
+from udrzba_a_servis.uloziste import (PametoveUloziste, PametoveUlozisteStavovIzieb,  # noqa: E402
+                                      UlozisteNedostupne)
 
 RECEPCNY = "ACT-Recepcny"
 UDRZBA = "ACT-PracovnikUdrzby"
 ZAKLAD = "/servisne-tickety"
+ZAKLAD_IZIEB = "/stavy-izieb"
 
 
 class NespolahliveUloziste(PametoveUloziste):
@@ -43,6 +46,27 @@ class NespolahliveUloziste(PametoveUloziste):
         return super().upravit(id_ticketu, zmena)
 
 
+class NespolahliveUlozisteIzieb(PametoveUlozisteStavovIzieb):
+    """Simuluje dočasnú nedostupnosť úložiska stavov izieb (QR-003)."""
+    nedostupne = False
+
+    def _kontrola(self):
+        if self.nedostupne:
+            raise UlozisteNedostupne()
+
+    def najst(self, cislo):
+        self._kontrola()
+        return super().najst(cislo)
+
+    def zoznam(self):
+        self._kontrola()
+        return super().zoznam()
+
+    def zaznamenat(self, cislo, zmena):
+        self._kontrola()
+        return super().zaznamenat(cislo, zmena)
+
+
 class Vysledok(NamedTuple):
     status: int
     typ: str
@@ -52,8 +76,10 @@ class Vysledok(NamedTuple):
 class ProstredieTestCase(unittest.TestCase):
     def setUp(self):
         self.uloziste = NespolahliveUloziste()
+        self.uloziste_izieb = NespolahliveUlozisteIzieb()
         rozhranie = RecepcneRozhranie(ServisneTicketySluzba(self.uloziste),
-                                      SpravaUlohAPoziadaviekUdrzbySluzba(self.uloziste))
+                                      SpravaUlohAPoziadaviekUdrzbySluzba(self.uloziste),
+                                      RealTimeStavIzbiebSluzba(self.uloziste_izieb))
         self.server = vytvor_server(rozhranie)
         self.port = self.server.server_address[1]
         self.vlakno = threading.Thread(target=self.server.serve_forever, daemon=True)
@@ -100,5 +126,14 @@ class ProstredieTestCase(unittest.TestCase):
 
     def nacitaj(self, id_ticketu, rola=RECEPCNY):
         v = self.volaj("GET", f"{ZAKLAD}/{id_ticketu}", rola)
+        self.assertEqual(v.status, 200, v.telo)
+        return v.telo
+
+    # pomocníci pre stav izby
+    def zaznamenaj(self, izba, stav, rola=UDRZBA):
+        return self.volaj("POST", f"{ZAKLAD_IZIEB}/{izba}/zmeny-stavu", rola, {"cielovyStav": stav})
+
+    def stav_izby(self, izba, rola=RECEPCNY):
+        v = self.volaj("GET", f"{ZAKLAD_IZIEB}/{izba}", rola)
         self.assertEqual(v.status, 200, v.telo)
         return v.telo

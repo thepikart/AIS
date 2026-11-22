@@ -5,6 +5,7 @@ Rules: BR-003 (historia_stavov sa iba pridáva), BR-004 (jedinečnosť sa nevynu
 import uuid
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Optional
 
 ROLA_RECEPCNY = "ACT-Recepcny"
 ROLA_PRACOVNIK_UDRZBY = "ACT-PracovnikUdrzby"
@@ -56,3 +57,33 @@ class ServisnyTicket:
             raise NeplatnyPrechod(f"Prechod zo stavu {self.stav} do stavu {cielovy_stav} nie je povolený.")
         self.stav = cielovy_stav
         self._historia.append(ZaznamZmenyStavu(cielovy_stav, kym, kedy))
+
+
+# --- DO-StavIzby a LC-DO-StavIzby (R-AutomatickaAktualizaciaStavuIzby) ---
+# Rules: BR-008 (povolené hodnoty a zmeny), BR-009 (izba bez záznamu je Pripravena),
+# BR-010 (iba posledná zmena: rola a čas).
+PRIPRAVENA = "Pripravena"
+V_UDRZBE = "VUdrzbe"
+STAVY_IZBY = (PRIPRAVENA, V_UDRZBE)
+
+
+@dataclass(frozen=True)
+class StavIzby:
+    cislo: str
+    stav: str
+    zmenil: Optional[str]
+    zmenene_kedy: Optional[datetime]
+
+
+def stav_izby_bez_zaznamu(cislo: str) -> StavIzby:
+    """BR-009: izba, pre ktorú nikto nezaznamenal stav, je Pripravena; BR-010: bez roly a času."""
+    return StavIzby(cislo, PRIPRAVENA, None, None)
+
+
+def zaznamenaj_stav_izby(aktualny: Optional[StavIzby], cislo: str, cielovy_stav: str,
+                         kym: str, kedy: datetime) -> StavIzby:
+    """Vráti nový stav izby alebo vyvolá NeplatnyPrechod (BR-008: rovnaký stav je zamietnutý)."""
+    povodny = aktualny or stav_izby_bez_zaznamu(cislo)
+    if povodny.stav == cielovy_stav:
+        raise NeplatnyPrechod(f"Izba už má stav {cielovy_stav}.")
+    return StavIzby(cislo, cielovy_stav, kym, kedy)

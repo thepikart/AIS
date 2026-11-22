@@ -1,8 +1,8 @@
 ## VERIFY_CHANGE
 Mode: VERIFY_CHANGE
-Change: R-007
-Specification baseline: 0.4.0
-Approved contract: API-Delivery 0.2.0
+Change: R-AutomatickaAktualizaciaStavuIzby
+Specification baseline: 0.2.0
+Approved contract: stav-izby 0.1.0
 
 Nemeň specification, contract, code, tests ani rozhodnutia.
 Výsledok môžeš zapísať iba ako nový validation report do reports/.

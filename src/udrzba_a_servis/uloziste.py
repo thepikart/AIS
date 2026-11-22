@@ -7,7 +7,7 @@ import threading
 from abc import ABC, abstractmethod
 from typing import Callable, Optional
 
-from .domena import ServisnyTicket
+from .domena import ServisnyTicket, StavIzby
 
 
 class UlozisteNedostupne(Exception):
@@ -54,3 +54,37 @@ class PametoveUloziste(UlozisteTicketov):
                 return None
             zmena(ticket)
             return copy.deepcopy(ticket)
+
+
+class UlozisteStavovIzieb(ABC):
+    """Port úložiska DO-StavIzby; uchováva sa iba posledný stav izby (BR-010)."""
+
+    @abstractmethod
+    def najst(self, cislo: str) -> Optional[StavIzby]: ...
+
+    @abstractmethod
+    def zoznam(self) -> list: ...
+
+    @abstractmethod
+    def zaznamenat(self, cislo: str, zmena: Callable[[Optional[StavIzby]], StavIzby]) -> StavIzby:
+        """Atomicky vypočíta a uloží nový stav z aktuálneho (BR-011); výnimka zmeny nič nezmení."""
+
+
+class PametoveUlozisteStavovIzieb(UlozisteStavovIzieb):
+    def __init__(self):
+        self._izby = {}
+        self._zamok = threading.Lock()
+
+    def najst(self, cislo):
+        with self._zamok:
+            return self._izby.get(cislo)
+
+    def zoznam(self):
+        with self._zamok:
+            return list(self._izby.values())
+
+    def zaznamenat(self, cislo, zmena):
+        with self._zamok:
+            novy = zmena(self._izby.get(cislo))
+            self._izby[cislo] = novy
+            return novy
