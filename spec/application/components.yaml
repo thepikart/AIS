@@ -17,6 +17,7 @@ application_components:
       - "R-EvidenciaServisnychTicketov"
       - "R-AutomatickaAktualizaciaStavuIzby"
       - "R-RealTimeAktualizaciaUloh"
+      - "R-PrepojenieAktualizacieUlohMedziOddeleniami"
 
   - id: "ACOL-AktualnyStavIzieb"
     name: "Aktuálny stav izieb"

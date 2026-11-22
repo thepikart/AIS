@@ -72,4 +72,20 @@ requirements:
       - "Nové oprávnenia, stavy ticketu ani nové operácie nad ticketmi sú mimo rozsahu; platia BR-001..BR-005 a LC-DO-UdrzbovaPoziadavka."
       - "Technológia je rovnaká ako ADR-004 (Python, štandardná knižnica, in-memory úložisko); nová technológia ani deployable Artifact nevzniká."
 
+  - id: "R-PrepojenieAktualizacieUlohMedziOddeleniami"
+    title: "Prepojenie aktualizácie úloh medzi oddeleniami"
+    statement: >
+      Systém musí zabezpečiť prepojenie aktualizácie úloh medzi oddeleniami.
+    rationale: >
+      V modeli chýba evidencia požiadaviek (ASM-ChybajucaEvidenciaPoziadaviek)
+      a komunikácia s recepciou je zlá (ASM-ZlaKomunikaciaSRecepciou);
+      požiadavka realizuje princíp PRC-AutomatizovaneProcesyAUlohy.
+    source_goals: ["G-AutomatizaciaHotelovychProcesov", "G-CentralizaciaUdajovAUloh", "G-DigitalnyZoznamUloh", "G-PriamePrepojenieOddeleni"]
+    owner: ["ACT-PracovnikUdrzby"]
+    priority: "must"
+    status: "approved"
+    reviewed_by: "Flóra"
+    realized_by: ["AS-SpravaUlohAPoziadaviekUdrzby"]
+    acceptance_scenarios: []
+
 constraints: []

@@ -8,7 +8,7 @@ service_realization:
       - "AS-SpravaUlohAPoziadaviekUdrzby"
     provided_by_components:
       - "AC-UdrzbaAServis"
-    requirements: ["R-EvidenciaServisnychTicketov", "R-RealTimeAktualizaciaUloh"]
+    requirements: ["R-EvidenciaServisnychTicketov", "R-RealTimeAktualizaciaUloh", "R-PrepojenieAktualizacieUlohMedziOddeleniami"]
 
   - business_service: null
     used_by_roles: ["ACT-PracovnikUdrzby"]
