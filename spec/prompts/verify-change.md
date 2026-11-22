@@ -1,7 +1,8 @@
 ## VERIFY_CHANGE
 Mode: VERIFY_CHANGE
-Change: R-RealTimeAktualizaciaUloh
-Specification baseline: 0.3.0
+Change: R-PrepojenieAktualizacieUlohMedziOddeleniami
+Specification baseline: 0.4.0
+Approved contract: servisne-tickety 0.1.1 a stav-izby 0.1.0 (bez zmeny; nový contract nevznikol)
 Approved contract: servisne-tickety 0.1.1 (bez zmeny; nový contract nevznikol)
 
 Nemeň specification, contract, code, tests ani rozhodnutia.

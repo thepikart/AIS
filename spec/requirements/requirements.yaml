@@ -72,4 +72,28 @@ requirements:
       - "Nové oprávnenia, stavy ticketu ani nové operácie nad ticketmi sú mimo rozsahu; platia BR-001..BR-005 a LC-DO-UdrzbovaPoziadavka."
       - "Technológia je rovnaká ako ADR-004 (Python, štandardná knižnica, in-memory úložisko); nová technológia ani deployable Artifact nevzniká."
 
+  - id: "R-PrepojenieAktualizacieUlohMedziOddeleniami"
+    title: "Prepojenie aktualizácie úloh medzi oddeleniami"
+    statement: >
+      Systém musí zabezpečiť prepojenie aktualizácie úloh medzi oddeleniami.
+    rationale: >
+      V modeli chýba evidencia požiadaviek (ASM-ChybajucaEvidenciaPoziadaviek)
+      a komunikácia s recepciou je zlá (ASM-ZlaKomunikaciaSRecepciou);
+      požiadavka realizuje princíp PRC-AutomatizovaneProcesyAUlohy.
+    source_goals: ["G-AutomatizaciaHotelovychProcesov", "G-CentralizaciaUdajovAUloh", "G-DigitalnyZoznamUloh", "G-PriamePrepojenieOddeleni"]
+    owner: ["ACT-PracovnikUdrzby"]
+    priority: "must"
+    status: "approved"
+    reviewed_by: "Flóra"
+    realized_by: ["AS-SpravaUlohAPoziadaviekUdrzby"]
+    acceptance_scenarios: ["SC-001", "SC-007", "SC-014", "SC-020", "SC-021", "SC-030", "SC-033", "SC-034", "SC-035"]
+    decisions:
+      - "DEC-1 (A): Requirement je splnený existujúcimi Requirementmi (R-EvidenciaServisnychTicketov, R-RealTimeAktualizaciaUloh, R-AutomatickaAktualizaciaStavuIzby); pridáva sa iba traceability a poznámka, bez nových scenárov, rules, contractu a code."
+      - "DEC-3 (B): `realized_by` ostáva iba AS-SpravaUlohAPoziadaviekUdrzby. Scenáre stavu izby (SC-020, SC-021, SC-030) sú pokryté cez R-AutomatickaAktualizaciaStavuIzby (AS-RealTimeStavIzieb, INT-003, INT-004, BP-AktualizaciaStavuIzby, DO-StavIzby, QR-004) a scenáre ticketov (SC-001, SC-007) cez R-EvidenciaServisnychTicketov (AS-ServisneTickety, INT-001); k tomuto Requirementu sa tieto prvky nezapisujú."
+      - "DEC-2 (A): Prepájajú sa oddelenia Recepcia a Údržba (ACT-Recepcny, ACT-PracovnikUdrzby); práva podľa BR-001 a BR-002 bez zmeny. Údržba zmeny zaznamenáva, recepcia ich číta; viditeľné pri najbližšom čítaní (QR-005, QR-003)."
+    scope_notes:
+      - "Nové oprávnenia, obojsmerné prepojenie, push ani notifikácie, iné oddelenia a nové operácie sú mimo rozsahu."
+      - "Technológia je rovnaká ako ADR-004; nová technológia ani deployable Artifact nevzniká."
+      - "V modeli (SC) Goal Priame prepojenie oddelení realizuje ACOL-AktualnyStavIzieb; Requirement viaže iba AS-SpravaUlohAPoziadaviekUdrzby (model sa nemení)."
+
 constraints: []

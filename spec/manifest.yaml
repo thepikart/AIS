@@ -1,5 +1,5 @@
 specification:
-  version: "0.3.0"
+  version: "0.4.0"
   status: "approved"
   architecture_baseline: "B-01"
   ai_rules_version: "4.0"

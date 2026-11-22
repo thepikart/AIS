@@ -11,6 +11,8 @@ technology_context:
     adaptér a deployable Artifact sú mimo rozsahu (ADR-005).
     Pre R-RealTimeAktualizaciaUloh: žiadna nová technológia; implementácia ako
     v ADR-004 a komunikácia ako v ADR-002 (synchronous REST, bez brokera).
+    Pre R-PrepojenieAktualizacieUlohMedziOddeleniami: žiadna nová technológia ani
+    nové správanie; platí to isté.
 reviewed_by: "Flóra"
 confirmed_by_role: "Adriana"
 nodes:
