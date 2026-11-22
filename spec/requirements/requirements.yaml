@@ -86,6 +86,13 @@ requirements:
     status: "approved"
     reviewed_by: "Flóra"
     realized_by: ["AS-SpravaUlohAPoziadaviekUdrzby"]
-    acceptance_scenarios: []
+    acceptance_scenarios: ["SC-001", "SC-007", "SC-014", "SC-020", "SC-021", "SC-030", "SC-033", "SC-034", "SC-035"]
+    decisions:
+      - "DEC-1 (A): Requirement je splnený existujúcimi Requirementmi (R-EvidenciaServisnychTicketov, R-RealTimeAktualizaciaUloh, R-AutomatickaAktualizaciaStavuIzby); pridáva sa iba traceability a poznámka, bez nových scenárov, rules, contractu a code."
+      - "DEC-2 (A): Prepájajú sa oddelenia Recepcia a Údržba (ACT-Recepcny, ACT-PracovnikUdrzby); práva podľa BR-001 a BR-002 bez zmeny. Údržba zmeny zaznamenáva, recepcia ich číta; viditeľné pri najbližšom čítaní (QR-005, QR-003)."
+    scope_notes:
+      - "Nové oprávnenia, obojsmerné prepojenie, push ani notifikácie, iné oddelenia a nové operácie sú mimo rozsahu."
+      - "Technológia je rovnaká ako ADR-004; nová technológia ani deployable Artifact nevzniká."
+      - "V modeli (SC) Goal Priame prepojenie oddelení realizuje ACOL-AktualnyStavIzieb; Requirement viaže iba AS-SpravaUlohAPoziadaviekUdrzby (model sa nemení)."
 
 constraints: []

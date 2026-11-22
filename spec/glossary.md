@@ -48,3 +48,8 @@ Stav izby, ktorý pracovník údržby zaznamenal a ktorý je viditeľný pri naj
 Zmena servisného ticketu (úlohy údržby), ktorá je bez ďalšieho ručného prenosu viditeľná recepčnému aj pracovníkovi údržby pri najbližšom čítaní.
 - IDs: R-RealTimeAktualizaciaUloh, AS-SpravaUlohAPoziadaviekUdrzby, QR-005
 - Nepoužívať ako synonymum: notifikácia, push
+
+## Oddelenie
+Organizačná jednotka hotela, medzi ktorou sa zmeny úloh a stavov prenášajú; v tomto rozsahu Recepcia (ACT-Recepcny) a Údržba (ACT-PracovnikUdrzby).
+- IDs: R-PrepojenieAktualizacieUlohMedziOddeleniami, ACT-Recepcny, ACT-PracovnikUdrzby
+- Nepoužívať ako synonymum: komponent, systém
