@@ -116,6 +116,13 @@ Feature: Vyhľadanie rezervácie podľa kritérií (US-011)
     When recepčný vyhľadá rezerváciu R-500
     Then recepčný vidí rezerváciu R-500
 
+  @SC-099 @BR-024
+  Scenario: Rezervácia bez profilu hosťa zlyhá ako chyba integrity
+    Given rezervácia R-600 odkazuje na neexistujúci profil hosťa
+    When recepčný vyhľadá rezerváciu R-600
+    Then vyhľadávanie zlyhá chybovou odpoveďou
+    And recepčný nevidí rezerváciu R-600 s prázdnym menom hosťa
+
   @SC-098 @BR-020 @QR-009
   Scenario: Vyhľadávanie nezávisí od stavu izieb
     Given stav izieb je dočasne nedostupný

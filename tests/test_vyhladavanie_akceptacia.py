@@ -1,4 +1,4 @@
-"""Acceptance testy: jeden test = jeden scenár SC-079..SC-098
+"""Acceptance testy: jeden test = jeden scenár SC-079..SC-099
 (spec/stories/features/US-011.feature, US-012.feature). Dni sú dni decembra 2026."""
 import json
 import unittest
@@ -134,6 +134,12 @@ class OpravneniaADostupnost(ProstredieTestCase):
         self.assertEqual(self.vyhladaj("idRezervacie=R-500").telo, {"rezervacie": []})
         self.rezervuj_hosta("R-500", "101", 10, 12, "Jan Novak")
         self.assertEqual(idcka(self.vyhladaj("idRezervacie=R-500")), ["R-500"])
+
+    def test_SC_099_rezervacia_bez_profilu_hosta_zlyha_ako_chyba_integrity(self):
+        self.rezervuj("R-600", "101", 10, 12, host="PROFIL-NEEXISTUJE")
+        v = self.vyhladaj("idRezervacie=R-600")
+        self.assertEqual((v.status, v.typ), (503, PROBLEM))
+        self.assertNotIn("menoHosta", json.dumps(v.telo))
 
     def test_SC_098_vyhladavanie_nezavisi_od_stavu_izieb(self):
         self.rezervuj_hosta("R-100", "101", 10, 12, "Jan Novak")

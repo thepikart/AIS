@@ -51,11 +51,11 @@ paths:
       x-component: AC-RecepciaARezervacie
       x-business-process: BP-PrijatieRezervacie
       x-business-service: BS-SpravaRezervacii
-      x-business-rules: [BR-019, BR-020, BR-021, BR-022, BR-023]
+      x-business-rules: [BR-019, BR-020, BR-021, BR-022, BR-023, BR-024]
       x-quality-requirements: [QR-001, QR-009, QR-010, QR-011]
       x-data-objects: [DO-ZaznamRezervacie, DO-ProfilHosta]
       x-stories: [US-011, US-012]
-      x-scenarios: [SC-079, SC-080, SC-081, SC-082, SC-083, SC-084, SC-085, SC-086, SC-087, SC-088, SC-089, SC-090, SC-091, SC-092, SC-093, SC-094, SC-095, SC-096, SC-097, SC-098]
+      x-scenarios: [SC-079, SC-080, SC-081, SC-082, SC-083, SC-084, SC-085, SC-086, SC-087, SC-088, SC-089, SC-090, SC-091, SC-092, SC-093, SC-094, SC-095, SC-096, SC-097, SC-098, SC-099]
       parameters:
         - $ref: '#/components/parameters/IdRezervacie'
         - $ref: '#/components/parameters/CisloIzby'

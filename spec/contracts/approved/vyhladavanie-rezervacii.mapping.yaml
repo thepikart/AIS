@@ -24,12 +24,12 @@ contract_mapping:
       component: "AC-RecepciaARezervacie"
       stories: ["US-011", "US-012"]
       business_process: "BP-PrijatieRezervacie"
-      rules: ["BR-019", "BR-020", "BR-021", "BR-022", "BR-023"]
+      rules: ["BR-019", "BR-020", "BR-021", "BR-022", "BR-023", "BR-024"]
       quality: ["QR-001", "QR-009", "QR-010", "QR-011"]
       data_objects: ["DO-ZaznamRezervacie", "DO-ProfilHosta"]
       scenarios:
         positive: ["SC-079", "SC-080", "SC-081", "SC-082", "SC-083", "SC-084", "SC-085", "SC-088", "SC-089", "SC-090", "SC-091", "SC-092", "SC-093", "SC-097", "SC-098"]
-        negative: ["SC-086 (400)", "SC-087 (400)", "SC-094 (403)", "SC-095 (401)", "SC-096 (503)"]
+        negative: ["SC-086 (400)", "SC-087 (400)", "SC-094 (403)", "SC-095 (401)", "SC-096 (503)", "SC-099 (503)"]
 
   scenario_coverage:
     SC-079: ["vyhladatRezervacie"]
@@ -52,6 +52,7 @@ contract_mapping:
     SC-096: ["vyhladatRezervacie"]
     SC-097: ["vyhladatRezervacie"]
     SC-098: ["vyhladatRezervacie"]
+    SC-099: ["vyhladatRezervacie"]
 
   rule_coverage:
     BR-019: ["vyhladatRezervacie (kritériá súčasne, čiastočná zhoda mena, prázdny výsledok 200)"]
@@ -59,6 +60,7 @@ contract_mapping:
     BR-021: ["vyhladatRezervacie (400 bez kritéria alebo pri od > do; prekrytie obdobia)"]
     BR-022: ["vyhladatRezervacie (schéma NajdenaRezervacia, všetky stavy, bez limitu, zoradenie)"]
     BR-023: ["vyhladatRezervacie (iba menoHosta, 401, 403)"]
+    BR-024: ["vyhladatRezervacie (503 pri chýbajúcom profile hosťa)"]
   quality_coverage:
     QR-001: ["503 bez automatického retry"]
     QR-009: ["503 pri nedostupnosti, GET bez idempotency key, najbližšie vyhľadanie vidí novú rezerváciu"]

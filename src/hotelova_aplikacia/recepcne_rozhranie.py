@@ -16,6 +16,7 @@ from recepcia_a_rezervacie import sluzby as rezervacie
 from recepcia_a_rezervacie.domena import ZamietnutyZapis
 from recepcia_a_rezervacie.porty import StavIzbNedostupny
 from recepcia_a_rezervacie.uloziste import UlozisteRezervaciiNedostupne
+from recepcia_a_rezervacie.vyhladavanie import ProfilHostaChyba
 from udrzba_a_servis.domena import NeplatnyPrechod, ROLA_PRACOVNIK_UDRZBY
 from udrzba_a_servis.sluzby import (NeopravnenyPristup, NeplatnyVstup, TicketNenajdeny)
 from udrzba_a_servis.uloziste import UlozisteNedostupne
@@ -230,7 +231,7 @@ class RecepcneRozhranie:
             return _chyba(403, "Chýbajúce oprávnenie", str(e))
         except rezervacie.NeplatnyVstup as e:
             return _chyba(400, "Neplatný vstup", str(e))
-        except UlozisteRezervaciiNedostupne:
+        except (UlozisteRezervaciiNedostupne, ProfilHostaChyba):   # chýbajúci profil hosťa: BR-024
             return _chyba(503, "Služba je dočasne nedostupná", "Služba je dočasne nedostupná; zopakujte akciu.")
 
     @staticmethod

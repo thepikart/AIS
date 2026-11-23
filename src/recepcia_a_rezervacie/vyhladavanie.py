@@ -13,6 +13,10 @@ from .sluzby import NeplatnyVstup, _datum, _over_rolu
 from .uloziste import UlozisteProfilovHosta, UlozisteRezervacii
 
 
+class ProfilHostaChyba(Exception):
+    """Rezervácia odkazuje na neexistujúci profil hosťa: porušená integrita dát (BR-024), vyhľadávanie zlyhá (503)."""
+
+
 class NajdenaRezervacia(NamedTuple):
     id_rezervacie: str
     cislo_izby: str
@@ -65,7 +69,9 @@ class VyhladavanieRezervaciiSluzba:
             if od is not None and not (r.od <= do and r.do >= od):   # prekrytie obdobia (BR-021)
                 continue
             meno = self._profily.meno(r.host)
-            if hladane_meno is not None and (meno is None or hladane_meno not in normalizuj(meno)):
+            if meno is None:
+                raise ProfilHostaChyba(f"Rezervácia {r.id_rezervacie} odkazuje na neexistujúci profil hosťa (BR-024).")
+            if hladane_meno is not None and hladane_meno not in normalizuj(meno):
                 continue
             najdene.append((r, meno))
         najdene.sort(key=lambda p: (p[0].od, p[0].id_rezervacie))   # BR-022

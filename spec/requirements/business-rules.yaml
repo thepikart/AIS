@@ -238,3 +238,14 @@ business_rules:
     requirements: ["R-KomplexneVyhladavacieMoznosti"]
     scenarios: ["SC-092", "SC-094", "SC-095"]
     status: "approved"
+
+  - id: "BR-024"
+    title: "Rezervácia vždy odkazuje na existujúci profil hosťa"
+    type: "invariant"
+    statement: >
+      Každá rezervácia má existujúci profil hosťa (DO-ZaznamRezervacie.host je povinná referencia). Ak profil neexistuje, ide o porušenú integritu dát:
+      vyhľadávanie zlyhá chybou 503 a nevráti sa meno hosťa null (DEC-17).
+    owner: "ACT-Recepcny"
+    requirements: ["R-KomplexneVyhladavacieMoznosti"]
+    scenarios: ["SC-099"]
+    status: "approved"
