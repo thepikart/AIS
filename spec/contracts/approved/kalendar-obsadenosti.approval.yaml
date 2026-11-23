@@ -1,0 +1,17 @@
+approval:
+  contract_id: "kalendar-obsadenosti"
+  version: "0.1.0"
+  status: "approved"
+  specification_version: "0.5.0"
+  requirement: "R-InteraktivnyKalendarObsadenosti"
+  approved_by_role: "Adriana"
+  approved_on: "2026-11-23"
+  approved_in_pull_request: null
+  unresolved_decisions: []
+  accepted_notes:
+    - "O1: poradie kontrol pri check-ine 401, 403, 404, 409 (neplatný prechod), potom stav izby (503, 409 IzbaVUdrzbe); 409 má prednosť pred 503 (DEC-19)."
+    - "O2: cesty /obsadenosti-izieb a /rezervacie/{idRezervacie}/zapisy-check-inu a zapisy-check-outu."
+    - "O3: ProblemDetails rozširuje pole dovod (NeplatnyPrechodRezervacie, IzbaVUdrzbe)."
+    - "O4: detail izby a dňa vráti 503 pri nedostupnosti stavu izieb; kalendár vracia všetky dni obdobia pre každú izbu."
+    - "Doplnené scenáre SC-070 až SC-078 pre medzery v pokrytí; formálna validácia OpenAPI 3.1 validátorom nebola vykonaná."
+    - "Approved contract stav-izby 0.1.0 sa nemení (DEC-12, ADR-006); INT-006 je iba v traceability."

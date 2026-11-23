@@ -1,0 +1,153 @@
+contract_mapping:
+  contract: "spec/contracts/approved/kalendar-obsadenosti.openapi.yaml"
+  version: "0.1.0"
+  status: "approved"   # schválila Adriana, kalendar-obsadenosti.approval.yaml
+  specification_baseline: "0.5.0"
+  architecture_baseline: "B-01"
+  requirement: "R-InteraktivnyKalendarObsadenosti"
+  goal: "G-PrehladBlokovanychAObsadenychIzieb"
+  decisions: ["ADR-003", "ADR-004", "ADR-005", "ADR-006", "DEC-1..DEC-19 v requirements.yaml"]
+  policy: "spec/policies/contract-design-profile.yaml"
+  component: "AC-RecepciaARezervacie"
+  exposed_by: "AI-RecepcneRozhranie (AC-HotelovaAplikacia) podľa DEC-7; AU view: AS-SpravaRezervaciiACheckIn je pripojená na Recepčné rozhranie"
+  business_processes: ["BP-CheckIn", "BP-CheckOut"]
+  business_service: null   # model B-01 (SR) nemá Business Service pre BP-CheckIn a BP-CheckOut súvisiacu s týmto Requirementom (DEC-6)
+  events: []               # DEC-7: synchronous REST, bez push a bez brokera; DEC-16: Hlásenie pobytu mimo rozsahu
+  consumed_contracts:
+    - contract: "spec/contracts/approved/stav-izby.openapi.yaml"
+      version: "0.1.0"
+      interaction: "INT-006"
+      operations: ["zobrazitStavyIzieb", "zobrazitStavIzby"]
+      role: "ACT-Recepcny"
+      decision: "ADR-006"
+      note: "Approved contract sa nemení (DEC-12). Iba čítanie; DO-StavIzby mení iba AC-UdrzbaAServis."
+
+  operations:
+    - operation_id: "zobrazitKalendarObsadenosti"
+      http: "GET /obsadenosti-izieb?od=&do="
+      roles: ["ACT-Recepcny"]
+      interactions: ["INT-005", "INT-006"]
+      application_services: ["AS-SpravaRezervaciiACheckIn", "AS-RealTimeStavIzieb"]
+      stories: ["US-007"]
+      rules: ["BR-009", "BR-012", "BR-013", "BR-017"]
+      quality: ["QR-003", "QR-006", "QR-007", "QR-008"]
+      data_objects: ["DO-ZaznamRezervacie", "DO-StavIzby"]
+      scenarios:
+        positive: ["SC-036", "SC-037", "SC-038", "SC-039", "SC-040", "SC-041", "SC-042", "SC-043", "SC-048"]
+        negative: ["SC-044 (400)", "SC-045 (403)", "SC-046 (401)", "SC-047 (503)"]
+    - operation_id: "zobrazitDetailIzbyADna"
+      http: "GET /obsadenosti-izieb/{cisloIzby}/dni/{datum}"
+      roles: ["ACT-Recepcny"]
+      interactions: ["INT-005", "INT-006"]
+      application_services: ["AS-SpravaRezervaciiACheckIn", "AS-RealTimeStavIzieb"]
+      stories: ["US-008"]
+      rules: ["BR-012", "BR-013", "BR-017"]
+      quality: ["QR-006", "QR-007", "QR-008"]
+      data_objects: ["DO-ZaznamRezervacie", "DO-StavIzby"]
+      scenarios:
+        positive: ["SC-049", "SC-050", "SC-051"]
+        negative: ["SC-070 (401)", "SC-071 (403)", "SC-072 (400)", "SC-073 (503)"]
+    - operation_id: "zapisatCheckIn"
+      http: "POST /rezervacie/{idRezervacie}/zapisy-check-inu"
+      roles: ["ACT-Recepcny"]
+      interactions: ["INT-005", "INT-006"]
+      application_services: ["AS-SpravaRezervaciiACheckIn", "AS-RealTimeStavIzieb"]
+      stories: ["US-009"]
+      business_process: "BP-CheckIn"
+      rules: ["BR-014", "BR-015", "BR-016", "BR-018"]
+      quality: ["QR-006", "QR-007"]
+      data_objects: ["DO-ZaznamRezervacie", "DO-StavIzby"]
+      lifecycle: "LC-DO-ZaznamRezervacie"
+      scenarios:
+        positive: ["SC-052", "SC-053", "SC-058", "SC-062"]
+        negative: ["SC-054 (409 IzbaVUdrzbe)", "SC-055 (409)", "SC-056 (404)", "SC-057 (409)", "SC-059 (403)", "SC-060 (503)", "SC-061 (409 súbeh)", "SC-074 (401)"]
+    - operation_id: "zapisatCheckOut"
+      http: "POST /rezervacie/{idRezervacie}/zapisy-check-outu"
+      roles: ["ACT-Recepcny"]
+      interactions: ["INT-005"]
+      application_services: ["AS-SpravaRezervaciiACheckIn"]
+      stories: ["US-010"]
+      business_process: "BP-CheckOut"
+      rules: ["BR-014", "BR-015", "BR-016", "BR-018"]
+      quality: ["QR-006", "QR-007"]
+      data_objects: ["DO-ZaznamRezervacie"]
+      lifecycle: "LC-DO-ZaznamRezervacie"
+      scenarios:
+        positive: ["SC-063", "SC-064", "SC-068", "SC-069", "SC-078"]
+        negative: ["SC-065 (409)", "SC-066 (409)", "SC-067 (404)", "SC-075 (403)", "SC-076 (401)", "SC-077 (503)"]
+
+  scenario_coverage:
+    SC-036: ["zobrazitKalendarObsadenosti"]
+    SC-037: ["zobrazitKalendarObsadenosti"]
+    SC-038: ["zobrazitKalendarObsadenosti"]
+    SC-039: ["zobrazitKalendarObsadenosti"]
+    SC-040: ["zobrazitKalendarObsadenosti"]
+    SC-041: ["zobrazitKalendarObsadenosti"]
+    SC-042: ["zobrazitKalendarObsadenosti"]
+    SC-043: ["zobrazitKalendarObsadenosti"]
+    SC-044: ["zobrazitKalendarObsadenosti"]
+    SC-045: ["zobrazitKalendarObsadenosti"]
+    SC-046: ["zobrazitKalendarObsadenosti"]
+    SC-047: ["zobrazitKalendarObsadenosti"]
+    SC-048: ["zobrazitKalendarObsadenosti"]
+    SC-049: ["zobrazitDetailIzbyADna"]
+    SC-050: ["zobrazitDetailIzbyADna"]
+    SC-051: ["zobrazitDetailIzbyADna"]
+    SC-052: ["zapisatCheckIn"]
+    SC-053: ["zapisatCheckIn"]
+    SC-054: ["zapisatCheckIn"]
+    SC-055: ["zapisatCheckIn"]
+    SC-056: ["zapisatCheckIn"]
+    SC-057: ["zapisatCheckIn"]
+    SC-058: ["zapisatCheckIn"]
+    SC-059: ["zapisatCheckIn"]
+    SC-060: ["zapisatCheckIn"]
+    SC-061: ["zapisatCheckIn"]
+    SC-062: ["zapisatCheckIn"]
+    SC-063: ["zapisatCheckOut"]
+    SC-064: ["zapisatCheckOut"]
+    SC-065: ["zapisatCheckOut"]
+    SC-066: ["zapisatCheckOut"]
+    SC-067: ["zapisatCheckOut"]
+    SC-068: ["zapisatCheckOut"]
+    SC-069: ["zapisatCheckOut"]
+    SC-070: ["zobrazitDetailIzbyADna"]
+    SC-071: ["zobrazitDetailIzbyADna"]
+    SC-072: ["zobrazitDetailIzbyADna"]
+    SC-073: ["zobrazitDetailIzbyADna"]
+    SC-074: ["zapisatCheckIn"]
+    SC-075: ["zapisatCheckOut"]
+    SC-076: ["zapisatCheckOut"]
+    SC-077: ["zapisatCheckOut"]
+    SC-078: ["zapisatCheckOut"]
+
+  rule_coverage:
+    BR-009: ["zobrazitKalendarObsadenosti (izba bez záznamu stavu nie je blokovaná)"]
+    BR-012: ["zobrazitKalendarObsadenosti (rezervovana, obsadena, blokovana naraz)", "zobrazitDetailIzbyADna"]
+    BR-013: ["zobrazitKalendarObsadenosti", "zobrazitDetailIzbyADna", "zapisatCheckIn", "zapisatCheckOut (schéma Rezervacia bez hosťa)"]
+    BR-014: ["zapisatCheckIn (404, 409)", "zapisatCheckOut (404, 409)", "403 pre iné role"]
+    BR-015: ["zapisatCheckIn (409 IzbaVUdrzbe; stav izby sa nemení)", "zapisatCheckOut (bez kontroly stavu izby)"]
+    BR-016: ["zapisatCheckIn (zmenil, zmeneneKedy)", "zapisatCheckOut (zmenil, zmeneneKedy)"]
+    BR-017: ["zobrazitKalendarObsadenosti (400 pri od > do; izby s rezerváciou alebo záznamom stavu)", "zobrazitDetailIzbyADna (všetky rezervácie dňa)"]
+    BR-018: ["zapisatCheckIn (409 pri súbehu, bez dátumového obmedzenia)", "zapisatCheckOut (bez dátumového obmedzenia)"]
+  quality_coverage:
+    QR-006: ["503 pri nedostupnosti stavu izieb: zobrazitKalendarObsadenosti, zobrazitDetailIzbyADna, zapisatCheckIn", "zapisatCheckOut bez závislosti od stavu izieb"]
+    QR-007: ["X-Role: 401 a 403 pri každej operácii (profil)"]
+    QR-008: ["schémy KalendarObsadenosti, DetailIzbyADna, Rezervacia neobsahujú údaje hosťa"]
+
+  accepted_notes:
+    - "O1 (DEC-19): poradie kontrol pri zapisatCheckIn je 401, 403, 404, 409 (neplatný prechod), potom čítanie stavu izby (503, 409 IzbaVUdrzbe); pri už ubytovanej rezervácii má prednosť 409."
+    - "O2: cesty /obsadenosti-izieb, /obsadenosti-izieb/{cisloIzby}/dni/{datum}, /rezervacie/{idRezervacie}/zapisy-check-inu a zapisy-check-outu sú prijaté."
+    - "O3: rozšírenie dovod v ProblemDetails (NeplatnyPrechodRezervacie, IzbaVUdrzbe) je prijaté."
+    - "O4: detail izby a dňa vracia 503 pri nedostupnosti stavu izieb; kalendár vracia pre každú izbu všetky dni obdobia."
+    - "Medzery v scenároch (401, 403, 400, 503 pre detail a check-out, BR-016 pri check-oute, QR-008) sú doplnené scenármi SC-070 až SC-078 a tagmi QR-008 pri SC-042 a SC-049."
+    - "Approved contract stav-izby sa nemení; v jeho mapping nie je INT-006, väzba je iba v traceability (ADR-006)."
+
+  out_of_scope:
+    - "Vytváranie, zmena a rušenie rezervácií (DEC-9, BP-PrijatieRezervacie)"
+    - "Zápis stavu izby recepčným a akákoľvek zmena DO-StavIzby (BR-006, ADR-005)"
+    - "Hlásenie pobytu a synchronizácia so Štátnou správou (DEC-16)"
+    - "Notifikácie, push, broker (DEC-7)"
+    - "História zmien pobytu (BR-016)"
+    - "Iné roly ako ACT-Recepcny (DEC-2)"
+    - "Zmena approved contractu stav-izby 0.1.0 (DEC-12, ADR-006)"

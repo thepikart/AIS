@@ -53,3 +53,48 @@ Zmena servisného ticketu (úlohy údržby), ktorá je bez ďalšieho ručného 
 Organizačná jednotka hotela, medzi ktorou sa zmeny úloh a stavov prenášajú; v tomto rozsahu Recepcia (ACT-Recepcny) a Údržba (ACT-PracovnikUdrzby).
 - IDs: R-PrepojenieAktualizacieUlohMedziOddeleniami, ACT-Recepcny, ACT-PracovnikUdrzby
 - Nepoužívať ako synonymum: komponent, systém
+
+## Rezervácia
+Záznam o rezervácii izby hosťa na obdobie ubytovania, ktorý vzniká pri prijatí rezervácie.
+- IDs: BO-Rezervacia, DO-ZaznamRezervacie, BP-PrijatieRezervacie
+- Nepoužívať ako synonymum: pobyt, check-in
+
+## Obsadenosť izby
+Izba je v danom dni rezervovaná, ak má rezerváciu v stave Rezervovana, a obsadená, ak má rezerváciu v stave Ubytovana. Nie je to stav izby.
+- IDs: R-InteraktivnyKalendarObsadenosti, G-PrehladBlokovanychAObsadenychIzieb, DO-ZaznamRezervacie
+- Nepoužívať ako synonymum: stav izby (DO-StavIzby)
+
+## Blokovaná izba
+Izba, ktorá má aktuálny stav "VUdrzbe", a preto sa v kalendári obsadenosti zobrazuje ako blokovaná.
+- IDs: DO-StavIzby, G-PrehladBlokovanychAObsadenychIzieb
+- Nepoužívať ako synonymum: obsadená izba
+
+## Check-in
+Zápis recepčného, že hosť s rezerváciou sa ubytoval; rezervácia prechádza zo stavu Rezervovana do stavu Ubytovana a nemení stav izby; pri izbe v stave VUdrzbe sa zamietne.
+- IDs: BP-CheckIn, DO-ZaznamRezervacie
+- Nepoužívať ako synonymum: rezervácia, stav izby
+
+## Check-out
+Zápis recepčného, že hosť sa odhlásil; rezervácia prechádza zo stavu Ubytovana do stavu Odhlasena a nemení stav izby.
+- IDs: BP-CheckOut, DO-ZaznamRezervacie
+- Nepoužívať ako synonymum: Izba pripravená na ubytovanie
+
+## Kalendár obsadenosti
+Interaktívny prehľad, v ktorom recepčný pre zvolené obdobie vidí rezervované, obsadené a blokované izby, pre izbu a deň zobrazí detail a zapíše check-in a check-out.
+- IDs: R-InteraktivnyKalendarObsadenosti, AS-SpravaRezervaciiACheckIn, INT-005
+- Nepoužívať ako synonymum: report obsadenosti a výnosov (BO-ReportObsadenostiAVynosov)
+
+## Rezervovaná izba
+Izba, ktorá má v danom dni rezerváciu v stave Rezervovana.
+- IDs: BR-012, DO-ZaznamRezervacie
+- Nepoužívať ako synonymum: obsadená izba
+
+## Detail izby a dňa
+Zobrazenie rezervácií jednej izby v jednom dni v kalendári obsadenosti (idRezervacie, od, do a stav, bez údajov hosťa).
+- IDs: BR-017, INT-005
+- Nepoužívať ako synonymum: profil hosťa
+
+## Obdobie kalendára
+Rozsah dní zvolený recepčným na zobrazenie kalendára; začiatok nie je po konci a dĺžka nie je obmedzená.
+- IDs: BR-017
+- Nepoužívať ako synonymum: trvanie rezervácie

@@ -114,3 +114,73 @@ business_rules:
     scenarios: []
     status: "approved"
     reviewed_by: "Flóra"
+
+  - id: "BR-012"
+    title: "Príznaky rezervovaná, obsadená a blokovaná"
+    type: "rule"
+    statement: >
+      Izba je v dni rezervovaná, ak v ten deň existuje rezervácia v stave Rezervovana, a obsadená, ak v ten deň existuje rezervácia v stave Ubytovana. Izba je blokovaná, ak má aktuálny stav VUdrzbe; blokovaná je vo všetkých dňoch zvoleného obdobia, stav sa neeviduje po dňoch. Všetky príznaky, ktoré v dni platia, sa zobrazia naraz. Rezervácia v stave Odhlasena izbu nerezervuje ani neobsadzuje (DEC-3, DEC-13, DEC-17).
+    owner: "ACT-Recepcny"
+    requirements: ["R-InteraktivnyKalendarObsadenosti"]
+    scenarios: ["SC-036", "SC-037", "SC-038", "SC-039", "SC-040", "SC-041"]
+    status: "approved"
+
+  - id: "BR-013"
+    title: "Kalendár nezobrazuje údaje hosťa"
+    type: "invariant"
+    statement: >
+      Kalendár ani detail izby a dňa nezobrazujú údaje hosťa (DO-ProfilHosta) (DEC-4, DEC-13).
+    owner: "ACT-Recepcny"
+    requirements: ["R-InteraktivnyKalendarObsadenosti"]
+    scenarios: ["SC-042", "SC-049"]
+    status: "approved"
+
+  - id: "BR-014"
+    title: "Check-in a check-out zapisuje iba recepčný povolenými prechodmi"
+    type: "rule"
+    statement: >
+      Check-in a check-out zapisuje iba ACT-Recepcny. Check-in je povolený iba pre rezerváciu v stave Rezervovana, check-out iba pre rezerváciu v stave Ubytovana. Iný prechod, opakovaný zápis aj neznáma rezervácia sa zamietnu a stav sa nezmení (DEC-10).
+    owner: "ACT-Recepcny"
+    requirements: ["R-InteraktivnyKalendarObsadenosti"]
+    scenarios: ["SC-052", "SC-055", "SC-056", "SC-057", "SC-059", "SC-063", "SC-065", "SC-066", "SC-067", "SC-075"]
+    status: "approved"
+
+  - id: "BR-015"
+    title: "Check-in a check-out nemenia stav izby"
+    type: "invariant"
+    statement: >
+      Check-in ani check-out stav izby (DO-StavIzby) nemení. Check-in je zamietnutý, ak má izba aktuálny stav VUdrzbe; check-out stav izby nekontroluje. DO-StavIzby mení iba AC-UdrzbaAServis (BR-006, ADR-005; DEC-11, DEC-5, DEC-15).
+    owner: "ACT-Recepcny"
+    requirements: ["R-InteraktivnyKalendarObsadenosti"]
+    scenarios: ["SC-053", "SC-054", "SC-064"]
+    status: "approved"
+
+  - id: "BR-016"
+    title: "Záznam poslednej zmeny pobytu"
+    type: "rule"
+    statement: >
+      Pri check-ine a check-oute sa zaznamená rola actora a čas zmeny; uchováva sa iba posledná zmena, história sa nevedie (DEC-11).
+    owner: "ACT-Recepcny"
+    requirements: ["R-InteraktivnyKalendarObsadenosti"]
+    scenarios: ["SC-058", "SC-078"]
+    status: "approved"
+
+  - id: "BR-017"
+    title: "Obdobie, zobrazené izby a detail kalendára"
+    type: "rule"
+    statement: >
+      Obdobie musí mať od <= do, bez maximálnej dĺžky. Kalendár zobrazuje izby, ktoré majú v období rezerváciu (aj v stave Odhlasena) alebo záznam stavu. Detail izby a dňa obsahuje idRezervacie, od, do a stav všetkých rezervácií tohto dňa, bez údajov hosťa (DEC-13, DEC-17).
+    owner: "ACT-Recepcny"
+    requirements: ["R-InteraktivnyKalendarObsadenosti"]
+    scenarios: ["SC-043", "SC-044", "SC-049", "SC-050", "SC-051", "SC-072"]
+    status: "approved"
+
+  - id: "BR-018"
+    title: "Bez dátumového obmedzenia, súbeh zápisov"
+    type: "rule"
+    statement: >
+      Check-in a check-out sa smú zapísať v ľubovoľný deň voči od a do. Pri súbehu zápisov tej istej rezervácie uspeje prvý, ďalšie sa zamietnu podľa BR-014; zámok medzi rezerváciami sa nepoužíva (DEC-14).
+    owner: "ACT-Recepcny"
+    requirements: ["R-InteraktivnyKalendarObsadenosti"]
+    scenarios: ["SC-061", "SC-062", "SC-069"]
+    status: "approved"

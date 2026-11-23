@@ -1,0 +1,411 @@
+# Mode: DESIGN_CONTRACT | spec baseline 0.5.0 | architektonický baseline B-01
+# Requirement: R-InteraktivnyKalendarObsadenosti | INT-005 (čítanie stavu izby cez INT-006 podľa ADR-006)
+# STATUS: APPROVED – schválila Adriana 2026-11-23 (kalendar-obsadenosti.approval.yaml).
+# Použitá policy: spec/policies/contract-design-profile.yaml (OpenAPI 3.1, kebab-case plural nouns, lowerCamelCase operationId,
+#   RFC 3339 UTC, problem-details, bez automatického retry a bez idempotency key, autorizácia per operation,
+#   X-Role: 401 pri chýbajúcej role, 403 pri role bez oprávnenia).
+# Mapovanie (Requirement, AS, Component, rules, DO, scenarios) je v x-* poliach a v kalendar-obsadenosti.mapping.yaml.
+openapi: 3.1.0
+info:
+  title: Kalendár obsadenosti
+  version: 0.1.0
+  description: >
+    HTTP REST contract pre interaktívny kalendár obsadenosti: zobrazenie kalendára pre obdobie, detail izby a dňa,
+    zápis check-inu a check-outu (R-InteraktivnyKalendarObsadenosti, INT-005).
+    Poskytuje AC-RecepciaARezervacie (AS-SpravaRezervaciiACheckIn) cez AI-RecepcneRozhranie v AC-HotelovaAplikacia (DEC-7).
+    Stav izby číta AC-RecepciaARezervacie od AC-UdrzbaAServis cez approved contract stav-izby 0.1.0 pod rolou ACT-Recepcny
+    (INT-006, ADR-006); tento contract stav izby nezapisuje ani nemení (BR-015).
+    Komunikácia je synchrónna, bez push a bez brokera (DEC-7). Zmena je viditeľná pri najbližšom čítaní (QR-006).
+    Autentifikácia: prihlásenie používateľa do AC-HotelovaAplikacia; rola v hlavičke X-Role (profil, QR-007).
+    Typ HTTP bezpečnostnej schémy profil neurčuje, preto nie je definovaný (rovnako ako v approved contractoch).
+    Všetky operácie povoľuje iba rola ACT-Recepcny (DEC-2). Bez automatického retry a bez idempotency key (QR-001, QR-006):
+    pri chybe actor akciu zopakuje manuálne.
+    Údaje hosťa (DO-ProfilHosta) sa nevracajú (BR-013, QR-008).
+    Servery (base URL) nie sú v spec určené, preto nie sú uvedené.
+  x-status: approved
+  x-requirements: [R-InteraktivnyKalendarObsadenosti]
+  x-component: AC-RecepciaARezervacie
+  x-exposed-by: AI-RecepcneRozhranie
+tags:
+  - name: kalendar
+  - name: rezervacie
+paths:
+  /obsadenosti-izieb:
+    get:
+      operationId: zobrazitKalendarObsadenosti
+      tags: [kalendar]
+      summary: Zobraziť kalendár obsadenosti pre zvolené obdobie
+      description: >
+        Vráti pre zvolené obdobie izby, ktoré majú v období rezerváciu (aj v stave Odhlasena) alebo majú zaznamenaný stav
+        (BR-017), a pre každý deň obdobia príznaky rezervovaná, obsadená a blokovaná (BR-012). Všetky príznaky, ktoré v dni
+        platia, sa vrátia naraz. Blokovaná je izba s aktuálnym stavom VUdrzbe vo všetkých dňoch obdobia (DEC-17).
+        Obdobie musí mať od <= do, bez maximálnej dĺžky (BR-017). Filtrovanie, poradie a stránkovanie spec neurčuje, preto
+        nie sú definované. Ak je stav izieb nedostupný, kalendár sa nevráti a odpoveď je 503 (DEC-15, QR-006).
+        Odpoveď neobsahuje údaje hosťa (BR-013).
+      x-authorization-roles: [ACT-Recepcny]
+      x-requirements: [R-InteraktivnyKalendarObsadenosti]
+      x-interactions: [INT-005, INT-006]
+      x-application-services: [AS-SpravaRezervaciiACheckIn, AS-RealTimeStavIzieb]
+      x-component: AC-RecepciaARezervacie
+      x-business-rules: [BR-009, BR-012, BR-013, BR-017]
+      x-quality-requirements: [QR-003, QR-006, QR-007, QR-008]
+      x-data-objects: [DO-ZaznamRezervacie, DO-StavIzby]
+      x-scenarios: [SC-036, SC-037, SC-038, SC-039, SC-040, SC-041, SC-042, SC-043, SC-044, SC-045, SC-046, SC-047, SC-048]
+      parameters:
+        - $ref: '#/components/parameters/Od'
+        - $ref: '#/components/parameters/Do'
+      responses:
+        '200':
+          description: Kalendár obsadenosti pre zvolené obdobie (zoznam izieb môže byť prázdny).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KalendarObsadenosti'
+        '400':
+          $ref: '#/components/responses/NeplatnyVstup'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/ChybajuceOpravnenie'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+  /obsadenosti-izieb/{cisloIzby}/dni/{datum}:
+    parameters:
+      - $ref: '#/components/parameters/CisloIzby'
+      - $ref: '#/components/parameters/Datum'
+    get:
+      operationId: zobrazitDetailIzbyADna
+      tags: [kalendar]
+      summary: Zobraziť detail izby a dňa
+      description: >
+        Vráti pre izbu a deň príznaky rezervovaná, obsadená a blokovaná a všetky rezervácie izby, ktoré tento deň zasahujú
+        (idRezervacie, od, do, stav; aj v stave Odhlasena), bez údajov hosťa (BR-013, BR-017, DEC-17). Existencia izby sa
+        neoveruje, preto neexistuje odpoveď 404; izba bez rezervácie v ten deň vráti prázdny zoznam rezervácií (SC-051).
+        Príznak blokovaná vychádza z aktuálneho stavu izby, preto pri nedostupnosti stavu izieb je odpoveď 503.
+      x-authorization-roles: [ACT-Recepcny]
+      x-requirements: [R-InteraktivnyKalendarObsadenosti]
+      x-interactions: [INT-005, INT-006]
+      x-application-services: [AS-SpravaRezervaciiACheckIn, AS-RealTimeStavIzieb]
+      x-component: AC-RecepciaARezervacie
+      x-business-rules: [BR-012, BR-013, BR-017]
+      x-quality-requirements: [QR-006, QR-007, QR-008]
+      x-data-objects: [DO-ZaznamRezervacie, DO-StavIzby]
+      x-scenarios: [SC-049, SC-050, SC-051, SC-070, SC-071, SC-072, SC-073]
+      responses:
+        '200':
+          description: Detail izby a dňa.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailIzbyADna'
+        '400':
+          $ref: '#/components/responses/NeplatnyVstup'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/ChybajuceOpravnenie'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+  /rezervacie/{idRezervacie}/zapisy-check-inu:
+    parameters:
+      - $ref: '#/components/parameters/IdRezervacie'
+    post:
+      operationId: zapisatCheckIn
+      tags: [rezervacie]
+      summary: Zapísať check-in rezervácie
+      description: >
+        Recepčný zapíše check-in (BP-CheckIn). Povolený je iba pre rezerváciu v stave Rezervovana (prechod na Ubytovana,
+        LC-DO-ZaznamRezervacie, BR-014); opakovaný zápis a rezervácia v stave Odhlasena sa zamietnu s 409, neznáma rezervácia
+        s 404, stav rezervácie sa nezmení. Check-in je zamietnutý s 409 (dovod IzbaVUdrzbe), ak má izba aktuálny stav VUdrzbe
+        (BR-015). Ak je stav izby nedostupný, check-in sa nevykoná a odpoveď je 503 (DEC-15). Check-in stav izby nemení (BR-015).
+        Rola actora a čas zmeny sa nastavujú systémom z X-Role a času spracovania; klient ich nezadáva (BR-016).
+        Poradie kontrol: 401, 403, 404, 409 (neplatný prechod), potom čítanie stavu izby (503, 409 IzbaVUdrzbe); pri už
+        ubytovanej rezervácii má prednosť 409 (DEC-19).
+        Bez dátumového obmedzenia voči od a do; pri súbehu zápisov tej istej rezervácie uspeje prvý, ďalší je zamietnutý
+        s 409 (BR-018). Hlásenie pobytu sa nevytvára (DEC-16).
+      x-authorization-roles: [ACT-Recepcny]
+      x-requirements: [R-InteraktivnyKalendarObsadenosti]
+      x-interactions: [INT-005, INT-006]
+      x-application-services: [AS-SpravaRezervaciiACheckIn, AS-RealTimeStavIzieb]
+      x-component: AC-RecepciaARezervacie
+      x-business-rules: [BR-014, BR-015, BR-016, BR-018]
+      x-quality-requirements: [QR-006, QR-007]
+      x-data-objects: [DO-ZaznamRezervacie, DO-StavIzby]
+      x-lifecycle: LC-DO-ZaznamRezervacie (lifecycles.yaml)
+      x-scenarios: [SC-052, SC-053, SC-054, SC-055, SC-056, SC-057, SC-058, SC-059, SC-060, SC-061, SC-062, SC-074]
+      responses:
+        '201':
+          description: Check-in bol zapísaný; vrátená je rezervácia v stave Ubytovana.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rezervacia'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/ChybajuceOpravnenie'
+        '404':
+          $ref: '#/components/responses/RezervaciaNeexistuje'
+        '409':
+          $ref: '#/components/responses/ZamietnutyZapis'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+  /rezervacie/{idRezervacie}/zapisy-check-outu:
+    parameters:
+      - $ref: '#/components/parameters/IdRezervacie'
+    post:
+      operationId: zapisatCheckOut
+      tags: [rezervacie]
+      summary: Zapísať check-out rezervácie
+      description: >
+        Recepčný zapíše check-out (BP-CheckOut). Povolený je iba pre rezerváciu v stave Ubytovana (prechod na Odhlasena,
+        LC-DO-ZaznamRezervacie, BR-014); rezervácia v inom stave a opakovaný zápis sa zamietnu s 409, neznáma rezervácia
+        s 404, stav rezervácie sa nezmení. Check-out stav izby nemení ani nekontroluje, preto nezávisí od dostupnosti
+        stavu izieb (BR-015, DEC-15). Rola actora a čas zmeny sa nastavujú systémom (BR-016). Bez dátumového obmedzenia
+        voči od a do; pri súbehu uspeje prvý zápis (BR-018). Hlásenie pobytu sa nevytvára (DEC-16).
+      x-authorization-roles: [ACT-Recepcny]
+      x-requirements: [R-InteraktivnyKalendarObsadenosti]
+      x-interactions: [INT-005]
+      x-application-services: [AS-SpravaRezervaciiACheckIn]
+      x-component: AC-RecepciaARezervacie
+      x-business-rules: [BR-014, BR-015, BR-016, BR-018]
+      x-quality-requirements: [QR-006, QR-007]
+      x-data-objects: [DO-ZaznamRezervacie]
+      x-lifecycle: LC-DO-ZaznamRezervacie (lifecycles.yaml)
+      x-scenarios: [SC-063, SC-064, SC-065, SC-066, SC-067, SC-068, SC-069, SC-075, SC-076, SC-077, SC-078]
+      responses:
+        '201':
+          description: Check-out bol zapísaný; vrátená je rezervácia v stave Odhlasena.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rezervacia'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/ChybajuceOpravnenie'
+        '404':
+          $ref: '#/components/responses/RezervaciaNeexistuje'
+        '409':
+          $ref: '#/components/responses/ZamietnutyZapis'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+components:
+  parameters:
+    Od:
+      name: od
+      in: query
+      required: true
+      description: Prvý deň obdobia kalendára (RFC 3339 full-date); musí byť najneskôr rovný parametru do (BR-017).
+      schema:
+        type: string
+        format: date
+    Do:
+      name: do
+      in: query
+      required: true
+      description: Posledný deň obdobia kalendára (RFC 3339 full-date), vrátane (BR-017).
+      schema:
+        type: string
+        format: date
+    CisloIzby:
+      name: cisloIzby
+      in: path
+      required: true
+      description: Číslo izby (DO-ZaznamRezervacie.izba); existencia izby sa neoveruje (ADR-003).
+      schema:
+        type: string
+        minLength: 1
+    Datum:
+      name: datum
+      in: path
+      required: true
+      description: Deň (RFC 3339 full-date).
+      schema:
+        type: string
+        format: date
+    IdRezervacie:
+      name: idRezervacie
+      in: path
+      required: true
+      description: Identifikátor rezervácie (DO-ZaznamRezervacie.idRezervacie).
+      schema:
+        type: string
+        minLength: 1
+  schemas:
+    StavRezervacie:
+      type: string
+      enum: [Rezervovana, Ubytovana, Odhlasena]
+      description: Stav rezervácie podľa LC-DO-ZaznamRezervacie.
+    Rola:
+      type: string
+      const: ACT-Recepcny
+      description: Rola actora poslednej zmeny pobytu (DO-ZaznamRezervacie.zmenil).
+    DenKalendara:
+      type: object
+      description: Príznaky izby v jednom dni (BR-012); môže platiť viac príznakov naraz.
+      required: [datum, rezervovana, obsadena, blokovana]
+      properties:
+        datum:
+          type: string
+          format: date
+        rezervovana:
+          type: boolean
+          description: V deň existuje rezervácia v stave Rezervovana.
+        obsadena:
+          type: boolean
+          description: V deň existuje rezervácia v stave Ubytovana.
+        blokovana:
+          type: boolean
+          description: Izba má aktuálny stav VUdrzbe (platí vo všetkých dňoch obdobia, DEC-17).
+    IzbaKalendara:
+      type: object
+      required: [cisloIzby, dni]
+      properties:
+        cisloIzby:
+          type: string
+        dni:
+          type: array
+          description: Všetky dni zvoleného obdobia od od do do, vzostupne.
+          items:
+            $ref: '#/components/schemas/DenKalendara'
+    KalendarObsadenosti:
+      type: object
+      description: Kalendár obsadenosti pre zvolené obdobie; bez údajov hosťa (BR-013).
+      required: [od, do, izby]
+      properties:
+        od:
+          type: string
+          format: date
+        do:
+          type: string
+          format: date
+        izby:
+          type: array
+          items:
+            $ref: '#/components/schemas/IzbaKalendara'
+    RezervaciaVDetaile:
+      type: object
+      description: Rezervácia v detaile dňa (BR-017), bez údajov hosťa (BR-013).
+      required: [idRezervacie, od, do, stav]
+      properties:
+        idRezervacie:
+          type: string
+        od:
+          type: string
+          format: date
+        do:
+          type: string
+          format: date
+        stav:
+          $ref: '#/components/schemas/StavRezervacie'
+    DetailIzbyADna:
+      type: object
+      required: [cisloIzby, datum, rezervovana, obsadena, blokovana, rezervacie]
+      properties:
+        cisloIzby:
+          type: string
+        datum:
+          type: string
+          format: date
+        rezervovana:
+          type: boolean
+        obsadena:
+          type: boolean
+        blokovana:
+          type: boolean
+        rezervacie:
+          type: array
+          description: Všetky rezervácie izby, ktoré tento deň zasahujú (aj v stave Odhlasena); prázdny zoznam, ak žiadna.
+          items:
+            $ref: '#/components/schemas/RezervaciaVDetaile'
+    Rezervacia:
+      type: object
+      description: Reprezentácia DO-ZaznamRezervacie bez údajov hosťa (BR-013).
+      required: [idRezervacie, cisloIzby, od, do, stav, zmenil, zmeneneKedy]
+      properties:
+        idRezervacie:
+          type: string
+        cisloIzby:
+          type: string
+        od:
+          type: string
+          format: date
+        do:
+          type: string
+          format: date
+        stav:
+          $ref: '#/components/schemas/StavRezervacie'
+        zmenil:
+          description: Rola actora poslednej zmeny pobytu; null pre rezerváciu bez check-inu (BR-016).
+          oneOf:
+            - $ref: '#/components/schemas/Rola'
+            - type: 'null'
+        zmeneneKedy:
+          description: Čas poslednej zmeny pobytu, RFC 3339 UTC; null pre rezerváciu bez check-inu (BR-016).
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+    ProblemDetails:
+      type: object
+      description: Chyba podľa problem-details (RFC 9457).
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+        dovod:
+          type: string
+          description: >
+            Rozlíšenie dôvodu zamietnutia pri 409 (SC-054): NeplatnyPrechodRezervacie (stav rezervácie prechod nepovoľuje
+            alebo iný zápis bol prvý, BR-014, BR-018) alebo IzbaVUdrzbe (BR-015).
+          enum: [NeplatnyPrechodRezervacie, IzbaVUdrzbe]
+  responses:
+    NeplatnyVstup:
+      description: Neplatný alebo neúplný vstup (napr. od po do, chýbajúci alebo neplatný dátum, SC-044); nič sa nezmenilo.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Neprihlaseny:
+      description: Používateľ nie je prihlásený (chýba X-Role); actor je vyzvaný na prihlásenie (QR-007).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    ChybajuceOpravnenie:
+      description: Rola používateľa na túto akciu nemá oprávnenie, povolená je iba ACT-Recepcny (DEC-2, QR-007); nič sa nezmenilo.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    RezervaciaNeexistuje:
+      description: Rezervácia s daným identifikátorom neexistuje; actor je informovaný, nič sa nezmenilo (BR-014, SC-056, SC-067).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    ZamietnutyZapis:
+      description: >
+        Zápis je zamietnutý a stav rezervácie sa nezmenil: prechod nie je povolený alebo opakovaný zápis alebo súbeh, v ktorom
+        už uspel iný zápis (BR-014, BR-018; dovod NeplatnyPrechodRezervacie), alebo check-in do izby v stave VUdrzbe
+        (BR-015; dovod IzbaVUdrzbe).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Nedostupne:
+      description: Služba alebo stav izieb je dočasne nedostupný; nič sa nezmenilo, actor akciu zopakuje manuálne (QR-001, QR-006).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'

@@ -1,6 +1,6 @@
 ## PREPARE_SPEC
 Mode: PREPARE_SPEC
-Change: R-PrepojenieAktualizacieUlohMedziOddeleniami
+Change: R-InteraktivnyKalendarObsadenosti
 Specification baseline: 0.4.0
 
 Prečítaj manifest.yaml a registrované podklady v rozsahu úlohy.
