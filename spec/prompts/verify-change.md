@@ -1,9 +1,8 @@
 ## VERIFY_CHANGE
 Mode: VERIFY_CHANGE
-Change: R-PrepojenieAktualizacieUlohMedziOddeleniami
-Specification baseline: 0.4.0
-Approved contract: servisne-tickety 0.1.1 a stav-izby 0.1.0 (bez zmeny; nový contract nevznikol)
-Approved contract: servisne-tickety 0.1.1 (bez zmeny; nový contract nevznikol)
+Change: R-InteraktivnyKalendarObsadenosti
+Specification baseline: 0.5.0
+Approved contract: kalendar-obsadenosti 0.1.0
 
 Nemeň specification, contract, code, tests ani rozhodnutia.
 Výsledok môžeš zapísať iba ako nový validation report do reports/.
