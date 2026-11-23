@@ -98,3 +98,18 @@ Zobrazenie rezervácií jednej izby v jednom dni v kalendári obsadenosti (idRez
 Rozsah dní zvolený recepčným na zobrazenie kalendára; začiatok nie je po konci a dĺžka nie je obmedzená.
 - IDs: BR-017
 - Nepoužívať ako synonymum: trvanie rezervácie
+
+## Vyhľadávanie rezervácií
+Činnosť, pri ktorej recepčný nájde rezervácie podľa kombinácie kritérií a zobrazí ich; iba čítanie, rezerváciu nemení.
+- IDs: R-KomplexneVyhladavacieMoznosti, AS-VyhladavanieRezervacii, INT-007
+- Nepoužívať ako synonymum: kalendár obsadenosti, check-in
+
+## Kritérium vyhľadávania
+Údaj, podľa ktorého recepčný zužuje vyhľadávanie rezervácií: idRezervacie, izba, obdobie, stav rezervácie alebo meno hosťa; zadané kritériá platia súčasne (návrh, DEC-2).
+- IDs: R-KomplexneVyhladavacieMoznosti
+- Nepoužívať ako synonymum: filter kalendára, obdobie kalendára
+
+## Profil hosťa
+Informácia o hosťovi rezervácie; pre vyhľadávanie sa z nej používa meno hosťa. Je to osobný údaj.
+- IDs: DO-ProfilHosta, DO-ZaznamRezervacie, R-KomplexneVyhladavacieMoznosti
+- Nepoužívať ako synonymum: rezervácia

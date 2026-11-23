@@ -46,7 +46,23 @@ data_objects:
       - { name: "zmenil", type: "reference", ref: "ACT-Recepcny", required: false, note: "rola actora poslednej zmeny pobytu; prázdne pre rezerváciu bez check-inu (DEC-11)" }
       - { name: "zmenene_kedy", type: "datetime", required: false, note: "čas poslednej zmeny pobytu; prázdne pre rezerváciu bez check-inu (DEC-11)" }
     lifecycle: "LC-DO-ZaznamRezervacie"
-    requirements: ["R-InteraktivnyKalendarObsadenosti"]
+    requirements: ["R-InteraktivnyKalendarObsadenosti", "R-KomplexneVyhladavacieMoznosti"]
     model_notes:
       - "IS: DO-ZaznamRezervacie agreguje DO-ProfilHosta a je spojený s ART-HotelDb; vznik rezervácie je mimo rozsahu (DEC-9)."
+      - "R-KomplexneVyhladavacieMoznosti: vyhľadávanie podľa idRezervacie, izby, obdobia a stavu, iba čítanie; údaj host sa využíva na priradenie mena hosťa (DO-ProfilHosta)."
     status: "approved"
+
+  - id: "DO-ProfilHosta"
+    name: "Profil hosťa"
+    meaning: "Informácia o hosťovi rezervácie; pre vyhľadávanie rezervácií sa z nej používa meno hosťa."
+    owner_component: null   # OTVORENÉ (OQ-2): model ukazuje iba Access z AC-RecepciaARezervacie (AST); vlastník nie je určený
+    related_business_object: null   # model nezobrazuje Realization na Business Object
+    sensitive_data: true
+    fields:
+      - { name: "meno", type: "text", required: true, note: "meno hosťa; kritérium a súčasť výsledku vyhľadávania (R-KomplexneVyhladavacieMoznosti DEC-1); osobný údaj" }
+    open_fields: "Ďalšie polia DO-ProfilHosta nie sú určené (OQ-2); do rozsahu vyhľadávania nepatria."
+    requirements: ["R-KomplexneVyhladavacieMoznosti"]
+    model_notes:
+      - "IS: DO-ZaznamRezervacie agreguje DO-ProfilHosta; DO-ProfilHosta je spojený s ART-GuestsDb (nie ART-HotelDb)."
+      - "AST: AC-RecepciaARezervacie pristupuje k DO-ProfilHosta."
+    status: "draft"

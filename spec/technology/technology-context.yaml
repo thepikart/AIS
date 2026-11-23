@@ -19,6 +19,13 @@ technology_context:
     Implementácia je rovnaká ako v ADR-004 (Python, štandardná knižnica, in-memory
     úložisko), komunikácia synchronous REST bez brokera; nový UI klient, nová technológia
     ani deployable Artifact nevzniká (DEC-8).
+    Pre R-KomplexneVyhladavacieMoznosti: AS-VyhladavanieRezervacii nemá v Technology
+    Usage view vlastný technologický element; AC-RecepciaARezervacie je vnorený
+    v AC-HotelovaAplikacia (TS-HostingAplikacie, TS-DatabazovaSluzba). Podľa Information
+    Structure view je DO-ZaznamRezervacie spojený s ART-HotelDb a DO-ProfilHosta
+    (meno hosťa) s ART-GuestsDb. Implementácia je rovnaká ako v ADR-004 (Python,
+    štandardná knižnica, in-memory úložisko), komunikácia synchronous REST bez
+    brokera (návrh, DEC-7); nová technológia ani deployable Artifact nevzniká.
 reviewed_by: "Flóra"
 confirmed_by_role: "Adriana"
 nodes:
