@@ -123,8 +123,13 @@ requirements:
       - "DEC-9: Rezervácie vznikajú mimo tohto Requirementu (BP-PrijatieRezervacie); kalendár ich nevytvára, nemení ani neruší. Pre kalendár sú predpokladom."
       - "DEC-10: Check-in je povolený iba pre rezerváciu v stave Rezervovana (prechod na Ubytovana), check-out iba pre rezerváciu v stave Ubytovana (prechod na Odhlasena). Iný prechod, opakovaný zápis aj neznáma rezervácia sa zamietnu a stav sa nezmení. Zápis robí iba ACT-Recepcny."
       - "DEC-11: Check-in ani check-out stav izby (DO-StavIzby) nemení. Check-in je zamietnutý, ak má izba aktuálny stav VUdrzbe (stav sa číta od AC-UdrzbaAServis cez INT-006); check-out stav izby nekontroluje. Zaznamenáva sa rola actora a čas poslednej zmeny pobytu; história sa nevedie."
+      - "DEC-12 (A): INT-006 volá existujúce operácie approved contractu stav-izby (zobrazitStavyIzieb, zobrazitStavIzby) pod rolou ACT-Recepcny. Approved contract sa nemení; vzniká ADR k novej závislosti AC-RecepciaARezervacie -> AC-UdrzbaAServis (iba čítanie)."
+      - "DEC-13 (A): Kalendár zobrazí všetky príznaky, ktoré v dni platia (rezervovaná, obsadená, blokovaná aj naraz, aby bol viditeľný overbooking). Detail izby a dňa obsahuje idRezervacie, od, do a stav rezervácie, bez údajov hosťa. Obdobie musí mať od <= do, bez maximálnej dĺžky. Zobrazujú sa izby, ktoré majú v zvolenom období rezerváciu alebo záznam stavu."
+      - "DEC-14 (A): Check-in a check-out sa smú zapísať v ľubovoľný deň voči od a do (bez dátumového obmedzenia). Pri súbehu zápisov tej istej rezervácie uspeje prvý, ďalšie sa zamietnu podľa DEC-10; bez zámku medzi rezerváciami."
+      - "DEC-15 (A): Ak je stav izby nedostupný (AC-UdrzbaAServis), operácia zlyhá s chybou: kalendár sa nezobrazí a check-in sa nevykoná; actor akciu zopakuje manuálne (QR-001, QR-003). Check-out stav izby nepoužíva, preto nezávisí od AC-UdrzbaAServis."
+      - "DEC-16 (A): Hlásenie pobytu (BO-HlasenieSpobytu) a synchronizácia so Štátnou správou sú mimo rozsahu; check-in a check-out ho nevytvárajú ani neodosielajú."
     scope_notes:
-      - "Mimo rozsahu: vytváranie, zmena a rušenie rezervácií, zápis stavu izby recepčným, notifikácie, iné roly ako ACT-Recepcny."
+      - "Mimo rozsahu: vytváranie, zmena a rušenie rezervácií, zápis stavu izby recepčným, Hlásenie pobytu, notifikácie, iné roly ako ACT-Recepcny."
       - "Hranica voči R-AutomatickaAktualizaciaStavuIzby: stav izby ostáva DO-StavIzby, kalendár ho iba číta."
 
 constraints: []

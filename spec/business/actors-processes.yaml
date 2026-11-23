@@ -68,6 +68,8 @@ processes:
     exceptions:
       - "Rezervácia nie je v stave Rezervovana alebo neexistuje, check-in sa zamietne a stav sa nezmení."
       - "Izba je v stave VUdrzbe, check-in sa zamietne a rezervácia ostane v stave Rezervovana (DEC-11)."
+      - "Stav izby je nedostupný, check-in sa nevykoná a recepčný akciu zopakuje (DEC-15)."
+      - "Rezerváciu súbežne zapísal iný check-in, druhý pokus sa zamietne (DEC-14)."
       - "Služba je nedostupná, recepčný akciu zopakuje (QR-001)."
     outcome: "Rezervácia je v stave Ubytovana; nasleduje BP-CheckOut. Stav izby sa nemení (DEC-11)."
     provides_business_services: []
