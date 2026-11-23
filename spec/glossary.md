@@ -105,8 +105,8 @@ Rozsah dní zvolený recepčným na zobrazenie kalendára; začiatok nie je po k
 - Nepoužívať ako synonymum: kalendár obsadenosti, check-in
 
 ## Kritérium vyhľadávania
-Údaj, podľa ktorého recepčný zužuje vyhľadávanie rezervácií: idRezervacie, izba, obdobie, stav rezervácie alebo meno hosťa; zadané kritériá platia súčasne (návrh, DEC-2).
-- IDs: R-KomplexneVyhladavacieMoznosti
+Údaj, podľa ktorého recepčný zužuje vyhľadávanie rezervácií: idRezervacie, izba, obdobie, stav rezervácie alebo meno hosťa; zadané kritériá platia súčasne; meno hosťa sa zhoduje čiastočne, bez ohľadu na veľkosť písmen a diakritiku (DEC-2, DEC-12).
+- IDs: R-KomplexneVyhladavacieMoznosti, BR-019, BR-021
 - Nepoužívať ako synonymum: filter kalendára, obdobie kalendára
 
 ## Profil hosťa

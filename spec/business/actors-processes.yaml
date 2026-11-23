@@ -109,7 +109,7 @@ processes:
     main_flow:
       - "Recepčný vyhľadá existujúcu rezerváciu podľa kombinácie kritérií (idRezervacie, izba, obdobie, stav, meno hosťa) a zobrazí nájdené rezervácie (R-KomplexneVyhladavacieMoznosti DEC-1)."
     exceptions:
-      - "Žiadna rezervácia nezodpovedá kritériám; výsledok je prázdny (správanie je otvorené, OQ-4)."
+      - "Žiadna rezervácia nezodpovedá kritériám; výsledok je prázdny a nie je to chyba (BR-019); bez zadaného kritéria sa vyhľadávanie zamietne (BR-021)."
       - "Služba je nedostupná, recepčný akciu zopakuje (QR-001, DEC-7)."
     outcome: "Recepčný našiel zodpovedajúce rezervácie; nasleduje BP-CheckIn (model: BP-PrijatieRezervacie spúšťa BP-CheckIn)."
     provides_business_services: ["BS-SpravaRezervacii"]
@@ -122,4 +122,4 @@ processes:
       - "SR: BP-PrijatieRezervacie obsluhuje aj AS-RESTAPISluzba; mimo rozsahu tohto Requirementu."
       - "AU: AS-VyhladavanieRezervacii obsluhuje aj BP-SpravaPobytuHosta (nadradený proces, ktorý v BPC01 zahŕňa BP-PrijatieRezervacie); ako samostatný proces sa tu nevedie."
       - "Vytvorenie rezervácie (hlavný obsah procesu Prijatie rezervácie) je mimo rozsahu; uvádza sa iba krok vyhľadania."
-    status: "draft"
+    status: "approved"

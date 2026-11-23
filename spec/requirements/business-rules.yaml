@@ -184,3 +184,57 @@ business_rules:
     requirements: ["R-InteraktivnyKalendarObsadenosti"]
     scenarios: ["SC-061", "SC-062", "SC-069"]
     status: "approved"
+
+  - id: "BR-019"
+    title: "Kritériá vyhľadávania rezervácií"
+    type: "rule"
+    statement: >
+      Recepčný môže vyhľadať rezerváciu podľa idRezervacie, izby, obdobia, stavu rezervácie a mena hosťa.
+      Zadané kritériá platia súčasne. Zhoda mena hosťa je čiastočná (zadaný text je obsiahnutý v mene), bez ohľadu na veľkosť písmen a diakritiku.
+      Ak žiadna rezervácia nezodpovedá kritériám, výsledok je prázdny a nie je to chyba (DEC-1, DEC-2, DEC-12, DEC-16).
+    owner: "ACT-Recepcny"
+    requirements: ["R-KomplexneVyhladavacieMoznosti"]
+    scenarios: ["SC-079", "SC-080", "SC-081", "SC-083", "SC-084", "SC-085"]
+    status: "approved"
+
+  - id: "BR-020"
+    title: "Vyhľadávanie je iba čítanie"
+    type: "invariant"
+    statement: >
+      Vyhľadávanie nemení DO-ZaznamRezervacie ani DO-ProfilHosta a nepoužíva DO-StavIzby; nezávisí od AC-UdrzbaAServis (DEC-3).
+    owner: "ACT-Recepcny"
+    requirements: ["R-KomplexneVyhladavacieMoznosti"]
+    scenarios: ["SC-090", "SC-098"]
+    status: "approved"
+
+  - id: "BR-021"
+    title: "Povinné kritérium a obdobie vyhľadávania"
+    type: "rule"
+    statement: >
+      Zadané musí byť aspoň jedno kritérium, inak sa vyhľadávanie zamietne. Obdobie musí mať od <= do. Rezervácia zodpovedá obdobiu, ak sa s ním prekrýva:
+      od rezervácie <= do obdobia a do rezervácie >= od obdobia (DEC-13, BR-017).
+    owner: "ACT-Recepcny"
+    requirements: ["R-KomplexneVyhladavacieMoznosti"]
+    scenarios: ["SC-082", "SC-086", "SC-087", "SC-088"]
+    status: "approved"
+
+  - id: "BR-022"
+    title: "Obsah, rozsah a zoradenie výsledku vyhľadávania"
+    type: "rule"
+    statement: >
+      Výsledok obsahuje idRezervacie, izbu, od, do, stav rezervácie a meno hosťa. Vyhľadávajú sa rezervácie vo všetkých stavoch vrátane Odhlasena.
+      Výsledok nemá limit ani stránkovanie a je zoradený podľa od vzostupne, potom podľa idRezervacie (DEC-1, DEC-14).
+    owner: "ACT-Recepcny"
+    requirements: ["R-KomplexneVyhladavacieMoznosti"]
+    scenarios: ["SC-089", "SC-091", "SC-093"]
+    status: "approved"
+
+  - id: "BR-023"
+    title: "Ochrana mena hosťa vo vyhľadávaní"
+    type: "invariant"
+    statement: >
+      Zo DO-ProfilHosta sa vo výsledku zobrazí iba meno hosťa, iba autentifikovanému ACT-Recepcny. Vyhľadávanie sa nezaznamenáva (DEC-1, DEC-10).
+    owner: "ACT-Recepcny"
+    requirements: ["R-KomplexneVyhladavacieMoznosti"]
+    scenarios: ["SC-092", "SC-094", "SC-095"]
+    status: "approved"

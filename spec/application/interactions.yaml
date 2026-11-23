@@ -71,5 +71,5 @@ interactions:
     purpose: "vyhľadanie rezervácií podľa kombinácie kritérií (idRezervacie, izba, obdobie, stav, meno hosťa); iba čítanie (R-KomplexneVyhladavacieMoznosti DEC-1, DEC-3)"
     communication_style: "synchronous"
     requirements: ["R-KomplexneVyhladavacieMoznosti"]
-    decision: "DEC-7 (návrh, potvrdiť): synchronous HTTP REST cez AI-RecepcneRozhranie (AU: AS-VyhladavanieRezervacii je pripojená na Recepčné rozhranie)."
-    status: "draft"
+    decision: "DEC-7 (A, rozhodnutie D-6): synchronous HTTP REST cez AI-RecepcneRozhranie (AU: AS-VyhladavanieRezervacii je pripojená na Recepčné rozhranie)."
+    status: "approved"

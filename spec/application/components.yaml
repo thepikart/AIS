@@ -37,8 +37,7 @@ application_components:
       - "AS-RealTimeStavIzieb"
     owns_data_objects:
       - "DO-ZaznamRezervacie"
-    accesses_data_objects:
-      - "DO-ProfilHosta"
+      - "DO-ProfilHosta"   # R-KomplexneVyhladavacieMoznosti DEC-11; AST zobrazuje iba Access
     allowed_dependencies:
       - "AC-UdrzbaAServis"   # iba čítanie stavu izby cez AS-RealTimeStavIzieb (INT-006, DEC-5)
     requirements:

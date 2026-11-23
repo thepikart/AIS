@@ -61,4 +61,4 @@ service_realization:
       - "SC: AC-RecepciaARezervacie realizuje AS-VyhladavanieRezervacii."
       - "AU: AS-VyhladavanieRezervacii obsluhuje aj BP-SpravaPobytuHosta; do samostatného záznamu nepatrí."
       - "Vyhľadávanie je iba čítanie; nepoužíva AS-RealTimeStavIzieb ani AC-UdrzbaAServis."
-    status: "draft"
+    status: "approved"

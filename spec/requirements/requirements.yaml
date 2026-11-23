@@ -148,28 +148,27 @@ requirements:
     source_goals: ["G-ZrychleneVyhladavacieProcesy"]
     owner: ["ACT-Recepcny"]
     priority: "must"
-    status: "draft"
+    status: "approved"
+    reviewed_by: "Adriana"
     realized_by: ["AS-VyhladavanieRezervacii"]
-    acceptance_scenarios: []
+    acceptance_scenarios: ["SC-079", "SC-080", "SC-081", "SC-082", "SC-083", "SC-084", "SC-085", "SC-086", "SC-087", "SC-088", "SC-089", "SC-090", "SC-091", "SC-092", "SC-093", "SC-094", "SC-095", "SC-096", "SC-097", "SC-098"]
     decisions:
       - "DEC-1 (A): Kritériá vyhľadávania sú idRezervacie, izba, obdobie, stav rezervácie a meno hosťa. Výsledok obsahuje idRezervacie, izbu, od, do, stav rezervácie a meno hosťa. Meno hosťa pochádza z DO-ProfilHosta (AC-RecepciaARezervacie k nemu v Application Structure view pristupuje) a je osobný údaj; ďalšie údaje hosťa sa nezobrazujú."
-      - "DEC-2 (návrh, potvrdiť): „Komplexné“ znamená kombináciu kritérií; zadané kritériá platia súčasne (AND)."
+      - "DEC-2 (A, rozhodnutie D-6): „Komplexné“ znamená kombináciu kritérií; zadané kritériá platia súčasne (AND)."
       - "DEC-3: Vyhľadávanie je iba čítanie. DO-ZaznamRezervacie ani DO-ProfilHosta nemení; rezervácie vznikajú mimo tohto Requirementu (BP-PrijatieRezervacie, ako DEC-9 pri R-InteraktivnyKalendarObsadenosti). Stav izby (DO-StavIzby) sa pri vyhľadávaní nepoužíva, preto nevzniká závislosť na AC-UdrzbaAServis."
       - "DEC-4: Používateľom je ACT-Recepcny (owner). Práva ďalších rolí sa nerozširujú; prihlásenie a rola podľa contract-design-profile.yaml (X-Role: chýbajúca rola 401, rola bez oprávnenia 403)."
       - "DEC-5: AS-VyhladavanieRezervacii poskytuje AC-RecepciaARezervacie (SC: Realization; REQ: AS realizuje Requirement). Application Usage view ho pripája na AI-RecepcneRozhranie (Association)."
       - "DEC-6: Service Realization view: AS-VyhladavanieRezervacii obsluhuje BP-PrijatieRezervacie (Business Service BS-SpravaRezervacii). Application Usage view ho zároveň zobrazuje ako obsluhujúci BP-SpravaPobytuHosta. Obe väzby sú v modeli; Requirement viaže ako hlavný proces BP-PrijatieRezervacie."
-      - "DEC-7 (návrh, potvrdiť): Komunikácia je synchronous HTTP REST cez AI-RecepcneRozhranie bez push a bez brokera (ako ADR-002); pri nedostupnosti sa zobrazí chyba a actor akciu zopakuje manuálne (QR-001). Voľba API verzus event nie je v špecifikácii určená."
+      - "DEC-7 (A, rozhodnutie D-6): INT-007 je synchronous HTTP REST cez AI-RecepcneRozhranie bez push a bez brokera (ako ADR-002, ADR-004); pri nedostupnosti sa zobrazí chyba a actor akciu zopakuje manuálne, bez automatického retry (QR-001, QR-009). Nový ADR nevzniká."
       - "DEC-8: Technológia ako ADR-004 (Python, štandardná knižnica, in-memory úložisko); nový UI klient, nová technológia ani deployable Artifact nevzniká."
-      - "DEC-9: BR-013 a QR-008 (bez údajov hosťa) sa týkajú kalendára a detailu izby a dňa; pre vyhľadávanie neplatia. Pravidlá ochrany osobného údaja (meno hosťa) sú otvorené, pozri open_questions."
-    open_questions:
-      - "OQ-1: Aké pravidlá ochrany a auditu platia pre meno hosťa (zaznamenáva sa, kto a podľa čoho vyhľadával)? Chýba rozhodnutie o privacy a audite."
-      - "OQ-2: Čo je DO-ProfilHosta (polia) a kto ho vlastní? Data Object je v modeli, ale nemá definované polia ani owner_component."
-      - "OQ-3: Zhoda mena hosťa: presná, čiastočná, bez ohľadu na veľkosť písmen a diakritiku?"
-      - "OQ-4: Musí byť zadané aspoň jedno kritérium? Čo vráti vyhľadávanie bez kritérií?"
-      - "OQ-5: Kritérium obdobie: rezervácie, ktoré sa s obdobím prekrývajú, alebo presná zhoda od a do? Platí od <= do (ako BR-017)?"
-      - "OQ-6: Vyhľadávajú sa aj rezervácie v stave Odhlasena?"
-      - "OQ-7: Limit počtu výsledkov, stránkovanie a zoradenie."
-      - "OQ-8: Priorita „must“ je prevzatá ako pri ostatných Requirementoch; model ju neurčuje."
+      - "DEC-9: BR-013 a QR-008 (bez údajov hosťa) sa týkajú kalendára a detailu izby a dňa; pre vyhľadávanie neplatia. Ochrana mena hosťa je rozhodnutá v DEC-10 (BR-023, QR-011)."
+      - "DEC-10 (A, rozhodnutie D-1): Vyhľadávanie sa nezaznamenáva (bez auditu), ani podľa mena hosťa. Meno hosťa sa zobrazí iba autentifikovanému ACT-Recepcny a nič ďalšie z DO-ProfilHosta (BR-023, QR-011)."
+      - "DEC-11 (A, rozhodnutie D-2): DO-ProfilHosta vlastní AC-RecepciaARezervacie; pre vyhľadávanie stačí pole meno. Ďalšie polia nie sú určené a do rozsahu nepatria. Vlastníctvo je textové rozhodnutie; Application Structure view zobrazuje iba prístup (Access), model sa nemení."
+      - "DEC-12 (B, rozhodnutie D-3): Zhoda mena hosťa je čiastočná (zadaný text je obsiahnutý v mene), bez ohľadu na veľkosť písmen a diakritiku (BR-019)."
+      - "DEC-13 (A, rozhodnutie D-4): Aspoň jedno kritérium je povinné; bez kritéria sa vyhľadávanie zamietne. Obdobie znamená prekrytie (od rezervácie <= do obdobia a do rezervácie >= od obdobia) a musí mať od <= do, ako v BR-017 (BR-021)."
+      - "DEC-14 (rozhodnutie D-5): Vyhľadávajú sa rezervácie vo všetkých stavoch vrátane Odhlasena (ako DEC-17 pri kalendári). Výsledok nemá limit ani stránkovanie a je zoradený podľa od vzostupne, potom podľa idRezervacie (BR-022)."
+      - "DEC-15 (rozhodnutie D-7): Priorita must a hlavný proces BP-PrijatieRezervacie sú potvrdené (DEC-6); väzba na BP-SpravaPobytuHosta ostáva informatívna."
+      - "DEC-16: Prázdny výsledok nie je chyba; vráti sa prázdny zoznam (BR-019)."
     scope_notes:
       - "Mimo rozsahu: vytváranie, zmena a rušenie rezervácií, check-in a check-out, kalendár obsadenosti, stav izby, synchronizácia s externými systémami (BS-SynchronizaciaSExternymiSystemami), ďalšie údaje hosťa okrem mena, iné roly ako ACT-Recepcny."
       - "Hranica voči R-InteraktivnyKalendarObsadenosti: kalendár zobrazuje obsadenosť pre obdobie bez údajov hosťa; vyhľadávanie hľadá konkrétne rezervácie."

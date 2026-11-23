@@ -25,7 +25,7 @@ technology_context:
     Structure view je DO-ZaznamRezervacie spojený s ART-HotelDb a DO-ProfilHosta
     (meno hosťa) s ART-GuestsDb. Implementácia je rovnaká ako v ADR-004 (Python,
     štandardná knižnica, in-memory úložisko), komunikácia synchronous REST bez
-    brokera (návrh, DEC-7); nová technológia ani deployable Artifact nevzniká.
+    brokera (DEC-7); nová technológia ani deployable Artifact nevzniká.
 reviewed_by: "Flóra"
 confirmed_by_role: "Adriana"
 nodes:
