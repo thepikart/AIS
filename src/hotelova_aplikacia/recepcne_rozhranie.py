@@ -1,5 +1,6 @@
 """AI-RecepcneRozhranie: HTTP REST podľa approved contractov servisne-tickety (INT-001, INT-002),
-stav-izby 0.1.0 (INT-003, INT-004) a kalendar-obsadenosti 0.1.0 (INT-005).
+stav-izby 0.1.0 (INT-003, INT-004), kalendar-obsadenosti 0.1.0 (INT-005) a
+vyhladavanie-rezervacii 0.1.0 (INT-007).
 
 Autentifikácia: AC-HotelovaAplikacia po prihlásení pošle rolu v hlavičke X-Role (profil).
 Chýbajúca rola -> 401; rola bez oprávnenia (aj neznáma hodnota) -> 403 (ADR-004).
@@ -101,6 +102,12 @@ def detail_na_json(d):
     }
 
 
+def najdena_rezervacia_na_json(r):
+    """Výsledok vyhľadávania: DO-ZaznamRezervacie a iba meno z DO-ProfilHosta (BR-022, BR-023)."""
+    return {"idRezervacie": r.id_rezervacie, "cisloIzby": r.cislo_izby, "od": _datum(r.od), "do": _datum(r.do),
+            "stav": r.stav, "menoHosta": r.meno_hosta}
+
+
 def _chyba(status, nazov, detail, **rozsirenie):
     return Odpoved(status, {"type": "about:blank", "title": nazov, "status": status, "detail": detail,
                             **rozsirenie}, "application/problem+json")
@@ -120,12 +127,17 @@ def _jeden(parametre, nazov):
     return hodnoty[0] if hodnoty and len(hodnoty) == 1 else None
 
 
+def _jeden_alebo_none(parametre, nazov):
+    return parametre[nazov][0] if nazov in parametre else None
+
+
 class RecepcneRozhranie:
-    def __init__(self, servisne_tickety, sprava_uloh, stav_izieb, kalendar=None):
+    def __init__(self, servisne_tickety, sprava_uloh, stav_izieb, kalendar=None, vyhladavanie=None):
         self._servisne = servisne_tickety   # AS-ServisneTickety (INT-001)
         self._sprava = sprava_uloh          # AS-SpravaUlohAPoziadaviekUdrzby (INT-002)
         self._izby = stav_izieb             # AS-RealTimeStavIzieb (INT-003, INT-004)
         self._kalendar = kalendar           # AS-SpravaRezervaciiACheckIn (INT-005)
+        self._vyhladavanie = vyhladavanie   # AS-VyhladavanieRezervacii (INT-007)
 
     def _sluzba_pre_citanie(self, rola):
         # Čítanie obsluhuje služba podľa actora; neznáma rola skončí v AS-ServisneTickety ako 403.
@@ -133,6 +145,8 @@ class RecepcneRozhranie:
 
     def spracuj(self, metoda, cesta, rola, telo_bajty) -> Odpoved:
         casti = [c for c in cesta.split("?")[0].split("/") if c]
+        if casti == [ZAKLAD_REZERVACII] and self._vyhladavanie is not None:
+            return self._spracuj_vyhladavanie(metoda, cesta, rola)
         if casti and casti[0] in (ZAKLAD_OBSADENOSTI, ZAKLAD_REZERVACII):
             return self._spracuj_kalendar(metoda, cesta, casti, rola)
         if not casti or casti[0] not in (ZAKLAD, ZAKLAD_IZIEB) or len(casti) > 3                 or (len(casti) == 3 and casti[2] != "zmeny-stavu"):
@@ -195,6 +209,28 @@ class RecepcneRozhranie:
         except ZamietnutyZapis as e:
             return _chyba(409, "Konflikt stavu", str(e), dovod=e.dovod)
         except (StavIzbNedostupny, UlozisteRezervaciiNedostupne):
+            return _chyba(503, "Služba je dočasne nedostupná", "Služba je dočasne nedostupná; zopakujte akciu.")
+
+    def _spracuj_vyhladavanie(self, metoda, cesta, rola) -> Odpoved:
+        """INT-007 (vyhladavanie-rezervacii 0.1.0): poradie kontrol 401, 403, 400, 503."""
+        if metoda != "GET":
+            return _chyba(405, "Metóda nie je povolená", "Metóda nie je pre túto cestu podporovaná.")
+        if rola is None or not rola.strip():
+            return _chyba(401, "Neprihlásený používateľ", "Chýba rola; používateľ sa musí prihlásiť.")
+        parametre = parse_qs(cesta.split("?", 1)[1], keep_blank_values=True) if "?" in cesta else {}
+        try:
+            if any(len(h) > 1 for h in parametre.values()):
+                self._vyhladavanie.vyhladat(rola.strip())   # 403 má prednosť pred 400
+                raise rezervacie.NeplatnyVstup("Kritérium vyhľadávania je zadané viackrát.")
+            najdene = self._vyhladavanie.vyhladat(
+                rola.strip(), *(_jeden_alebo_none(parametre, n) for n in
+                                ("idRezervacie", "cisloIzby", "od", "do", "stav", "menoHosta")))
+            return Odpoved(200, {"rezervacie": [najdena_rezervacia_na_json(r) for r in najdene]}, "application/json")
+        except rezervacie.NeopravnenyPristup as e:
+            return _chyba(403, "Chýbajúce oprávnenie", str(e))
+        except rezervacie.NeplatnyVstup as e:
+            return _chyba(400, "Neplatný vstup", str(e))
+        except UlozisteRezervaciiNedostupne:
             return _chyba(503, "Služba je dočasne nedostupná", "Služba je dočasne nedostupná; zopakujte akciu.")
 
     @staticmethod
