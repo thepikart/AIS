@@ -1,8 +1,8 @@
 ## IMPLEMENT_CHANGE
 Mode: IMPLEMENT_CHANGE
-Change: R-PrepojenieAktualizacieUlohMedziOddeleniami
-Specification baseline: 0.4.0
-Approved contract: servisne-tickety 0.1.1 (bez zmeny; nový contract nevznikol)
+Change: R-InteraktivnyKalendarObsadenosti
+Specification baseline: 0.5.0
+Approved contract: kalendar-obsadenosti 0.1.0
 
 Najprv priprav impact analysis a generation plan po súboroch.
 Po kontrole vytvor najmenší candidate code a tests.

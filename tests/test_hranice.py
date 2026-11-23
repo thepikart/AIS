@@ -8,7 +8,7 @@ import unittest
 import podpora  # noqa: F401
 
 SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src")
-LOKALNE = {"udrzba_a_servis", "hotelova_aplikacia"}
+LOKALNE = {"udrzba_a_servis", "hotelova_aplikacia", "recepcia_a_rezervacie"}
 
 
 def importy(balik):

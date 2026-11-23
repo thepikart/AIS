@@ -10,6 +10,11 @@ from typing import NamedTuple
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 
 from hotelova_aplikacia.recepcne_rozhranie import RecepcneRozhranie, vytvor_server  # noqa: E402
+from hotelova_aplikacia.vnutorne_volania import StavIzbyOdUdrzby  # noqa: E402
+from recepcia_a_rezervacie.domena import Rezervacia  # noqa: E402
+from recepcia_a_rezervacie.sluzby import KalendarObsadenostiSluzba  # noqa: E402
+from recepcia_a_rezervacie.uloziste import (PametoveUlozisteRezervacii,  # noqa: E402
+                                            UlozisteRezervaciiNedostupne)
 from udrzba_a_servis.sluzby import (RealTimeStavIzbiebSluzba, ServisneTicketySluzba,  # noqa: E402
                                     SpravaUlohAPoziadaviekUdrzbySluzba)
 from udrzba_a_servis.uloziste import (PametoveUloziste, PametoveUlozisteStavovIzieb,  # noqa: E402
@@ -19,6 +24,8 @@ RECEPCNY = "ACT-Recepcny"
 UDRZBA = "ACT-PracovnikUdrzby"
 ZAKLAD = "/servisne-tickety"
 ZAKLAD_IZIEB = "/stavy-izieb"
+ZAKLAD_OBSADENOSTI = "/obsadenosti-izieb"
+ZAKLAD_REZERVACII = "/rezervacie"
 
 
 class NespolahliveUloziste(PametoveUloziste):
@@ -67,6 +74,30 @@ class NespolahliveUlozisteIzieb(PametoveUlozisteStavovIzieb):
         return super().zaznamenat(cislo, zmena)
 
 
+class NespolahliveUlozisteRezervacii(PametoveUlozisteRezervacii):
+    """Simuluje dočasnú nedostupnosť úložiska rezervácií (QR-006)."""
+    nedostupne = False
+
+    def _kontrola(self):
+        if self.nedostupne:
+            raise UlozisteRezervaciiNedostupne()
+
+    def pridat(self, rezervacia):
+        super().pridat(rezervacia)   # vloženie testovacích dát (vznik rezervácie je mimo rozsahu, DEC-9)
+
+    def najst(self, id_rezervacie):
+        self._kontrola()
+        return super().najst(id_rezervacie)
+
+    def zoznam(self):
+        self._kontrola()
+        return super().zoznam()
+
+    def upravit(self, id_rezervacie, zmena):
+        self._kontrola()
+        return super().upravit(id_rezervacie, zmena)
+
+
 class Vysledok(NamedTuple):
     status: int
     typ: str
@@ -77,9 +108,13 @@ class ProstredieTestCase(unittest.TestCase):
     def setUp(self):
         self.uloziste = NespolahliveUloziste()
         self.uloziste_izieb = NespolahliveUlozisteIzieb()
+        self.uloziste_rezervacii = NespolahliveUlozisteRezervacii()
+        stav_izieb = RealTimeStavIzbiebSluzba(self.uloziste_izieb)
         rozhranie = RecepcneRozhranie(ServisneTicketySluzba(self.uloziste),
                                       SpravaUlohAPoziadaviekUdrzbySluzba(self.uloziste),
-                                      RealTimeStavIzbiebSluzba(self.uloziste_izieb))
+                                      stav_izieb,
+                                      KalendarObsadenostiSluzba(self.uloziste_rezervacii,
+                                                                StavIzbyOdUdrzby(stav_izieb)))
         self.server = vytvor_server(rozhranie)
         self.port = self.server.server_address[1]
         self.vlakno = threading.Thread(target=self.server.serve_forever, daemon=True)
@@ -137,3 +172,32 @@ class ProstredieTestCase(unittest.TestCase):
         v = self.volaj("GET", f"{ZAKLAD_IZIEB}/{izba}", rola)
         self.assertEqual(v.status, 200, v.telo)
         return v.telo
+
+    # pomocníci pre kalendár obsadenosti (R-InteraktivnyKalendarObsadenosti)
+    def rezervuj(self, id_rezervacie, izba, od, do, stav="Rezervovana", host="HOST-TAJNY-123"):
+        """Vloží rezerváciu priamo do úložiska; dni sú čísla dní decembra 2026."""
+        self.uloziste_rezervacii.pridat(Rezervacia(id_rezervacie, izba, den(od), den(do), host, stav))
+
+    def kalendar(self, od, do, rola=RECEPCNY):
+        return self.volaj("GET", f"{ZAKLAD_OBSADENOSTI}?od={od}&do={do}", rola)
+
+    def detail(self, izba, datum, rola=RECEPCNY):
+        return self.volaj("GET", f"{ZAKLAD_OBSADENOSTI}/{izba}/dni/{datum}", rola)
+
+    def check_in(self, id_rezervacie, rola=RECEPCNY):
+        return self.volaj("POST", f"{ZAKLAD_REZERVACII}/{id_rezervacie}/zapisy-check-inu", rola)
+
+    def check_out(self, id_rezervacie, rola=RECEPCNY):
+        return self.volaj("POST", f"{ZAKLAD_REZERVACII}/{id_rezervacie}/zapisy-check-outu", rola)
+
+    def rezervacia(self, id_rezervacie):
+        return self.uloziste_rezervacii.najst(id_rezervacie)
+
+
+def den(cislo):
+    from datetime import date
+    return date(2026, 12, cislo)
+
+
+def datum(cislo):
+    return f"2026-12-{cislo:02d}"
