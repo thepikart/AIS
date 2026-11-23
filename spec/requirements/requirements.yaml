@@ -96,4 +96,35 @@ requirements:
       - "Technológia je rovnaká ako ADR-004; nová technológia ani deployable Artifact nevzniká."
       - "V modeli (SC) Goal Priame prepojenie oddelení realizuje ACOL-AktualnyStavIzieb; Requirement viaže iba AS-SpravaUlohAPoziadaviekUdrzby (model sa nemení)."
 
+  - id: "R-InteraktivnyKalendarObsadenosti"
+    title: "Interaktívny kalendár obsadenosti"
+    statement: >
+      Systém musí poskytnúť recepčnému interaktívny kalendár obsadenosti izieb,
+      v ktorom si recepčný zvolí obdobie, vidí rezervované, obsadené a blokované izby,
+      pre vybranú izbu a deň zobrazí detail a zapíše check-in a check-out.
+    rationale: >
+      Overbooking (ASM-Overbooking) a chýbajúci prehľad rezervácií (DRV-PrehladRezervacii);
+      požiadavka realizuje Goal G-PrehladBlokovanychAObsadenychIzieb.
+    source_goals: ["G-PrehladBlokovanychAObsadenychIzieb"]
+    owner: ["ACT-Recepcny"]
+    priority: "must"
+    status: "approved"
+    realized_by: ["AS-SpravaRezervaciiACheckIn", "AS-RealTimeStavIzieb"]
+    acceptance_scenarios: []
+    decisions:
+      - "DEC-1 (A): Kalendár slúži na čítanie aj zápis. Recepčný volí obdobie, zobrazí detail izby a dňa a zapíše check-in a check-out. Stav izby (DO-StavIzby) kalendár nezapisuje; ostáva v právomoci údržby (BR-006, ADR-005)."
+      - "DEC-2: Používateľom je ACT-Recepcny (owner). Práva pracovníka údržby a ďalších rolí sa nerozširujú."
+      - "DEC-3: Izba je v dni rezervovaná, ak v ten deň existuje rezervácia (DO-ZaznamRezervacie) v stave Rezervovana, a obsadená, ak v ten deň existuje rezervácia v stave Ubytovana. Izba je blokovaná, ak má aktuálny stav VUdrzbe (DO-StavIzby); stav sa neeviduje po dňoch, platí aktuálny stav. Obsadenosť nie je stav izby (glossary)."
+      - "DEC-4: Kalendár zobrazuje izbu, deň a príznak rezervovaná/obsadená/blokovaná; údaje hosťa (DO-ProfilHosta) sa nezobrazujú."
+      - "DEC-5 (A): Kalendár poskytuje AC-RecepciaARezervacie (AS-SpravaRezervaciiACheckIn), ktorý vlastní DO-ZaznamRezervacie a zapisuje check-in a check-out. Stav izby číta od AC-UdrzbaAServis cez AS-RealTimeStavIzieb (ADR-005); nová povolená závislosť AC-RecepciaARezervacie -> AC-UdrzbaAServis je iba čítanie. DO-StavIzby ďalej mení iba AC-UdrzbaAServis."
+      - "DEC-6: Kalendár podporuje procesy BP-CheckIn a BP-CheckOut (SR: AS-SpravaRezervaciiACheckIn). Business Service nie je určená (model ju nezobrazuje)."
+      - "DEC-7 (A): INT-005 a INT-006 sú synchronous HTTP REST bez push a bez brokera; zmena je viditeľná pri najbližšom čítaní (ako QR-003, QR-005). Pri nedostupnosti sa zobrazí chyba a actor akciu zopakuje manuálne (QR-001). Prihlásenie a roly ako v QR-002, QR-004 a contract-design-profile.yaml."
+      - "DEC-8: Technológia ako ADR-004 (Python, štandardná knižnica, in-memory úložisko); nový UI klient, nová technológia ani deployable Artifact nevzniká."
+      - "DEC-9: Rezervácie vznikajú mimo tohto Requirementu (BP-PrijatieRezervacie); kalendár ich nevytvára, nemení ani neruší. Pre kalendár sú predpokladom."
+      - "DEC-10: Check-in je povolený iba pre rezerváciu v stave Rezervovana (prechod na Ubytovana), check-out iba pre rezerváciu v stave Ubytovana (prechod na Odhlasena). Iný prechod, opakovaný zápis aj neznáma rezervácia sa zamietnu a stav sa nezmení. Zápis robí iba ACT-Recepcny."
+      - "DEC-11: Check-in ani check-out stav izby (DO-StavIzby) nemení. Check-in je zamietnutý, ak má izba aktuálny stav VUdrzbe (stav sa číta od AC-UdrzbaAServis cez INT-006); check-out stav izby nekontroluje. Zaznamenáva sa rola actora a čas poslednej zmeny pobytu; história sa nevedie."
+    scope_notes:
+      - "Mimo rozsahu: vytváranie, zmena a rušenie rezervácií, zápis stavu izby recepčným, notifikácie, iné roly ako ACT-Recepcny."
+      - "Hranica voči R-AutomatickaAktualizaciaStavuIzby: stav izby ostáva DO-StavIzby, kalendár ho iba číta."
+
 constraints: []

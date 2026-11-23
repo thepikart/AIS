@@ -40,3 +40,25 @@ interactions:
     decision: "ADR-005: synchronous HTTP REST cez AI-RecepcneRozhranie; DEC-5."
     status: "approved"
     reviewed_by: "Flóra"
+
+  - id: "INT-005"
+    consumer: "ACT-Recepcny"
+    provider: "AC-RecepciaARezervacie"
+    uses_application_service: "AS-SpravaRezervaciiACheckIn"
+    information: ["DO-ZaznamRezervacie", "DO-StavIzby"]
+    purpose: "čítanie kalendára obsadenosti pre zvolené obdobie a detailu izby a dňa a zápis check-inu a check-outu (DEC-1, DEC-3, DEC-10)"
+    communication_style: "synchronous"
+    requirements: ["R-InteraktivnyKalendarObsadenosti"]
+    decision: "DEC-7: synchronous HTTP REST cez AI-RecepcneRozhranie (AU: AS-SpravaRezervaciiACheckIn je pripojená na Recepčné rozhranie); zápis check-inu a check-outu mení iba DO-ZaznamRezervacie."
+    status: "approved"
+
+  - id: "INT-006"
+    consumer: "AC-RecepciaARezervacie"
+    provider: "AC-UdrzbaAServis"
+    uses_application_service: "AS-RealTimeStavIzieb"
+    information: ["DO-StavIzby"]
+    purpose: "čítanie aktuálneho stavu izieb pri skladaní kalendára a pri kontrole check-inu (iba čítanie, DEC-5, DEC-11)"
+    communication_style: "synchronous"
+    requirements: ["R-InteraktivnyKalendarObsadenosti"]
+    decision: "DEC-5, DEC-7: vnútorné volanie medzi komponentmi v AC-HotelovaAplikacia; DO-StavIzby mení iba AC-UdrzbaAServis (ADR-005)."
+    status: "approved"

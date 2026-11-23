@@ -13,6 +13,12 @@ technology_context:
     v ADR-004 a komunikácia ako v ADR-002 (synchronous REST, bez brokera).
     Pre R-PrepojenieAktualizacieUlohMedziOddeleniami: žiadna nová technológia ani
     nové správanie; platí to isté.
+    Pre R-InteraktivnyKalendarObsadenosti: DO-ZaznamRezervacie je podľa Information
+    Structure view spojený s ART-HotelDb; AC-RecepciaARezervacie je podľa Technology
+    Usage view vnorený v AC-HotelovaAplikacia (TS-HostingAplikacie, TS-DatabazovaSluzba).
+    Implementácia je rovnaká ako v ADR-004 (Python, štandardná knižnica, in-memory
+    úložisko), komunikácia synchronous REST bez brokera; nový UI klient, nová technológia
+    ani deployable Artifact nevzniká (DEC-8).
 reviewed_by: "Flóra"
 confirmed_by_role: "Adriana"
 nodes:

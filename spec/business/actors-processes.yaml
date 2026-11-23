@@ -56,3 +56,43 @@ processes:
     requirements: ["R-EvidenciaServisnychTicketov", "R-AutomatickaAktualizaciaStavuIzby"]
     status: "approved"
     reviewed_by: "Flóra"
+
+  - id: "BP-CheckIn"
+    name: "Check-in"
+    owner: "ACT-Recepcny"
+    trigger: "BP-PrijatieRezervacie - rezervácia je prijatá."
+    preconditions: ["Rezervácia je v stave Rezervovana (DEC-10).", "Izba nie je v stave VUdrzbe (DEC-11)."]
+    main_flow:
+      - "Recepčný v kalendári obsadenosti nájde rezerváciu izby a dňa (DEC-1)."
+      - "Recepčný zapíše check-in; systém nastaví rezerváciu do stavu Ubytovana a izba je v kalendári obsadená (DEC-3, DEC-10)."
+    exceptions:
+      - "Rezervácia nie je v stave Rezervovana alebo neexistuje, check-in sa zamietne a stav sa nezmení."
+      - "Izba je v stave VUdrzbe, check-in sa zamietne a rezervácia ostane v stave Rezervovana (DEC-11)."
+      - "Služba je nedostupná, recepčný akciu zopakuje (QR-001)."
+    outcome: "Rezervácia je v stave Ubytovana; nasleduje BP-CheckOut. Stav izby sa nemení (DEC-11)."
+    provides_business_services: []
+    accesses_business_objects: ["BO-Rezervacia", "BO-StavIzby", "BO-HlasenieSpobytu"]
+    served_by_application_services: ["AS-SpravaRezervaciiACheckIn", "AS-RealTimeStavIzieb"]
+    requirements: ["R-InteraktivnyKalendarObsadenosti"]
+    status: "approved"
+
+  - id: "BP-CheckOut"
+    name: "Check-out"
+    owner: "ACT-Recepcny"
+    trigger: "BP-CheckIn - hosť je ubytovaný."
+    preconditions: ["Rezervácia je v stave Ubytovana (DEC-10)."]
+    main_flow:
+      - "Recepčný v kalendári obsadenosti nájde obsadenú izbu a deň (DEC-1)."
+      - "Recepčný zapíše check-out; systém nastaví rezerváciu do stavu Odhlasena a izba už nie je v kalendári obsadená (DEC-3, DEC-10)."
+    exceptions:
+      - "Rezervácia nie je v stave Ubytovana alebo neexistuje, check-out sa zamietne a stav sa nezmení."
+      - "Služba je nedostupná, recepčný akciu zopakuje (QR-001)."
+    outcome: "Rezervácia je v stave Odhlasena; nasleduje BP-VyuctovanieAFakturacia. Stav izby sa nemení (DEC-11)."
+    provides_business_services: []
+    accesses_business_objects: ["BO-Rezervacia", "BO-StavIzby", "BO-HlasenieSpobytu"]
+    served_by_application_services: ["AS-SpravaRezervaciiACheckIn", "AS-RealTimeStavIzieb"]
+    requirements: ["R-InteraktivnyKalendarObsadenosti"]
+    model_notes:
+      - "BPC01, SR: BP-CheckIn spúšťa BP-CheckOut a ten spúšťa BP-VyuctovanieAFakturacia; AS-SpravaRezervaciiACheckIn obsluhuje BP-CheckIn aj BP-CheckOut (SR)."
+      - "AS-RealTimeStavIzieb v SR tieto procesy neobsluhuje; väzba vyplýva z DEC-3 a DEC-5 pri tomto Requiremente."
+    status: "approved"

@@ -25,3 +25,23 @@ service_realization:
       - "AU: BP-AktualizaciaStavuIzby obsluhuje aj AS-SpravaRezervaciiACheckIn; pre tento Requirement sa nepoužíva (DEC-2)."
     status: "approved"
     reviewed_by: "Flóra"
+
+  - business_service: null
+    used_by_roles: ["ACT-Recepcny"]
+    realized_by_business_processes:
+      - "BP-CheckIn"
+      - "BP-CheckOut"
+    supported_by_application_services:
+      - "AS-SpravaRezervaciiACheckIn"
+      - "AS-RealTimeStavIzieb"
+    provided_by_components:
+      - "AC-RecepciaARezervacie"   # AS-SpravaRezervaciiACheckIn
+      - "AC-UdrzbaAServis"         # AS-RealTimeStavIzieb (ADR-005)
+    requirements: ["R-InteraktivnyKalendarObsadenosti"]
+    model_notes:
+      - "REQ: obe Application Services realizujú Requirement."
+      - "SR: AS-SpravaRezervaciiACheckIn obsluhuje BP-CheckIn a BP-CheckOut; model pre ne nezobrazuje Business Service súvisiacu s týmto Requirementom."
+      - "AU: AS-SpravaRezervaciiACheckIn obsluhuje aj BP-SpravaPobytuHosta; do rozsahu nepatrí (DEC-6)."
+      - "AS-RealTimeStavIzieb poskytuje AC-UdrzbaAServis (ADR-005); AC-RecepciaARezervacie ho používa cez INT-006 iba na čítanie."
+      - "Check-in a check-out menia DO-ZaznamRezervacie, nie DO-StavIzby; check-in sa pri stave izby VUdrzbe zamietne (DEC-11)."
+    status: "approved"

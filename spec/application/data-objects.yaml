@@ -29,3 +29,28 @@ data_objects:
     requirements: ["R-EvidenciaServisnychTicketov", "R-AutomatickaAktualizaciaStavuIzby"]
     status: "approved"
     reviewed_by: "Flóra"
+
+  - id: "DO-ZaznamRezervacie"
+    name: "Záznam rezervácie"
+    meaning: "Informácia o rezervácii izby hosťa na obdobie ubytovania a o jej check-ine a check-oute."
+    owner_component: "AC-RecepciaARezervacie"
+    related_business_object: "BO-Rezervacia"
+    sensitive_data: true
+    fields:
+      - { name: "idRezervacie", type: "text", required: true }
+      - { name: "izba", type: "reference", ref: "DO-StavIzby", required: true }
+      - { name: "od", type: "date", required: true, note: "prvý deň ubytovania" }
+      - { name: "do", type: "date", required: true, note: "posledný deň obsadenia; nie je skorší ako od" }
+      - { name: "host", type: "reference", ref: "DO-ProfilHosta", required: true, note: "osobný údaj; v kalendári sa nezobrazuje (DEC-4)" }
+      - { name: "stav", type: "text", values: ["Rezervovana", "Ubytovana", "Odhlasena"], required: true, note: "pri vzniku rezervácie Rezervovana (DEC-10)" }
+      - { name: "zmenil", type: "reference", ref: "ACT-Recepcny", required: false, note: "rola actora poslednej zmeny pobytu; prázdne pre rezerváciu bez check-inu (DEC-11)" }
+      - { name: "zmenene_kedy", type: "datetime", required: false, note: "čas poslednej zmeny pobytu; prázdne pre rezerváciu bez check-inu (DEC-11)" }
+    lifecycle:
+      initial_state: "Rezervovana"
+      transitions:
+        - { from: "Rezervovana", to: "Ubytovana", trigger: "recepčný zapísal check-in" }
+        - { from: "Ubytovana", to: "Odhlasena", trigger: "recepčný zapísal check-out" }
+    requirements: ["R-InteraktivnyKalendarObsadenosti"]
+    model_notes:
+      - "IS: DO-ZaznamRezervacie agreguje DO-ProfilHosta a je spojený s ART-HotelDb; vznik rezervácie je mimo rozsahu (DEC-9)."
+    status: "approved"

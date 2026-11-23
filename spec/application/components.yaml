@@ -18,6 +18,31 @@ application_components:
       - "R-AutomatickaAktualizaciaStavuIzby"
       - "R-RealTimeAktualizaciaUloh"
       - "R-PrepojenieAktualizacieUlohMedziOddeleniami"
+      - "R-InteraktivnyKalendarObsadenosti"
+
+  - id: "AC-RecepciaARezervacie"
+    name: "Recepcia a rezervácie"
+    type: "Application Component"
+    responsibility: >
+      Poskytuje AS-SpravaRezervaciiACheckIn, vlastní záznamy rezervácií (DO-ZaznamRezervacie),
+      zapisuje check-in a check-out a skladá z rezervácií a zo stavu izby (čítaného od
+      AC-UdrzbaAServis) kalendár obsadenosti. Rezervácie nevytvára a stav izby nemení (DEC-9, ADR-005).
+    provides_services:
+      - "AS-SpravaRezervaciiACheckIn"
+      - "AS-VyhladavanieRezervacii"
+    uses_services:
+      - "AS-RealTimeStavIzieb"
+    owns_data_objects:
+      - "DO-ZaznamRezervacie"
+    accesses_data_objects:
+      - "DO-ProfilHosta"
+    allowed_dependencies:
+      - "AC-UdrzbaAServis"   # iba čítanie stavu izby cez AS-RealTimeStavIzieb (INT-006, DEC-5)
+    requirements:
+      - "R-InteraktivnyKalendarObsadenosti"
+    model_notes:
+      - "AST: ACOL-AktualnyStavIzieb agreguje AC-RecepciaARezervacie; SC: realizuje AS-SpravaRezervaciiACheckIn a AS-VyhladavanieRezervacii; TU: je vnorený v AC-HotelovaAplikacia."
+    status: "approved"
 
   - id: "ACOL-AktualnyStavIzieb"
     name: "Aktuálny stav izieb"
