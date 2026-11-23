@@ -1,8 +1,8 @@
 ## IMPLEMENT_CHANGE
 Mode: IMPLEMENT_CHANGE
-Change: R-InteraktivnyKalendarObsadenosti
-Specification baseline: 0.5.0
-Approved contract: kalendar-obsadenosti 0.1.0
+Change: R-KomplexneVyhladavacieMoznosti
+Specification baseline: 0.6.0
+Approved contract: vyhladavanie-rezervacii 0.1.0
 
 Najprv priprav impact analysis a generation plan po súboroch.
 Po kontrole vytvor najmenší candidate code a tests.

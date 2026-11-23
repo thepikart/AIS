@@ -87,3 +87,34 @@ quality_requirements:
     owner: "AC-RecepciaARezervacie"
     requirements: ["R-InteraktivnyKalendarObsadenosti"]
     status: "approved"
+  - id: "QR-009"
+    category: "reliability"
+    statement: >
+      Vyhľadávanie rezervácií je iba čítanie; nová rezervácia je vo výsledku viditeľná pri najbližšom vyhľadaní.
+      Ak je AS-VyhladavanieRezervacii dočasne nedostupná, rozhranie zobrazí chybu a actor akciu zopakuje manuálne;
+      bez automatického retry, push a idempotency key. Vyhľadávanie nezávisí od dostupnosti stavu izieb (DEC-7, QR-001).
+    measure: "Po zaevidovaní rezervácie ju najbližšie vyhľadanie nájde; pri zlyhaní volania INT-007 sa zobrazí chybová hláška."
+    scenarios: ["SC-096", "SC-097", "SC-098"]
+    owner: "AC-RecepciaARezervacie"
+    requirements: ["R-KomplexneVyhladavacieMoznosti"]
+    status: "approved"
+  - id: "QR-010"
+    category: "security"
+    statement: >
+      Vyhľadávanie rezervácií vykonáva iba autentifikovaný používateľ AC-HotelovaAplikacia s rolou ACT-Recepcny;
+      iná rola je zamietnutá (contract-design-profile.yaml: X-Role, chýbajúca rola 401, rola bez oprávnenia 403; DEC-4).
+    measure: "Vyhľadávanie bez prihlásenia alebo bez oprávnenia sa nevykoná a actor dostane informáciu."
+    scenarios: ["SC-094", "SC-095"]
+    owner: "AC-RecepciaARezervacie"
+    requirements: ["R-KomplexneVyhladavacieMoznosti"]
+    status: "approved"
+  - id: "QR-011"
+    category: "privacy"
+    statement: >
+      Zo DO-ProfilHosta (sensitive_data) sa vo výsledku vyhľadávania poskytuje iba meno hosťa a iba oprávnenému recepčnému;
+      vyhľadávanie ani jeho kritériá sa nezaznamenávajú (DEC-1, DEC-10).
+    measure: "Odpoveď vyhľadávania obsahuje meno hosťa a žiadny ďalší údaj hosťa."
+    scenarios: ["SC-091", "SC-092"]
+    owner: "AC-RecepciaARezervacie"
+    requirements: ["R-KomplexneVyhladavacieMoznosti"]
+    status: "approved"

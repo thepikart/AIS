@@ -100,3 +100,26 @@ processes:
       - "BPC01, SR: BP-CheckIn spúšťa BP-CheckOut a ten spúšťa BP-VyuctovanieAFakturacia; AS-SpravaRezervaciiACheckIn obsluhuje BP-CheckIn aj BP-CheckOut (SR)."
       - "AS-RealTimeStavIzieb v SR tieto procesy neobsluhuje; väzba vyplýva z DEC-3 a DEC-5 pri tomto Requiremente."
     status: "approved"
+
+  - id: "BP-PrijatieRezervacie"
+    name: "Prijatie rezervácie"
+    owner: "ACT-Recepcny"
+    trigger: "BE-ZiadostORezervaciu - žiadosť o rezerváciu."
+    preconditions: []
+    main_flow:
+      - "Recepčný vyhľadá existujúcu rezerváciu podľa kombinácie kritérií (idRezervacie, izba, obdobie, stav, meno hosťa) a zobrazí nájdené rezervácie (R-KomplexneVyhladavacieMoznosti DEC-1)."
+    exceptions:
+      - "Žiadna rezervácia nezodpovedá kritériám; výsledok je prázdny a nie je to chyba (BR-019); bez zadaného kritéria sa vyhľadávanie zamietne (BR-021)."
+      - "Služba je nedostupná, recepčný akciu zopakuje (QR-001, DEC-7)."
+    outcome: "Recepčný našiel zodpovedajúce rezervácie; nasleduje BP-CheckIn (model: BP-PrijatieRezervacie spúšťa BP-CheckIn)."
+    provides_business_services: ["BS-SpravaRezervacii"]
+    accesses_business_objects: ["BO-Rezervacia", "BO-StavIzby"]
+    served_by_application_services: ["AS-VyhladavanieRezervacii"]
+    requirements: ["R-KomplexneVyhladavacieMoznosti"]
+    model_notes:
+      - "BPC01, SR: BP-PrijatieRezervacie realizuje BS-SpravaRezervacii a BS-SynchronizaciaSExternymiSystemami a spúšťa BP-CheckIn; synchronizácia je mimo rozsahu tohto Requirementu."
+      - "SR: ACT-Recepcny je priradený k BP-PrijatieRezervacie; AS-VyhladavanieRezervacii ho obsluhuje."
+      - "SR: BP-PrijatieRezervacie obsluhuje aj AS-RESTAPISluzba; mimo rozsahu tohto Requirementu."
+      - "AU: AS-VyhladavanieRezervacii obsluhuje aj BP-SpravaPobytuHosta (nadradený proces, ktorý v BPC01 zahŕňa BP-PrijatieRezervacie); ako samostatný proces sa tu nevedie."
+      - "Vytvorenie rezervácie (hlavný obsah procesu Prijatie rezervácie) je mimo rozsahu; uvádza sa iba krok vyhľadania."
+    status: "approved"

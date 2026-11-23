@@ -1,0 +1,86 @@
+contract_mapping:
+  contract: "spec/contracts/approved/vyhladavanie-rezervacii.openapi.yaml"
+  version: "0.1.0"
+  status: "approved"   # schválila Adriana, vyhladavanie-rezervacii.approval.yaml
+  specification_baseline: "0.6.0"
+  architecture_baseline: "B-01"
+  requirement: "R-KomplexneVyhladavacieMoznosti"
+  goal: "G-ZrychleneVyhladavacieProcesy"
+  decisions: ["ADR-002", "ADR-003", "ADR-004", "DEC-1..DEC-16 v requirements.yaml"]
+  policy: "spec/policies/contract-design-profile.yaml"
+  component: "AC-RecepciaARezervacie"
+  exposed_by: "AI-RecepcneRozhranie (AC-HotelovaAplikacia) podľa DEC-7; AU view: AS-VyhladavanieRezervacii je pripojená na Recepčné rozhranie"
+  business_processes: ["BP-PrijatieRezervacie"]
+  business_service: "BS-SpravaRezervacii"   # SR view: BP-PrijatieRezervacie realizuje BS-SpravaRezervacii
+  events: []               # DEC-7: synchronous REST, bez push a bez brokera
+  consumed_contracts: []   # BR-020: nezávisí od AC-UdrzbaAServis ani od stav-izby
+
+  operations:
+    - operation_id: "vyhladatRezervacie"
+      http: "GET /rezervacie?idRezervacie=&cisloIzby=&od=&do=&stav=&menoHosta="
+      roles: ["ACT-Recepcny"]
+      interactions: ["INT-007"]
+      application_services: ["AS-VyhladavanieRezervacii"]
+      component: "AC-RecepciaARezervacie"
+      stories: ["US-011", "US-012"]
+      business_process: "BP-PrijatieRezervacie"
+      rules: ["BR-019", "BR-020", "BR-021", "BR-022", "BR-023", "BR-024"]
+      quality: ["QR-001", "QR-009", "QR-010", "QR-011"]
+      data_objects: ["DO-ZaznamRezervacie", "DO-ProfilHosta"]
+      scenarios:
+        positive: ["SC-079", "SC-080", "SC-081", "SC-082", "SC-083", "SC-084", "SC-085", "SC-088", "SC-089", "SC-090", "SC-091", "SC-092", "SC-093", "SC-097", "SC-098"]
+        negative: ["SC-086 (400)", "SC-087 (400)", "SC-094 (403)", "SC-095 (401)", "SC-096 (503)", "SC-099 (503)"]
+
+  scenario_coverage:
+    SC-079: ["vyhladatRezervacie"]
+    SC-080: ["vyhladatRezervacie"]
+    SC-081: ["vyhladatRezervacie"]
+    SC-082: ["vyhladatRezervacie"]
+    SC-083: ["vyhladatRezervacie"]
+    SC-084: ["vyhladatRezervacie"]
+    SC-085: ["vyhladatRezervacie"]
+    SC-086: ["vyhladatRezervacie"]
+    SC-087: ["vyhladatRezervacie"]
+    SC-088: ["vyhladatRezervacie"]
+    SC-089: ["vyhladatRezervacie"]
+    SC-090: ["vyhladatRezervacie"]
+    SC-091: ["vyhladatRezervacie"]
+    SC-092: ["vyhladatRezervacie"]
+    SC-093: ["vyhladatRezervacie"]
+    SC-094: ["vyhladatRezervacie"]
+    SC-095: ["vyhladatRezervacie"]
+    SC-096: ["vyhladatRezervacie"]
+    SC-097: ["vyhladatRezervacie"]
+    SC-098: ["vyhladatRezervacie"]
+    SC-099: ["vyhladatRezervacie"]
+
+  rule_coverage:
+    BR-019: ["vyhladatRezervacie (kritériá súčasne, čiastočná zhoda mena, prázdny výsledok 200)"]
+    BR-020: ["vyhladatRezervacie (GET, bez zmeny, bez consumed_contracts)"]
+    BR-021: ["vyhladatRezervacie (400 bez kritéria alebo pri od > do; prekrytie obdobia)"]
+    BR-022: ["vyhladatRezervacie (schéma NajdenaRezervacia, všetky stavy, bez limitu, zoradenie)"]
+    BR-023: ["vyhladatRezervacie (iba menoHosta, 401, 403)"]
+    BR-024: ["vyhladatRezervacie (503 pri chýbajúcom profile hosťa)"]
+  quality_coverage:
+    QR-001: ["503 bez automatického retry"]
+    QR-009: ["503 pri nedostupnosti, GET bez idempotency key, najbližšie vyhľadanie vidí novú rezerváciu"]
+    QR-010: ["X-Role: 401 a 403"]
+    QR-011: ["schéma NajdenaRezervacia obsahuje iba menoHosta z DO-ProfilHosta; operácia nezaznamenáva vyhľadávanie"]
+
+  proposed_notes:
+    - "N1: cesta GET /rezervacie (kebab-case plural noun); approved contract kalendar-obsadenosti už používa /rezervacie/{idRezervacie}/zapisy-check-inu a zapisy-check-outu; kolízia ciest medzi contractmi nevzniká, ale cesta /rezervacie je spoločná. Potvrdiť názov."
+    - "N2: názvy parametrov idRezervacie, cisloIzby (ako v kalendar-obsadenosti), od, do, stav, menoHosta a pole menoHosta vo výsledku sú návrh; spec názvy neurčuje."
+    - "N3: obdobie sa zadáva iba dvojicou od a do; jeden z nich samostatne je 400. Spec hovorí o období s od <= do (BR-021), samostatný od alebo do neurčuje."
+    - "N4: meno hosťa je osobný údaj a posiela sa v query reťazci GET. Spec neurčuje, či sa má vyhnúť URL. Alternatívou je POST s telom; návrh zostáva GET, pretože operácia je iba čítanie. Rozhodnutie je na človeku."
+    - "N5: tvar odpovede (objekt s poľom rezervacie) a hodnota 400 pre neplatný stav sú návrh."
+    - "N6: DEC-10 hovorí, že sa vyhľadávanie nezaznamenáva; contract nepredpisuje logovanie, ale implementácia nesmie zapisovať kritériá."
+
+  out_of_scope:
+    - "Vytváranie, zmena a rušenie rezervácií (DEC-3, BP-PrijatieRezervacie)"
+    - "Check-in, check-out a kalendár obsadenosti (kalendar-obsadenosti 0.1.0, bez zmeny)"
+    - "Stav izby a závislosť na AC-UdrzbaAServis (BR-020)"
+    - "Ďalšie údaje hosťa okrem mena (DEC-11, BR-023)"
+    - "Audit vyhľadávania (DEC-10)"
+    - "Synchronizácia s externými systémami"
+    - "Notifikácie, push, broker (DEC-7)"
+    - "Iné roly ako ACT-Recepcny (DEC-4)"

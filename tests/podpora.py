@@ -13,8 +13,10 @@ from hotelova_aplikacia.recepcne_rozhranie import RecepcneRozhranie, vytvor_serv
 from hotelova_aplikacia.vnutorne_volania import StavIzbyOdUdrzby  # noqa: E402
 from recepcia_a_rezervacie.domena import Rezervacia  # noqa: E402
 from recepcia_a_rezervacie.sluzby import KalendarObsadenostiSluzba  # noqa: E402
-from recepcia_a_rezervacie.uloziste import (PametoveUlozisteRezervacii,  # noqa: E402
+from recepcia_a_rezervacie.uloziste import (PametoveUlozisteProfilovHosta,  # noqa: E402
+                                            PametoveUlozisteRezervacii,
                                             UlozisteRezervaciiNedostupne)
+from recepcia_a_rezervacie.vyhladavanie import VyhladavanieRezervaciiSluzba  # noqa: E402
 from udrzba_a_servis.sluzby import (RealTimeStavIzbiebSluzba, ServisneTicketySluzba,  # noqa: E402
                                     SpravaUlohAPoziadaviekUdrzbySluzba)
 from udrzba_a_servis.uloziste import (PametoveUloziste, PametoveUlozisteStavovIzieb,  # noqa: E402
@@ -109,12 +111,15 @@ class ProstredieTestCase(unittest.TestCase):
         self.uloziste = NespolahliveUloziste()
         self.uloziste_izieb = NespolahliveUlozisteIzieb()
         self.uloziste_rezervacii = NespolahliveUlozisteRezervacii()
+        self.uloziste_profilov = PametoveUlozisteProfilovHosta()
         stav_izieb = RealTimeStavIzbiebSluzba(self.uloziste_izieb)
         rozhranie = RecepcneRozhranie(ServisneTicketySluzba(self.uloziste),
                                       SpravaUlohAPoziadaviekUdrzbySluzba(self.uloziste),
                                       stav_izieb,
                                       KalendarObsadenostiSluzba(self.uloziste_rezervacii,
-                                                                StavIzbyOdUdrzby(stav_izieb)))
+                                                                StavIzbyOdUdrzby(stav_izieb)),
+                                      VyhladavanieRezervaciiSluzba(self.uloziste_rezervacii,
+                                                                   self.uloziste_profilov))
         self.server = vytvor_server(rozhranie)
         self.port = self.server.server_address[1]
         self.vlakno = threading.Thread(target=self.server.serve_forever, daemon=True)
@@ -192,6 +197,16 @@ class ProstredieTestCase(unittest.TestCase):
 
     def rezervacia(self, id_rezervacie):
         return self.uloziste_rezervacii.najst(id_rezervacie)
+
+    # pomocníci pre vyhľadávanie rezervácií (R-KomplexneVyhladavacieMoznosti)
+    def rezervuj_hosta(self, id_rezervacie, izba, od, do, meno, stav="Rezervovana"):
+        """Vloží rezerváciu a profil hosťa; referencia na profil je iná ako meno (neprezradí sa)."""
+        id_hosta = f"PROFIL-{id_rezervacie}"
+        self.uloziste_profilov.pridat(id_hosta, meno)
+        self.rezervuj(id_rezervacie, izba, od, do, stav, host=id_hosta)
+
+    def vyhladaj(self, query="", rola=RECEPCNY):
+        return self.volaj("GET", f"{ZAKLAD_REZERVACII}{'?' + query if query else ''}", rola)
 
 
 def den(cislo):

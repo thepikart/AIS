@@ -62,3 +62,14 @@ interactions:
     requirements: ["R-InteraktivnyKalendarObsadenosti"]
     decision: "DEC-5, DEC-7, DEC-12: vnútorné volanie medzi komponentmi v AC-HotelovaAplikacia cez approved contract stav-izby (zobrazitStavyIzieb, zobrazitStavIzby) pod rolou ACT-Recepcny (ADR-006); DO-StavIzby mení iba AC-UdrzbaAServis (ADR-005)."
     status: "approved"
+
+  - id: "INT-007"
+    consumer: "ACT-Recepcny"
+    provider: "AC-RecepciaARezervacie"
+    uses_application_service: "AS-VyhladavanieRezervacii"
+    information: ["DO-ZaznamRezervacie", "DO-ProfilHosta"]
+    purpose: "vyhľadanie rezervácií podľa kombinácie kritérií (idRezervacie, izba, obdobie, stav, meno hosťa); iba čítanie (R-KomplexneVyhladavacieMoznosti DEC-1, DEC-3)"
+    communication_style: "synchronous"
+    requirements: ["R-KomplexneVyhladavacieMoznosti"]
+    decision: "DEC-7 (A, rozhodnutie D-6): synchronous HTTP REST cez AI-RecepcneRozhranie (AU: AS-VyhladavanieRezervacii je pripojená na Recepčné rozhranie)."
+    status: "approved"

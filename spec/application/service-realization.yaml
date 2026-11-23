@@ -45,3 +45,20 @@ service_realization:
       - "AS-RealTimeStavIzieb poskytuje AC-UdrzbaAServis (ADR-005); AC-RecepciaARezervacie ho používa cez INT-006 iba na čítanie."
       - "Check-in a check-out menia DO-ZaznamRezervacie, nie DO-StavIzby; check-in sa pri stave izby VUdrzbe zamietne (DEC-11)."
     status: "approved"
+
+  - business_service: "BS-SpravaRezervacii"
+    used_by_roles: ["ACT-Recepcny"]
+    realized_by_business_processes:
+      - "BP-PrijatieRezervacie"
+    supported_by_application_services:
+      - "AS-VyhladavanieRezervacii"
+    provided_by_components:
+      - "AC-RecepciaARezervacie"   # AS-VyhladavanieRezervacii
+    requirements: ["R-KomplexneVyhladavacieMoznosti"]
+    model_notes:
+      - "SR: BP-PrijatieRezervacie realizuje BS-SpravaRezervacii; AS-VyhladavanieRezervacii obsluhuje BP-PrijatieRezervacie."
+      - "REQ: AS-VyhladavanieRezervacii realizuje Requirement."
+      - "SC: AC-RecepciaARezervacie realizuje AS-VyhladavanieRezervacii."
+      - "AU: AS-VyhladavanieRezervacii obsluhuje aj BP-SpravaPobytuHosta; do samostatného záznamu nepatrí."
+      - "Vyhľadávanie je iba čítanie; nepoužíva AS-RealTimeStavIzieb ani AC-UdrzbaAServis."
+    status: "approved"

@@ -55,3 +55,29 @@ class PametoveUlozisteRezervacii(UlozisteRezervacii):
                 return None
             zmena(r)
             return copy.deepcopy(r)
+
+
+class UlozisteProfilovHosta(ABC):
+    """Port DO-ProfilHosta (vlastní AC-RecepciaARezervacie, DEC-11). Pre vyhľadávanie sa číta iba meno hosťa."""
+
+    @abstractmethod
+    def pridat(self, id_hosta: str, meno: str) -> None: ...
+
+    @abstractmethod
+    def meno(self, id_hosta: str) -> Optional[str]: ...
+
+
+class PametoveUlozisteProfilovHosta(UlozisteProfilovHosta):
+    """Profily hostí vznikajú mimo tohto Requirementu (DEC-3); `pridat` slúži iba na vloženie existujúcich údajov."""
+
+    def __init__(self):
+        self._profily = {}
+        self._zamok = threading.Lock()
+
+    def pridat(self, id_hosta, meno):
+        with self._zamok:
+            self._profily[id_hosta] = meno
+
+    def meno(self, id_hosta):
+        with self._zamok:
+            return self._profily.get(id_hosta)

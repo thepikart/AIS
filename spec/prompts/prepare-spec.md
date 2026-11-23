@@ -1,7 +1,7 @@
 ## PREPARE_SPEC
 Mode: PREPARE_SPEC
-Change: R-InteraktivnyKalendarObsadenosti
-Specification baseline: 0.4.0
+Change: R-KomplexneVyhladavacieMoznosti
+Specification baseline: 0.6.0
 
 Prečítaj manifest.yaml a registrované podklady v rozsahu úlohy.
 Obrázky zo Sparx EA použi podľa uvedeného baseline a stavu kontroly.
