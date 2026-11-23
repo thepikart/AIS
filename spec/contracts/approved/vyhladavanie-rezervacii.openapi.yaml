@@ -1,0 +1,211 @@
+# Mode: DESIGN_CONTRACT | spec baseline 0.6.0 | architektonický baseline B-01
+# Requirement: R-KomplexneVyhladavacieMoznosti | INT-007
+# STATUS: APPROVED 0.1.0 (Adriana, 2026-11-23), vyhladavanie-rezervacii.approval.yaml
+# Použitá policy: spec/policies/contract-design-profile.yaml (OpenAPI 3.1, kebab-case plural nouns, lowerCamelCase operationId,
+#   RFC 3339, problem-details, bez automatického retry a bez idempotency key, autorizácia per operation,
+#   X-Role: 401 pri chýbajúcej role, 403 pri role bez oprávnenia).
+# Mapovanie (Requirement, AS, Component, rules, DO, scenarios) je v x-* poliach a v vyhladavanie-rezervacii.mapping.yaml.
+openapi: 3.1.0
+info:
+  title: Vyhľadávanie rezervácií
+  version: 0.1.0
+  description: >
+    HTTP REST contract pre vyhľadanie rezervácií podľa kombinácie kritérií (idRezervacie, izba, obdobie, stav rezervácie,
+    meno hosťa) a zobrazenie nájdených rezervácií (R-KomplexneVyhladavacieMoznosti, INT-007).
+    Poskytuje AC-RecepciaARezervacie (AS-VyhladavanieRezervacii) cez AI-RecepcneRozhranie v AC-HotelovaAplikacia (DEC-7).
+    Iba čítanie: nemení DO-ZaznamRezervacie ani DO-ProfilHosta, nepoužíva DO-StavIzby a nezávisí od AC-UdrzbaAServis (BR-020).
+    Komunikácia je synchrónna, bez push a bez brokera (DEC-7). Nová rezervácia je viditeľná pri najbližšom vyhľadaní (QR-009).
+    Autentifikácia: prihlásenie používateľa do AC-HotelovaAplikacia; rola v hlavičke X-Role (profil, QR-010).
+    Typ HTTP bezpečnostnej schémy profil neurčuje, preto nie je definovaný (rovnako ako v approved contractoch).
+    Operáciu povoľuje iba rola ACT-Recepcny (DEC-4). Bez automatického retry a bez idempotency key (QR-001, QR-009):
+    pri chybe actor akciu zopakuje manuálne.
+    Zo DO-ProfilHosta sa vracia iba meno hosťa (BR-023, QR-011). Vyhľadávanie ani jeho kritériá sa nezaznamenávajú (DEC-10).
+    Servery (base URL) nie sú v spec určené, preto nie sú uvedené.
+  x-status: approved
+  x-requirements: [R-KomplexneVyhladavacieMoznosti]
+  x-component: AC-RecepciaARezervacie
+  x-exposed-by: AI-RecepcneRozhranie
+tags:
+  - name: rezervacie
+paths:
+  /rezervacie:
+    get:
+      operationId: vyhladatRezervacie
+      tags: [rezervacie]
+      summary: Vyhľadať rezervácie podľa kombinácie kritérií
+      description: >
+        Vráti rezervácie, ktoré zodpovedajú všetkým zadaným kritériám súčasne (BR-019). Kritériá: idRezervacie, cisloIzby,
+        obdobie (parametre od a do), stav rezervácie a časť mena hosťa. Zadané musí byť aspoň jedno kritérium, inak 400 (BR-021).
+        Obdobie sa zadáva dvojicou od a do, musí mať od <= do a rezervácia mu zodpovedá, ak sa s ním prekrýva:
+        od rezervácie <= do obdobia a do rezervácie >= od obdobia (BR-021). Zhoda mena hosťa je čiastočná (zadaný text je
+        obsiahnutý v mene), bez ohľadu na veľkosť písmen a diakritiku (BR-019). Vyhľadávajú sa rezervácie vo všetkých stavoch
+        vrátane Odhlasena; výsledok nemá limit ani stránkovanie a je zoradený podľa od vzostupne, potom podľa idRezervacie
+        (BR-022). Ak žiadna rezervácia nezodpovedá, odpoveď je 200 s prázdnym zoznamom (BR-019); nie je to chyba.
+        Zo DO-ProfilHosta sa vracia iba meno hosťa (BR-023). Operácia nič nemení (BR-020) a nepotrebuje stav izieb, preto
+        neexistuje odpoveď 404 a nezávisí od AC-UdrzbaAServis (SC-098).
+        Poradie kontrol: 401, 403, 400, potom vyhľadanie (503 pri nedostupnosti služby).
+      x-authorization-roles: [ACT-Recepcny]
+      x-requirements: [R-KomplexneVyhladavacieMoznosti]
+      x-interactions: [INT-007]
+      x-application-services: [AS-VyhladavanieRezervacii]
+      x-component: AC-RecepciaARezervacie
+      x-business-process: BP-PrijatieRezervacie
+      x-business-service: BS-SpravaRezervacii
+      x-business-rules: [BR-019, BR-020, BR-021, BR-022, BR-023]
+      x-quality-requirements: [QR-001, QR-009, QR-010, QR-011]
+      x-data-objects: [DO-ZaznamRezervacie, DO-ProfilHosta]
+      x-stories: [US-011, US-012]
+      x-scenarios: [SC-079, SC-080, SC-081, SC-082, SC-083, SC-084, SC-085, SC-086, SC-087, SC-088, SC-089, SC-090, SC-091, SC-092, SC-093, SC-094, SC-095, SC-096, SC-097, SC-098]
+      parameters:
+        - $ref: '#/components/parameters/IdRezervacie'
+        - $ref: '#/components/parameters/CisloIzby'
+        - $ref: '#/components/parameters/Od'
+        - $ref: '#/components/parameters/Do'
+        - $ref: '#/components/parameters/Stav'
+        - $ref: '#/components/parameters/MenoHosta'
+      responses:
+        '200':
+          description: Nájdené rezervácie (zoznam môže byť prázdny).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VysledokVyhladavania'
+        '400':
+          $ref: '#/components/responses/NeplatnyVstup'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/ChybajuceOpravnenie'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+components:
+  parameters:
+    IdRezervacie:
+      name: idRezervacie
+      in: query
+      required: false
+      description: Kritérium vyhľadávania, identifikátor rezervácie (DO-ZaznamRezervacie.idRezervacie).
+      schema:
+        type: string
+        minLength: 1
+    CisloIzby:
+      name: cisloIzby
+      in: query
+      required: false
+      description: Kritérium vyhľadávania, číslo izby (DO-ZaznamRezervacie.izba); existencia izby sa neoveruje (ADR-003).
+      schema:
+        type: string
+        minLength: 1
+    Od:
+      name: od
+      in: query
+      required: false
+      description: >
+        Kritérium vyhľadávania, prvý deň obdobia (RFC 3339 full-date). Obdobie sa zadáva dvojicou od a do; jeden z nich
+        samostatne je neplatný vstup. Musí byť najneskôr rovný parametru do (BR-021).
+      schema:
+        type: string
+        format: date
+    Do:
+      name: do
+      in: query
+      required: false
+      description: Kritérium vyhľadávania, posledný deň obdobia (RFC 3339 full-date), vrátane (BR-021).
+      schema:
+        type: string
+        format: date
+    Stav:
+      name: stav
+      in: query
+      required: false
+      description: Kritérium vyhľadávania, stav rezervácie.
+      schema:
+        $ref: '#/components/schemas/StavRezervacie'
+    MenoHosta:
+      name: menoHosta
+      in: query
+      required: false
+      description: >
+        Kritérium vyhľadávania, text obsiahnutý v mene hosťa (DO-ProfilHosta.meno); zhoda je čiastočná, bez ohľadu na veľkosť
+        písmen a diakritiku (BR-019). Osobný údaj (QR-011).
+      schema:
+        type: string
+        minLength: 1
+  schemas:
+    StavRezervacie:
+      type: string
+      enum: [Rezervovana, Ubytovana, Odhlasena]
+      description: Stav rezervácie podľa LC-DO-ZaznamRezervacie.
+    NajdenaRezervacia:
+      type: object
+      description: >
+        Nájdená rezervácia (BR-022): údaje DO-ZaznamRezervacie a meno hosťa z DO-ProfilHosta; žiadny ďalší údaj hosťa (BR-023).
+      required: [idRezervacie, cisloIzby, od, do, stav, menoHosta]
+      properties:
+        idRezervacie:
+          type: string
+        cisloIzby:
+          type: string
+        od:
+          type: string
+          format: date
+        do:
+          type: string
+          format: date
+        stav:
+          $ref: '#/components/schemas/StavRezervacie'
+        menoHosta:
+          type: string
+          description: Meno hosťa (DO-ProfilHosta.meno), osobný údaj.
+    VysledokVyhladavania:
+      type: object
+      required: [rezervacie]
+      properties:
+        rezervacie:
+          type: array
+          description: Nájdené rezervácie zoradené podľa od vzostupne, potom podľa idRezervacie (BR-022); prázdny zoznam, ak žiadna nezodpovedá.
+          items:
+            $ref: '#/components/schemas/NajdenaRezervacia'
+    ProblemDetails:
+      type: object
+      description: Chyba podľa problem-details (RFC 9457).
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+  responses:
+    NeplatnyVstup:
+      description: >
+        Neplatný vstup (SC-086, SC-087): nezadané žiadne kritérium, od po do, iba jeden z parametrov od a do, neplatný dátum
+        alebo neplatný stav; vyhľadávanie sa nevykoná.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Neprihlaseny:
+      description: Používateľ nie je prihlásený (chýba X-Role); actor je vyzvaný na prihlásenie (QR-010, SC-095).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    ChybajuceOpravnenie:
+      description: Rola používateľa na túto akciu nemá oprávnenie, povolená je iba ACT-Recepcny (DEC-4, QR-010, SC-094).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Nedostupne:
+      description: Služba vyhľadávania je dočasne nedostupná; actor akciu zopakuje manuálne (QR-001, QR-009, SC-096).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'

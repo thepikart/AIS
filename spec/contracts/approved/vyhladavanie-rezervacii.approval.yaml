@@ -1,0 +1,18 @@
+approval:
+  contract_id: "vyhladavanie-rezervacii"
+  version: "0.1.0"
+  status: "approved"
+  specification_version: "0.6.0"
+  requirement: "R-KomplexneVyhladavacieMoznosti"
+  approved_by_role: "Adriana"
+  approved_on: "2026-11-23"
+  approved_in_pull_request: null
+  unresolved_decisions: []
+  accepted_notes:
+    - "N1: cesta GET /rezervacie (operácia vyhladatRezervacie)."
+    - "N2: názvy parametrov a polí idRezervacie, cisloIzby, od, do, stav, menoHosta."
+    - "N3: obdobie iba ako dvojica od a do; samostatný od alebo do je 400."
+    - "N4: meno hosťa v query reťazci GET (alternatíva POST s telom nebola zvolená)."
+    - "N5: tvar odpovede a 400 pre neplatný stav."
+    - "N6: implementácia nezapisuje kritériá vyhľadávania (DEC-10)."
+    - "Formálna validácia OpenAPI 3.1 nástrojom nebola vykonaná."
