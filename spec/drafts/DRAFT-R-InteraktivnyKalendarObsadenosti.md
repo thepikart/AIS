@@ -1,3 +1,5 @@
+> ZAPRACOVANÉ: stories (US-007..010), scenáre (SC-036..SC-069), rules (BR-012..018), QR-006..008, LC-DO-ZaznamRezervacie, ADR-006, DEC-17 a traceability sú v spec. Nepoužíva sa ako vstup.
+
 > NAHRADENÉ: v2 (`DRAFT-R-InteraktivnyKalendarObsadenosti-v2.md`) po zápise DEC-12..16 do requirements.yaml. Nepoužíva sa ako vstup.
 
 # DRAFT – R-InteraktivnyKalendarObsadenosti

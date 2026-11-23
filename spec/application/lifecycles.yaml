@@ -36,3 +36,22 @@ lifecycles:
       - "Zaznamenanie rovnakého stavu je zamietnuté (BR-008)."
     status: "approved"
     reviewed_by: "Flóra"
+
+  - id: "LC-DO-ZaznamRezervacie"
+    data_object: "DO-ZaznamRezervacie"
+    initial_state: "Rezervovana"
+    transitions:
+      - from: "Rezervovana"
+        to: "Ubytovana"
+        trigger: "recepčný zapísal check-in"
+        guard_rules: ["BR-014", "BR-015", "BR-018"]
+        requirements: ["R-InteraktivnyKalendarObsadenosti"]
+      - from: "Ubytovana"
+        to: "Odhlasena"
+        trigger: "recepčný zapísal check-out"
+        guard_rules: ["BR-014", "BR-018"]
+        requirements: ["R-InteraktivnyKalendarObsadenosti"]
+    notes:
+      - "Check-in a check-out stav izby nemenia (BR-015)."
+      - "Odhlasena je koncový stav."
+    status: "approved"

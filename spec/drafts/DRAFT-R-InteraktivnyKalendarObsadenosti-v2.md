@@ -1,3 +1,5 @@
+> ZAPRACOVANÉ: stories (US-007..010), scenáre (SC-036..SC-069), rules (BR-012..018), QR-006..008, LC-DO-ZaznamRezervacie, ADR-006, DEC-17 a traceability sú v spec. Nepoužíva sa ako vstup.
+
 # DRAFT v2 – R-InteraktivnyKalendarObsadenosti
 
 Stav: **DRAFT / Proposed** – nič nie je schválené. Mode: PREPARE_SPEC, specification baseline 0.5.0, architektonický baseline B-01.

@@ -72,6 +72,8 @@ processes:
       - "Rezerváciu súbežne zapísal iný check-in, druhý pokus sa zamietne (DEC-14)."
       - "Služba je nedostupná, recepčný akciu zopakuje (QR-001)."
     outcome: "Rezervácia je v stave Ubytovana; nasleduje BP-CheckOut. Stav izby sa nemení (DEC-11)."
+    model_notes:
+      - "BPC01: BP-CheckIn pristupuje k BO-HlasenieSpobytu; Hlásenie pobytu je mimo rozsahu tohto Requirementu (DEC-16)."
     provides_business_services: []
     accesses_business_objects: ["BO-Rezervacia", "BO-StavIzby", "BO-HlasenieSpobytu"]
     served_by_application_services: ["AS-SpravaRezervaciiACheckIn", "AS-RealTimeStavIzieb"]

@@ -110,7 +110,7 @@ requirements:
     priority: "must"
     status: "approved"
     realized_by: ["AS-SpravaRezervaciiACheckIn", "AS-RealTimeStavIzieb"]
-    acceptance_scenarios: []
+    acceptance_scenarios: ["SC-036", "SC-037", "SC-038", "SC-039", "SC-040", "SC-041", "SC-042", "SC-043", "SC-044", "SC-045", "SC-046", "SC-047", "SC-048", "SC-049", "SC-050", "SC-051", "SC-052", "SC-053", "SC-054", "SC-055", "SC-056", "SC-057", "SC-058", "SC-059", "SC-060", "SC-061", "SC-062", "SC-063", "SC-064", "SC-065", "SC-066", "SC-067", "SC-068", "SC-069", "SC-070", "SC-071", "SC-072", "SC-073", "SC-074", "SC-075", "SC-076", "SC-077", "SC-078"]
     decisions:
       - "DEC-1 (A): Kalendár slúži na čítanie aj zápis. Recepčný volí obdobie, zobrazí detail izby a dňa a zapíše check-in a check-out. Stav izby (DO-StavIzby) kalendár nezapisuje; ostáva v právomoci údržby (BR-006, ADR-005)."
       - "DEC-2: Používateľom je ACT-Recepcny (owner). Práva pracovníka údržby a ďalších rolí sa nerozširujú."
@@ -128,6 +128,9 @@ requirements:
       - "DEC-14 (A): Check-in a check-out sa smú zapísať v ľubovoľný deň voči od a do (bez dátumového obmedzenia). Pri súbehu zápisov tej istej rezervácie uspeje prvý, ďalšie sa zamietnu podľa DEC-10; bez zámku medzi rezerváciami."
       - "DEC-15 (A): Ak je stav izby nedostupný (AC-UdrzbaAServis), operácia zlyhá s chybou: kalendár sa nezobrazí a check-in sa nevykoná; actor akciu zopakuje manuálne (QR-001, QR-003). Check-out stav izby nepoužíva, preto nezávisí od AC-UdrzbaAServis."
       - "DEC-16 (A): Hlásenie pobytu (BO-HlasenieSpobytu) a synchronizácia so Štátnou správou sú mimo rozsahu; check-in a check-out ho nevytvárajú ani neodosielajú."
+      - "DEC-17 (A): Izba je blokovaná vo všetkých dňoch zvoleného obdobia (platí aktuálny stav izby, DEC-3). Rezervácia v stave Odhlasena sa počíta ako rezervácia: izba sa zobrazí, ale bez príznaku rezervovaná alebo obsadená. Detail izby a dňa zobrazí všetky rezervácie tohto dňa."
+      - "DEC-18: Čítanie stavu izby komponentom AC-RecepciaARezervacie je rozhodnuté v ADR-006 (Accepted); ADR-005 sa dopĺňa, nie nahrádza."
+      - "DEC-19: Approved contract kalendar-obsadenosti 0.1.0: poradie kontrol pri check-ine je 401, 403, 404, 409 (neplatný prechod), potom čítanie stavu izby (503, 409 IzbaVUdrzbe); pri už ubytovanej rezervácii má prednosť 409. Cesty /obsadenosti-izieb a /rezervacie/{idRezervacie}/zapisy-check-inu a zapisy-check-outu. Chyba 409 nesie rozšírenie dovod (NeplatnyPrechodRezervacie, IzbaVUdrzbe). Detail izby a dňa obsahuje príznak blokovana, preto pri nedostupnosti stavu izieb vráti 503; kalendár vracia pre každú izbu všetky dni obdobia."
     scope_notes:
       - "Mimo rozsahu: vytváranie, zmena a rušenie rezervácií, zápis stavu izby recepčným, Hlásenie pobytu, notifikácie, iné roly ako ACT-Recepcny."
       - "Hranica voči R-AutomatickaAktualizaciaStavuIzby: stav izby ostáva DO-StavIzby, kalendár ho iba číta."

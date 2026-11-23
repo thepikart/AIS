@@ -56,3 +56,34 @@ quality_requirements:
     requirements: ["R-RealTimeAktualizaciaUloh"]
     status: "approved"
     reviewed_by: "Flóra"
+
+  - id: "QR-006"
+    category: "reliability"
+    statement: >
+      Zmena zapísaná check-inom alebo check-outom a zmena stavu izby sú v kalendári viditeľné pri najbližšom čítaní.
+      Ak je stav izby (AS-RealTimeStavIzieb) nedostupný, kalendár sa nezobrazí a check-in sa nevykoná; actor akciu zopakuje manuálne.
+      Check-out stav izby nepoužíva, preto od jeho dostupnosti nezávisí. Bez automatického retry, push a idempotency key (DEC-7, DEC-15, QR-001, QR-003).
+    measure: "Po úspešnom check-ine alebo check-oute vráti najbližšie čítanie kalendára nový stav; pri zlyhaní volania INT-005 alebo INT-006 sa zobrazí chybová hláška."
+    scenarios: ["SC-047", "SC-048", "SC-060", "SC-068", "SC-073", "SC-077"]
+    owner: "AC-RecepciaARezervacie"
+    requirements: ["R-InteraktivnyKalendarObsadenosti"]
+    status: "approved"
+  - id: "QR-007"
+    category: "security"
+    statement: >
+      Kalendár, detail, check-in a check-out vykonáva iba autentifikovaný používateľ AC-HotelovaAplikacia s rolou ACT-Recepcny;
+      iná rola je zamietnutá (contract-design-profile.yaml: X-Role, chýbajúca rola 401, rola bez oprávnenia 403).
+    measure: "Akcia bez prihlásenia alebo bez oprávnenia sa nevykoná a actor dostane informáciu."
+    scenarios: ["SC-045", "SC-046", "SC-059", "SC-070", "SC-071", "SC-074", "SC-075", "SC-076"]
+    owner: "AC-RecepciaARezervacie"
+    requirements: ["R-InteraktivnyKalendarObsadenosti"]
+    status: "approved"
+  - id: "QR-008"
+    category: "privacy"
+    statement: >
+      Údaje hosťa sa v kalendári ani v detaile neposkytujú (DEC-4; DO-ZaznamRezervacie je sensitive_data).
+    measure: "Odpoveď kalendára a detailu neobsahuje údaje hosťa."
+    scenarios: ["SC-042", "SC-049"]
+    owner: "AC-RecepciaARezervacie"
+    requirements: ["R-InteraktivnyKalendarObsadenosti"]
+    status: "approved"

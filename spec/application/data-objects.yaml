@@ -45,11 +45,7 @@ data_objects:
       - { name: "stav", type: "text", values: ["Rezervovana", "Ubytovana", "Odhlasena"], required: true, note: "pri vzniku rezervácie Rezervovana (DEC-10)" }
       - { name: "zmenil", type: "reference", ref: "ACT-Recepcny", required: false, note: "rola actora poslednej zmeny pobytu; prázdne pre rezerváciu bez check-inu (DEC-11)" }
       - { name: "zmenene_kedy", type: "datetime", required: false, note: "čas poslednej zmeny pobytu; prázdne pre rezerváciu bez check-inu (DEC-11)" }
-    lifecycle:
-      initial_state: "Rezervovana"
-      transitions:
-        - { from: "Rezervovana", to: "Ubytovana", trigger: "recepčný zapísal check-in" }
-        - { from: "Ubytovana", to: "Odhlasena", trigger: "recepčný zapísal check-out" }
+    lifecycle: "LC-DO-ZaznamRezervacie"
     requirements: ["R-InteraktivnyKalendarObsadenosti"]
     model_notes:
       - "IS: DO-ZaznamRezervacie agreguje DO-ProfilHosta a je spojený s ART-HotelDb; vznik rezervácie je mimo rozsahu (DEC-9)."

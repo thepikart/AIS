@@ -60,5 +60,5 @@ interactions:
     purpose: "čítanie aktuálneho stavu izieb pri skladaní kalendára a pri kontrole check-inu (iba čítanie, DEC-5, DEC-11)"
     communication_style: "synchronous"
     requirements: ["R-InteraktivnyKalendarObsadenosti"]
-    decision: "DEC-5, DEC-7, DEC-12: vnútorné volanie medzi komponentmi v AC-HotelovaAplikacia cez approved contract stav-izby (zobrazitStavyIzieb, zobrazitStavIzby) pod rolou ACT-Recepcny; DO-StavIzby mení iba AC-UdrzbaAServis (ADR-005)."
+    decision: "DEC-5, DEC-7, DEC-12: vnútorné volanie medzi komponentmi v AC-HotelovaAplikacia cez approved contract stav-izby (zobrazitStavyIzieb, zobrazitStavIzby) pod rolou ACT-Recepcny (ADR-006); DO-StavIzby mení iba AC-UdrzbaAServis (ADR-005)."
     status: "approved"

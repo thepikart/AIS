@@ -83,3 +83,18 @@ Zápis recepčného, že hosť sa odhlásil; rezervácia prechádza zo stavu Uby
 Interaktívny prehľad, v ktorom recepčný pre zvolené obdobie vidí rezervované, obsadené a blokované izby, pre izbu a deň zobrazí detail a zapíše check-in a check-out.
 - IDs: R-InteraktivnyKalendarObsadenosti, AS-SpravaRezervaciiACheckIn, INT-005
 - Nepoužívať ako synonymum: report obsadenosti a výnosov (BO-ReportObsadenostiAVynosov)
+
+## Rezervovaná izba
+Izba, ktorá má v danom dni rezerváciu v stave Rezervovana.
+- IDs: BR-012, DO-ZaznamRezervacie
+- Nepoužívať ako synonymum: obsadená izba
+
+## Detail izby a dňa
+Zobrazenie rezervácií jednej izby v jednom dni v kalendári obsadenosti (idRezervacie, od, do a stav, bez údajov hosťa).
+- IDs: BR-017, INT-005
+- Nepoužívať ako synonymum: profil hosťa
+
+## Obdobie kalendára
+Rozsah dní zvolený recepčným na zobrazenie kalendára; začiatok nie je po konci a dĺžka nie je obmedzená.
+- IDs: BR-017
+- Nepoužívať ako synonymum: trvanie rezervácie
