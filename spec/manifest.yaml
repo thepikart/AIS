@@ -100,9 +100,9 @@ supporting:
       status: "approved"
       reviewed_by: "Adriana"
 
-    - path: "spec/architecture/views/B-01-service-realization.png"
+    - path: "spec/architecture/views/B-02-service-realization.png"
       viewpoint: "Service Realization"
-      model_baseline: "B-01"
+      model_baseline: "B-02"
       status: "approved"
       reviewed_by: "Adriana"
 

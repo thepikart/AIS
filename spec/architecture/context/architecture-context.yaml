@@ -13,7 +13,7 @@ architecture_context:
     - "spec/architecture/views/B-01-motivation.png"
     - "spec/architecture/views/B-01-organization.png"
     - "spec/architecture/views/B-01-requirements-realization.png"
-    - "spec/architecture/views/B-01-service-realization.png"
+    - "spec/architecture/views/B-02-service-realization.png"
     - "spec/architecture/views/B-01-solution-concept.png"
     - "spec/architecture/views/B-01-technology-usage.png"
     - "spec/architecture/views/B-01-technology.png"
@@ -24,14 +24,14 @@ views:
   - { code: "REQ", viewpoint: "Requirements Realization", image_path: "spec/architecture/views/B-01-requirements-realization.png" }
   - { code: "ORG", viewpoint: "Organization", image_path: "spec/architecture/views/B-01-organization.png" }
   - { code: "SC", viewpoint: "Solution Concept", image_path: "spec/architecture/views/B-01-solution-concept.png" }
-  - { code: "BPC01", viewpoint: "Business Process Cooperation - BPC01 Správa pobytu hosťa", image_path: "spec/architecture/views/B-01-business-process-cooperation-01.png" }
-  - { code: "BPC02", viewpoint: "Business Process Cooperation - BPC02 Servis a údržba izby", image_path: "spec/architecture/views/B-01-business-process-cooperation-02.png" }
-  - { code: "BPC03", viewpoint: "Business Process Cooperation - BPC03 Správa cien", image_path: "spec/architecture/views/B-01-business-process-cooperation-03.png" }
-  - { code: "BPC04", viewpoint: "Business Process Cooperation - BPC04 Správa reštauračných služieb", image_path: "spec/architecture/views/B-01-business-process-cooperation-04.png" }
+  - { code: "BPC01", viewpoint: "Business Process Cooperation - BPC01 Správa pobytu hosťa", image_path: "spec/architecture/views/B-02-business-process-cooperation-01.png" }
+  - { code: "BPC02", viewpoint: "Business Process Cooperation - BPC02 Servis a údržba izby", image_path: "spec/architecture/views/B-02-business-process-cooperation-02.png" }
+  - { code: "BPC03", viewpoint: "Business Process Cooperation - BPC03 Správa cien", image_path: "spec/architecture/views/B-02-business-process-cooperation-03.png" }
+  - { code: "BPC04", viewpoint: "Business Process Cooperation - BPC04 Správa reštauračných služieb", image_path: "spec/architecture/views/B-02-business-process-cooperation-04.png" }
   - { code: "AU", viewpoint: "Application Usage", image_path: "spec/architecture/views/B-01-application-usage.png" }
   - { code: "AST", viewpoint: "Application Structure", image_path: "spec/architecture/views/B-01-application-structure.png" }
   - { code: "ACO", viewpoint: "Application Cooperation", image_path: "spec/architecture/views/B-01-application-cooperation.png" }
-  - { code: "SR", viewpoint: "Service Realization", image_path: "spec/architecture/views/B-01-service-realization.png" }
+  - { code: "SR", viewpoint: "Service Realization", image_path: "spec/architecture/views/B-02-service-realization.png" }
   - { code: "IS", viewpoint: "Information Structure", image_path: "spec/architecture/views/B-01-information-structure.png" }
   - { code: "TECH", viewpoint: "Technology", image_path: "spec/architecture/views/B-01-technology.png" }
   - { code: "TU", viewpoint: "Technology Usage", image_path: "spec/architecture/views/B-01-technology-usage.png" }
@@ -143,18 +143,18 @@ elements:
   - { id: "BP-CheckIn", name: "Check-in", type: "Business Process", views: [BPC01, SR] }
   - { id: "BP-CheckOut", name: "Check-out", type: "Business Process", views: [BPC01, SR] }
   - { id: "BP-PrijatieRezervacie", name: "Prijatie rezervácie", type: "Business Process", views: [BPC01, SR] }
-  - { id: "BP-SpravaPobytuHosta", name: "Správa pobytu hosťa", type: "Business Process", views: [BPC01, AU] }
+  - { id: "BP-SpravaPobytuHosta", name: "Správa pobytu hosťa", type: "Business Process", views: [BPC01, SR, AU] }
   - { id: "BP-VyuctovanieAFakturacia", name: "Vyúčtovanie a fakturácia", type: "Business Process", views: [BPC01, BPC04, AU, SR], note: "V SR obrázku sa zobrazuje dvakrát (riadok reštaurácie aj riadok pobytu); potvrdiť, že ide o ten istý element." }
   - { id: "BP-AktualizaciaStavuIzby", name: "Aktualizácia stavu izby", type: "Business Process", views: [BPC02, AU, SR] }
-  - { id: "BP-RiesenieZiadavky", name: "Riešenie požiadavky", type: "Business Process", views: [BPC02, AU] }
+  - { id: "BP-RieseniePoziadavky", name: "Riešenie požiadavky", type: "Business Process", views: [BPC02, SR, AU] }
   - { id: "BP-VykonanieUdrzby", name: "Vykonanie údržby", type: "Business Process", views: [BPC02, AU, SR] }
   - { id: "BP-ZaevidovaniePoziadavky", name: "Zaevidovanie požiadavky", type: "Business Process", views: [BPC02, SR] }
   - { id: "BP-NastavenieCennika", name: "Nastavenie cenníka", type: "Business Process", views: [BPC03, SR] }
-  - { id: "BP-TvorbaCennika", name: "Tvorba cenníka", type: "Business Process", views: [BPC03, AU] }
+  - { id: "BP-TvorbaCennika", name: "Tvorba cenníka", type: "Business Process", views: [BPC03, SR, AU] }
   - { id: "BP-VyhodnotenieObsadenostiAVynosov", name: "Vyhodnotenie obsadenosti a výnosov", type: "Business Process", views: [BPC03, AU, SR] }
   - { id: "BP-ZverejnenieCien", name: "Zverejnenie cien", type: "Business Process", views: [BPC03, SR] }
   - { id: "BP-EvidenciaSpotreby", name: "Evidencia spotreby", type: "Business Process", views: [BPC04, AU, SR] }
-  - { id: "BP-SpravaRestauracie", name: "Správa reštaurácie", type: "Business Process", views: [BPC04] }
+  - { id: "BP-SpravaRestauracie", name: "Správa reštaurácie", type: "Business Process", views: [BPC04, SR] }
   - { id: "BP-SpravaHotela", name: "Správa hotela", type: "Business Process", views: [AU] }
 
   # ---------- Business services ----------
@@ -416,7 +416,7 @@ relationship_notes:
   - { source: "BP-PrijatieRezervacie", type: "Realization", target: "BS-SpravaRezervacii", views: [BPC01, SR] }
   - { source: "BP-PrijatieRezervacie", type: "Realization", target: "BS-SynchronizaciaSExternymiSystemami", views: [BPC01, SR] }
   - { source: "BP-PrijatieRezervacie", type: "Triggering", target: "BP-CheckIn", views: [BPC01, SR] }
-  - { source: "ROLE-Recepcny", type: "Assignment", target: "BP-SpravaPobytuHosta", views: [BPC01], question: "V SR je Recepčný priradený na Check-in/Check-out/Prijatie rezervácie, v BPC01 na Správa pobytu hosťa - potvrdiť, či ide o konzistentné priradenia." }
+  - { source: "ROLE-Recepcny", type: "Assignment", target: "BP-SpravaPobytuHosta", views: [BPC01, SR] }
   - { source: "BS-SynchronizaciaSExternymiSystemami", type: "Serving", target: "ACT-OTA", views: [BPC01, BPC03, SR] }
   - { source: "BS-SynchronizaciaSExternymiSystemami", type: "Serving", target: "ACT-StatnaSpravaActor", views: [BPC01, SR] }
   - { source: "BP-VyuctovanieAFakturacia", type: "Access", access: "readwrite", target: "BO-Faktura", views: [BPC01, BPC04, AU] }
@@ -433,7 +433,7 @@ relationship_notes:
   - { source: "BE-PoziadavkaNahlasena", type: "Triggering", target: "BP-ZaevidovaniePoziadavky", views: [BPC02, SR] }
   - { source: "ROLE-PracovnikUdrzby", type: "Assignment", target: "BP-AktualizaciaStavuIzby", views: [BPC02, SR] }
   - { source: "ROLE-PracovnikUdrzby", type: "Assignment", target: "BP-VykonanieUdrzby", views: [BPC02, SR] }
-  - { source: "ROLE-Recepcny", type: "Assignment", target: "BP-ZaevidovaniePoziadavky", views: [BPC02] }
+  - { source: "ROLE-Recepcny", type: "Assignment", target: "BP-ZaevidovaniePoziadavky", views: [BPC02, SR] }
   - { source: "BP-VykonanieUdrzby", type: "Access", access: "readwrite", target: "BO-ServisnyTicket", views: [BPC02] }
   - { source: "BP-VykonanieUdrzby", type: "Realization", target: "BS-ServisAUdrzbaIzieb", views: [BPC02, SR] }
   - { source: "BP-VykonanieUdrzby", type: "Triggering", target: "BP-AktualizaciaStavuIzby", views: [BPC02, SR] }
@@ -441,7 +441,7 @@ relationship_notes:
   - { source: "BP-ZaevidovaniePoziadavky", type: "Triggering", target: "BP-VykonanieUdrzby", views: [BPC02, SR] }
 
   # ===== BPC03 / SR =====
-  - { source: "ROLE-HotelovyManazer", type: "Assignment", target: "BP-TvorbaCennika", views: [BPC03] }
+  - { source: "ROLE-HotelovyManazer", type: "Assignment", target: "BP-TvorbaCennika", views: [BPC03, SR] }
   - { source: "BP-NastavenieCennika", type: "Access", access: "readwrite", target: "BO-Cennik", views: [BPC03] }
   - { source: "BP-NastavenieCennika", type: "Realization", target: "BS-SpravaCien", views: [BPC03, SR] }
   - { source: "BP-NastavenieCennika", type: "Triggering", target: "BP-ZverejnenieCien", views: [BPC03, SR] }
@@ -466,8 +466,6 @@ relationship_notes:
 
   # ===== SR only =====
   - { source: "AS-AutomatickaFakturacia", type: "Serving", target: "BP-VyuctovanieAFakturacia", views: [SR] }
-  - { source: "ROLE-HotelovyManazer", type: "Assignment", target: "BP-NastavenieCennika", views: [SR] }
-  - { source: "ROLE-HotelovyManazer", type: "Assignment", target: "BP-VyhodnotenieObsadenostiAVynosov", views: [SR] }
   - { source: "AS-RealTimeStavIzieb", type: "Serving", target: "BP-AktualizaciaStavuIzby", views: [SR] }
   - { source: "ROLE-Recepcny", type: "Assignment", target: "BP-CheckIn", views: [SR] }
   - { source: "ROLE-Recepcny", type: "Assignment", target: "BP-CheckOut", views: [SR] }
@@ -490,10 +488,10 @@ relationship_notes:
   - { source: "GRP-JednotnySystem", type: "Specialization", target: "AS-SpravaCennikovAOptimalizaciaCien", views: [AU], question: "Specialization medzi Grouping a Application Service je nezvyčajná - potvrdiť, či nejde o chybu modelu." }
   - { source: "AC-PlatobnyTerminal", type: "Realization", target: "AI-RozhranieTerminalu", views: [AU] }
   - { source: "AS-ParovaniePlatieb", type: "Association", target: "AI-RozhranieTerminalu", views: [AU] }
-  - { source: "BP-RiesenieZiadavky", type: "Access", target: "BO-ServisnyTicket", views: [AU] }
-  - { source: "BP-RiesenieZiadavky", type: "Access", target: "BO-StavIzby", views: [AU] }
-  - { source: "BP-RiesenieZiadavky", type: "Triggering", target: "BP-AktualizaciaStavuIzby", views: [AU] }
-  - { source: "BP-RiesenieZiadavky", type: "Triggering", target: "BP-VykonanieUdrzby", views: [AU] }
+  - { source: "BP-RieseniePoziadavky", type: "Access", target: "BO-ServisnyTicket", views: [AU] }
+  - { source: "BP-RieseniePoziadavky", type: "Access", target: "BO-StavIzby", views: [AU] }
+  - { source: "BP-RieseniePoziadavky", type: "Triggering", target: "BP-AktualizaciaStavuIzby", views: [AU] }
+  - { source: "BP-RieseniePoziadavky", type: "Triggering", target: "BP-VykonanieUdrzby", views: [AU] }
   - { source: "BP-SpravaPobytuHosta", type: "Access", target: "BO-Rezervacia", views: [AU] }
   - { source: "BP-SpravaPobytuHosta", type: "Access", target: "BO-StavIzby", views: [AU] }
   - { source: "BP-SpravaPobytuHosta", type: "Aggregation", target: "BP-VyuctovanieAFakturacia", views: [AU] }
