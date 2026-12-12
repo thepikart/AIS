@@ -41,7 +41,7 @@ Approved contract, mapping a approval `kalendar-obsadenosti`; approved `stav-izb
 | 27 | ADR a otvorené otázky | PASS | ADR-006 Accepted; v spec nie je ADR v stave Proposed; `unresolved_decisions: []`; DEC-17..19 zapísané; žiadny DECISION REQUIRED |
 | 28 | Approval a review | UNKNOWN | DEC-12..19 a Requirement nemajú `reviewed_by`; zápis `approved` preberám bez overenia schválenia |
 | 29 | Deployable Artifact a Deployment context | not applicable | DEC-8: nový UI klient, technológia ani deployable Artifact nevzniká; `deployment.yaml` tento Requirement menovite neuvádza, takže potvrdenie not applicable patrí človeku |
-| 30 | Work Package, reuse, GAP | UNKNOWN | `implementation-context.yaml` obsahuje iba WP-NasadenieHotelovejAplikacie pre R-EvidenciaServisnychTicketov; GAP Analysis nie je vykonaná; reuse-catalog bez položky |
+| 30 | Work Package, reuse, GAP | UNKNOWN | `implementation-context.yaml` neobsahuje Work Package; GAP Analysis nie je vykonaná; reuse-catalog bez položky |
 | 31 | Zmena approved contractov | PASS | `git diff 8f8a2a6 HEAD` nemení `spec/contracts`; stav-izby a servisne-tickety nezmenené; existujúce testy vrátane `test_stav_izby_*` OK |
 
 ## Zhrnutie

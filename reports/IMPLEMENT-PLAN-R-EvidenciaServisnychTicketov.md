@@ -13,7 +13,7 @@ Mode: IMPLEMENT_CHANGE, spec baseline 0.1.0, architektonický baseline B-01, app
 | Data Objects | PASS: `idTicketu` je už v DO (O1 uzavreté); `DO-StavIzby` sa v tejto zmene nemení |
 | Application Usage / Service Realization | PASS pre SR, REQ; UNKNOWN: AU view nespája AS-ServisneTickety ↔ AI-RecepcneRozhranie (základom je ADR-003; známy bod O4) |
 | Technology context | `applicable`: NODE-AplikacnyServer, NODE-DatabazovyServer, SSW-PostgreSQL, TS-HostingAplikacie, TS-DatabazovaSluzba. **Chýba:** programovací jazyk/runtime a jeho verzia, framework, spôsob uloženia (pozri DEC-I1, DEC-I2) |
-| Deployment / Artifact | `deployment.yaml` prázdny; zadanie deployable Artifact nežiada (D-HotelovaAplikaciaVPrevadzke je v WP, ale nie v zadaní) – not applicable potvrdí človek |
+| Deployment / Artifact | `deployment.yaml` prázdny; zadanie deployable Artifact nežiada – not applicable potvrdí človek |
 | GAP Analysis | NOT YET PERFORMED; Requirement je approved a gap ho nezdôvodňuje → neblokuje |
 | ADR | ADR-002, ADR-003 Accepted |
 
@@ -37,7 +37,7 @@ change:
     interfaces_contracts: ["servisne-tickety 0.1.0", "INT-001", "INT-002", "AI-RecepcneRozhranie"]
     data_objects: ["DO-UdrzbovaPoziadavka"]
     technology_elements: ["NODE-AplikacnyServer", "TS-HostingAplikacie"]   # SSW-PostgreSQL / TS-DatabazovaSluzba podľa DEC-I2
-    work_packages_deliverables: ["WP-NasadenieHotelovejAplikacie", "D-ApiServisneTickety"]
+    work_packages_deliverables: []
     decisions: ["ADR-002", "ADR-003"]
     scenarios: ["SC-001..SC-017"]
     tests: ["viď sekcia 4"]
