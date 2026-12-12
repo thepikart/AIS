@@ -1,7 +1,7 @@
 specification:
   version: "0.6.0"
   status: "approved"
-  architecture_baseline: "B-01"
+  architecture_baseline: "B-02"
   ai_rules_version: "4.0"
 
 governance:
@@ -52,27 +52,27 @@ supporting:
       status: "approved"
       reviewed_by: "Adriana"
 
-    - path: "spec/architecture/views/B-01-business-process-cooperation-01.png"
+    - path: "spec/architecture/views/B-02-business-process-cooperation-01.png"
       viewpoint: "Business Process Cooperation 01"
-      model_baseline: "B-01"
+      model_baseline: "B-02"
       status: "approved"
       reviewed_by: "Adriana"
 
-    - path: "spec/architecture/views/B-01-business-process-cooperation-02.png"
+    - path: "spec/architecture/views/B-02-business-process-cooperation-02.png"
       viewpoint: "Business Process Cooperation 02"
-      model_baseline: "B-01"
+      model_baseline: "B-02"
       status: "approved"
       reviewed_by: "Adriana"
 
-    - path: "spec/architecture/views/B-01-business-process-cooperation-03.png"
+    - path: "spec/architecture/views/B-02-business-process-cooperation-03.png"
       viewpoint: "Business Process Cooperation 03"
-      model_baseline: "B-01"
+      model_baseline: "B-02"
       status: "approved"
       reviewed_by: "Adriana"
 
-    - path: "spec/architecture/views/B-01-business-process-cooperation-04.png"
+    - path: "spec/architecture/views/B-02-business-process-cooperation-04.png"
       viewpoint: "Business Process Cooperation 04"
-      model_baseline: "B-01"
+      model_baseline: "B-02"
       status: "approved"
       reviewed_by: "Adriana"
 

@@ -1,14 +1,14 @@
 architecture_context:
-  baseline: "B-01"
+  baseline: "B-02"
   status: "approved"
   prepared_from:
     - "spec/architecture/views/B-01-application-cooperation.png"
     - "spec/architecture/views/B-01-application-structure.png"
     - "spec/architecture/views/B-01-application-usage.png"
-    - "spec/architecture/views/B-01-business-process-cooperation-01.png"
-    - "spec/architecture/views/B-01-business-process-cooperation-02.png"
-    - "spec/architecture/views/B-01-business-process-cooperation-03.png"
-    - "spec/architecture/views/B-01-business-process-cooperation-04.png"
+    - "spec/architecture/views/B-02-business-process-cooperation-01.png"
+    - "spec/architecture/views/B-02-business-process-cooperation-02.png"
+    - "spec/architecture/views/B-02-business-process-cooperation-03.png"
+    - "spec/architecture/views/B-02-business-process-cooperation-04.png"
     - "spec/architecture/views/B-01-information-structure.png"
     - "spec/architecture/views/B-01-motivation.png"
     - "spec/architecture/views/B-01-organization.png"
@@ -123,14 +123,21 @@ elements:
   - { id: "ROLE-VyvojarSoftveru", name: "Vývojár softvéru", type: "Business Role", views: [ORG] }
   - { id: "ROLE-DevOpsCloudInzinier", name: "DevOps / Cloud inžinier", type: "Business Role", views: [ORG], note: "Doplnené podľa obrázka Organization View; v .md exporte chýbalo." }
 
+  # ---------- Business roles (hotel side) ----------
+  - { id: "ROLE-HotelovyManazer", name: "Hotelový manažér", type: "Business Role", views: [BPC03, SR] }
+  - { id: "ROLE-PracovnikUdrzby", name: "Pracovník údržby", type: "Business ROle", views: [BPC02, SR] }
+  - { id: "ROLE-Recepcny", name: "Recepčný", type: "Business Actor", views: [BPC01, BPC02, SR] }
+  - { id: "ROLE-UctovnikFinancnyPracovnik", name: "Účtovník / finančný pracovník", type: "Business Role", views: [BPC01, BPC03, BPC04, SR] }
+  - { id: "ROLE-ObsluhaRestauracie", name: "Obsluha reštaurácie", type: "Business Role", views: [BPC04, SR] }
+
   # ---------- Business actors (hotel side) ----------
-  - { id: "ACT-HotelovyManazer", name: "Hotelový manažér", type: "Business Actor", views: [SC, BPC03, SR] }
-  - { id: "ACT-PracovnikUdrzby", name: "Pracovník údržby", type: "Business Actor", views: [SC, BPC02, SR] }
-  - { id: "ACT-Recepcny", name: "Recepčný", type: "Business Actor", views: [SC, BPC01, BPC02, SR] }
-  - { id: "ACT-UctovnikFinancnyPracovnik", name: "Účtovník / finančný pracovník", type: "Business Actor", views: [SC, BPC01, BPC04, SR] }
+  - { id: "ACT-FinnancneOddelenieHotela", name: "Finančné oddelenie hotela", type: "Business Actor", views: [SC] }
+  - { id: "ACT-ManazmentHotela", name: "Manažment hotela", type: "Business Actor", views: [SC] }
+  - { id: "ACT-Recepcia", name: "Recepcia", type: "Business Actor", views: [SC] }
+  - { id: "ACT-Restauracia", name: "Reštaurácia", type: "Business Actor", views: [] }
+  - { id: "ACT-Udrzba", name: "Údržba", type: "Business Actor", views: [SC] }
   - { id: "ACT-OTA", name: "OTA", type: "Business Actor", views: [BPC01, BPC03, SR] }
   - { id: "ACT-StatnaSpravaActor", name: "Štátna správa", type: "Business Actor", views: [BPC01, SR] }
-  - { id: "ACT-ObsluhaRestauracie", name: "Obsluha reštaurácie", type: "Business Actor", views: [BPC04, SR] }
 
   # ---------- Business processes ----------
   - { id: "BP-CheckIn", name: "Check-in", type: "Business Process", views: [BPC01, SR] }
@@ -371,10 +378,10 @@ relationship_notes:
   - { source: "AC-FakturaciaAUctovnictvo", type: "Serving", target: "AC-IntegracnaBrana", views: [SC] }
   - { source: "AC-HotelovaAplikacia", type: "Realization", target: "G-CentralizaciaUdajovAUloh", views: [SC] }
   - { source: "AC-HotelovaAplikacia", type: "Realization", target: "G-DigitalnyZoznamUloh", views: [SC] }
-  - { source: "AC-HotelovaAplikacia", type: "Serving", target: "ACT-HotelovyManazer", views: [SC] }
-  - { source: "AC-HotelovaAplikacia", type: "Serving", target: "ACT-PracovnikUdrzby", views: [SC] }
-  - { source: "AC-HotelovaAplikacia", type: "Serving", target: "ACT-Recepcny", views: [SC] }
-  - { source: "AC-HotelovaAplikacia", type: "Serving", target: "ACT-UctovnikFinancnyPracovnik", views: [SC] }
+  - { source: "AC-HotelovaAplikacia", type: "Serving", target: "ROLE-HotelovyManazer", views: [SC] }
+  - { source: "AC-HotelovaAplikacia", type: "Serving", target: "ROLE-PracovnikUdrzby", views: [SC] }
+  - { source: "AC-HotelovaAplikacia", type: "Serving", target: "ROLE-Recepcny", views: [SC] }
+  - { source: "AC-HotelovaAplikacia", type: "Serving", target: "ROLE-UctovnikFinancnyPracovnik", views: [SC] }
   - { source: "AC-IntegracnaBrana", type: "Realization", target: "G-EvidenciaFakturSFS", views: [SC] }
   - { source: "AC-IntegracnaBrana", type: "Realization", target: "G-IntegraciaSExternymiRozhraniami", views: [SC] }
   - { source: "AC-IntegracnaBrana", type: "Serving", target: "AC-OTABookingKanaly", views: [SC, ACO] }
@@ -395,71 +402,76 @@ relationship_notes:
   - { source: "AC-UdrzbaAServis", type: "Serving", target: "AC-HotelovaAplikacia", views: [SC, TU], note: "V TU zobrazené iba vnorením komponentu do Hotelovej aplikácie, nie čiarou; v AST sa nezobrazuje." }
 
   # ===== BPC01 / SR =====
-  - { source: "BP-CheckIn", type: "Access", target: "BO-HlasenieSpobytu", views: [BPC01] }
-  - { source: "BP-CheckIn", type: "Access", target: "BO-Rezervacia", views: [BPC01] }
-  - { source: "BP-CheckIn", type: "Access", target: "BO-StavIzby", views: [BPC01] }
+  - { source: "BP-CheckIn", type: "Access", access: "write", target: "BO-HlasenieSpobytu", views: [BPC01] }
+  - { source: "BP-CheckIn", type: "Access", access: "readwrite", target: "BO-Rezervacia", views: [BPC01] }
+  - { source: "BP-CheckIn", type: "Access", access: "readwrite", target: "BO-StavIzby", views: [BPC01] }
   - { source: "BP-CheckIn", type: "Realization", target: "BS-SynchronizaciaSExternymiSystemami", views: [BPC01] }
   - { source: "BP-CheckIn", type: "Triggering", target: "BP-CheckOut", views: [BPC01, SR] }
-  - { source: "BP-CheckOut", type: "Access", target: "BO-HlasenieSpobytu", views: [BPC01] }
-  - { source: "BP-CheckOut", type: "Access", target: "BO-StavIzby", views: [BPC01] }
+  - { source: "BP-CheckOut", type: "Access", access: "readwrite", target: "BO-HlasenieSpobytu", views: [BPC01] }
+  - { source: "BP-CheckOut", type: "Access", access: "write", target: "BO-StavIzby", views: [BPC01] }
   - { source: "BP-CheckOut", type: "Realization", target: "BS-SynchronizaciaSExternymiSystemami", views: [BPC01] }
   - { source: "BP-CheckOut", type: "Triggering", target: "BP-VyuctovanieAFakturacia", views: [BPC01, SR] }
-  - { source: "BP-PrijatieRezervacie", type: "Access", target: "BO-Rezervacia", views: [BPC01] }
-  - { source: "BP-PrijatieRezervacie", type: "Access", target: "BO-StavIzby", views: [BPC01] }
+  - { source: "BP-PrijatieRezervacie", type: "Access", access: "readwrite", target: "BO-Rezervacia", views: [BPC01] }
+  - { source: "BP-PrijatieRezervacie", type: "Access", access: "readwrite", target: "BO-StavIzby", views: [BPC01] }
   - { source: "BP-PrijatieRezervacie", type: "Realization", target: "BS-SpravaRezervacii", views: [BPC01, SR] }
   - { source: "BP-PrijatieRezervacie", type: "Realization", target: "BS-SynchronizaciaSExternymiSystemami", views: [BPC01, SR] }
   - { source: "BP-PrijatieRezervacie", type: "Triggering", target: "BP-CheckIn", views: [BPC01, SR] }
-  - { source: "ACT-Recepcny", type: "Assignment", target: "BP-SpravaPobytuHosta", views: [BPC01], question: "V SR je Recepčný priradený na Check-in/Check-out/Prijatie rezervácie, v BPC01 na Správa pobytu hosťa - potvrdiť, či ide o konzistentné priradenia." }
+  - { source: "ROLE-Recepcny", type: "Assignment", target: "BP-SpravaPobytuHosta", views: [BPC01], question: "V SR je Recepčný priradený na Check-in/Check-out/Prijatie rezervácie, v BPC01 na Správa pobytu hosťa - potvrdiť, či ide o konzistentné priradenia." }
   - { source: "BS-SynchronizaciaSExternymiSystemami", type: "Serving", target: "ACT-OTA", views: [BPC01, BPC03, SR] }
   - { source: "BS-SynchronizaciaSExternymiSystemami", type: "Serving", target: "ACT-StatnaSpravaActor", views: [BPC01, SR] }
-  - { source: "BP-VyuctovanieAFakturacia", type: "Access", target: "BO-Faktura", views: [BPC01, BPC04, AU] }
+  - { source: "BP-VyuctovanieAFakturacia", type: "Access", access: "readwrite", target: "BO-Faktura", views: [BPC01, BPC04, AU] }
+  - { source: "BP-VyuctovanieAFakturacia", type: "Access", access: "read", target: "BO-Rezervacia", views: [BPC01, BPC04, AU] }
   - { source: "BP-VyuctovanieAFakturacia", type: "Realization", target: "BS-FakturaciaAZuctovanie", views: [BPC01, BPC04, SR] }
   - { source: "BP-VyuctovanieAFakturacia", type: "Realization", target: "BS-SynchronizaciaSExternymiSystemami", views: [BPC01, SR] }
   - { source: "BP-VyuctovanieAFakturacia", type: "Triggering", target: "BE-PobytUzavretyAVyuctovany", views: [BPC01, SR] }
-  - { source: "ACT-UctovnikFinancnyPracovnik", type: "Assignment", target: "BP-VyuctovanieAFakturacia", views: [BPC01, BPC04, SR] }
+  - { source: "ROLE-UctovnikFinancnyPracovnik", type: "Assignment", target: "BP-VyuctovanieAFakturacia", views: [BPC01, BPC04, SR] }
   - { source: "BE-ZiadostORezervaciu", type: "Triggering", target: "BP-PrijatieRezervacie", views: [BPC01, SR] }
 
   # ===== BPC02 / SR =====
-  - { source: "BP-AktualizaciaStavuIzby", type: "Access", target: "BO-StavIzby", views: [BPC02] }
+  - { source: "BP-AktualizaciaStavuIzby", type: "Access", access: "readwrite", target: "BO-StavIzby", views: [BPC02] }
   - { source: "BP-AktualizaciaStavuIzby", type: "Triggering", target: "BE-IzbaPripravenaNaUbytovanie", views: [BPC02, SR] }
   - { source: "BE-PoziadavkaNahlasena", type: "Triggering", target: "BP-ZaevidovaniePoziadavky", views: [BPC02, SR] }
-  - { source: "ACT-PracovnikUdrzby", type: "Assignment", target: "BP-AktualizaciaStavuIzby", views: [BPC02, SR] }
-  - { source: "ACT-PracovnikUdrzby", type: "Assignment", target: "BP-VykonanieUdrzby", views: [BPC02, SR] }
-  - { source: "ACT-Recepcny", type: "Assignment", target: "BP-ZaevidovaniePoziadavky", views: [BPC02] }
-  - { source: "BP-VykonanieUdrzby", type: "Access", target: "BO-ServisnyTicket", views: [BPC02] }
+  - { source: "ROLE-PracovnikUdrzby", type: "Assignment", target: "BP-AktualizaciaStavuIzby", views: [BPC02, SR] }
+  - { source: "ROLE-PracovnikUdrzby", type: "Assignment", target: "BP-VykonanieUdrzby", views: [BPC02, SR] }
+  - { source: "ROLE-Recepcny", type: "Assignment", target: "BP-ZaevidovaniePoziadavky", views: [BPC02] }
+  - { source: "BP-VykonanieUdrzby", type: "Access", access: "readwrite", target: "BO-ServisnyTicket", views: [BPC02] }
   - { source: "BP-VykonanieUdrzby", type: "Realization", target: "BS-ServisAUdrzbaIzieb", views: [BPC02, SR] }
   - { source: "BP-VykonanieUdrzby", type: "Triggering", target: "BP-AktualizaciaStavuIzby", views: [BPC02, SR] }
-  - { source: "BP-ZaevidovaniePoziadavky", type: "Access", target: "BO-ServisnyTicket", views: [BPC02] }
+  - { source: "BP-ZaevidovaniePoziadavky", type: "Access", access: "write", target: "BO-ServisnyTicket", views: [BPC02] }
   - { source: "BP-ZaevidovaniePoziadavky", type: "Triggering", target: "BP-VykonanieUdrzby", views: [BPC02, SR] }
 
   # ===== BPC03 / SR =====
-  - { source: "ACT-HotelovyManazer", type: "Assignment", target: "BP-TvorbaCennika", views: [BPC03] }
-  - { source: "BP-NastavenieCennika", type: "Access", target: "BO-Cennik", views: [BPC03] }
+  - { source: "ROLE-HotelovyManazer", type: "Assignment", target: "BP-TvorbaCennika", views: [BPC03] }
+  - { source: "BP-NastavenieCennika", type: "Access", access: "readwrite", target: "BO-Cennik", views: [BPC03] }
   - { source: "BP-NastavenieCennika", type: "Realization", target: "BS-SpravaCien", views: [BPC03, SR] }
   - { source: "BP-NastavenieCennika", type: "Triggering", target: "BP-ZverejnenieCien", views: [BPC03, SR] }
   - { source: "BE-PotrebaZmenyCien", type: "Triggering", target: "BP-VyhodnotenieObsadenostiAVynosov", views: [BPC03, SR] }
-  - { source: "BP-VyhodnotenieObsadenostiAVynosov", type: "Access", target: "BO-ReportObsadenostiAVynosov", views: [BPC03] }
+  - { source: "BP-VyhodnotenieObsadenostiAVynosov", type: "Access", access: "write", target: "BO-ReportObsadenostiAVynosov", views: [BPC03] }
+  - { source: "BP-VyhodnotenieObsadenostiAVynosov", type: "Access", access: "read", target: "BO-Cennik", views: [BPC03, SR] }
   - { source: "BP-VyhodnotenieObsadenostiAVynosov", type: "Triggering", target: "BP-NastavenieCennika", views: [BPC03, SR] }
-  - { source: "BP-ZverejnenieCien", type: "Access", target: "BO-Cennik", views: [BPC03] }
+  - { source: "BP-ZverejnenieCien", type: "Access", access: "read", target: "BO-Cennik", views: [BPC03] }
   - { source: "BP-ZverejnenieCien", type: "Realization", target: "BS-SynchronizaciaSExternymiSystemami", views: [BPC03, SR] }
   - { source: "BP-ZverejnenieCien", type: "Triggering", target: "BE-NoveCeny", views: [BPC03, SR] }
 
   # ===== BPC04 / SR =====
-  - { source: "BP-EvidenciaSpotreby", type: "Access", target: "BO-Spotreba", views: [BPC04, AU] }
+  - { source: "BP-EvidenciaSpotreby", type: "Access", acess: "write", target: "BO-Spotreba", views: [BPC04, AU] }
   - { source: "BP-EvidenciaSpotreby", type: "Realization", target: "BS-SpravaRestauracnychSluzieb", views: [BPC04, SR] }
   - { source: "BP-EvidenciaSpotreby", type: "Triggering", target: "BP-VyuctovanieAFakturacia", views: [BPC04, SR] }
   - { source: "BE-Objednavka", type: "Triggering", target: "BP-EvidenciaSpotreby", views: [BPC04, SR] }
-  - { source: "ACT-ObsluhaRestauracie", type: "Assignment", target: "BP-EvidenciaSpotreby", views: [BPC04, SR] }
+  - { source: "ROLE-ObsluhaRestauracie", type: "Assignment", target: "BP-EvidenciaSpotreby", views: [BPC04, SR] }
+  - { source: "ROLE-UctovnikFinancnyPracovnik", type: "Assignment", target: "BP-VyuctovanieAFakturacia", views: [BPC04, SR] }
   - { source: "BP-VyuctovanieAFakturacia", type: "Triggering", target: "BE-SpotrebaVyuctovana", views: [BPC04, SR] }
+  - { source: "BP-VyuctovanieAFakturacia", type: "Access", access: "read", target: "BO-Spotreba", views: [BPC04, AU] }
+  - { source: "BP-VyuctovanieAFakturacia", type: "Access", access: "write", target: "BO-Faktura", views: [BPC04, AU] }
 
   # ===== SR only =====
   - { source: "AS-AutomatickaFakturacia", type: "Serving", target: "BP-VyuctovanieAFakturacia", views: [SR] }
-  - { source: "ACT-HotelovyManazer", type: "Assignment", target: "BP-NastavenieCennika", views: [SR] }
-  - { source: "ACT-HotelovyManazer", type: "Assignment", target: "BP-VyhodnotenieObsadenostiAVynosov", views: [SR] }
+  - { source: "ROLE-HotelovyManazer", type: "Assignment", target: "BP-NastavenieCennika", views: [SR] }
+  - { source: "ROLE-HotelovyManazer", type: "Assignment", target: "BP-VyhodnotenieObsadenostiAVynosov", views: [SR] }
   - { source: "AS-RealTimeStavIzieb", type: "Serving", target: "BP-AktualizaciaStavuIzby", views: [SR] }
-  - { source: "ACT-Recepcny", type: "Assignment", target: "BP-CheckIn", views: [SR] }
-  - { source: "ACT-Recepcny", type: "Assignment", target: "BP-CheckOut", views: [SR] }
-  - { source: "ACT-Recepcny", type: "Assignment", target: "BP-PrijatieRezervacie", views: [SR] }
+  - { source: "ROLE-Recepcny", type: "Assignment", target: "BP-CheckIn", views: [SR] }
+  - { source: "ROLE-Recepcny", type: "Assignment", target: "BP-CheckOut", views: [SR] }
+  - { source: "ROLE-Recepcny", type: "Assignment", target: "BP-PrijatieRezervacie", views: [SR] }
   - { source: "AS-RESTAPISluzba", type: "Serving", target: "BP-PrijatieRezervacie", views: [SR] }
   - { source: "AS-ServisneTickety", type: "Serving", target: "BP-ZaevidovaniePoziadavky", views: [SR] }
   - { source: "AS-SpravaCennikovAOptimalizaciaCien", type: "Serving", target: "BP-NastavenieCennika", views: [SR] }
