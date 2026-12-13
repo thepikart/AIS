@@ -1,0 +1,74 @@
+# Mode: DESIGN_CONTRACT | spec baseline 0.8.0 | architektonický baseline B-02
+# Requirement: R-AutomatickeVystavovanieFaktur | INT-012, INT-013
+# STATUS: APPROVED 0.1.0 (Adriana, 2026-12-13), fakturacia.approval.yaml
+# Vnútorné synchrónne volania medzi komponentmi v AC-HotelovaAplikacia (DEC-9, ADR-007): nie sú to HTTP operácie.
+interface_contract:
+  id: "fakturacia-zdroje"
+  version: "0.1.0"
+  status: "approved"
+  style: "synchronous, in-process, iba čítanie"
+  consumer: "AC-FakturaciaAUctovnictvo"
+  requirement: "R-AutomatickeVystavovanieFaktur"
+  exposed_over_http: false
+  authorization: "bez vlastnej kontroly roly; volá ho iba AC-FakturaciaAUctovnictvo po kontrole roly na INT-010 (návrh N3)"
+  retry: "bez automatického retry (QR-017)"
+
+  operations:
+    - operation_id: "precitatRezervaciuPreFakturaciu"
+      interaction: "INT-012"
+      provider: "AC-RecepciaARezervacie"
+      application_service: "AS-SpravaRezervaciiACheckIn"
+      data_objects: ["DO-ZaznamRezervacie", "DO-ProfilHosta"]
+      rules: ["BR-034", "BR-035", "BR-036", "BR-037", "BR-038"]
+      quality: ["QR-016", "QR-017"]
+      scenarios: ["SC-128", "SC-136", "SC-137", "SC-138", "SC-143"]
+      input:
+        type: object
+        additionalProperties: false
+        required: [idRezervacie]
+        properties:
+          idRezervacie: { type: string }
+      output:
+        type: object
+        additionalProperties: false
+        required: [idRezervacie, izba, typIzby, od, do, stav, menoHosta]
+        properties:
+          idRezervacie: { type: string }
+          izba: { type: string }
+          typIzby: { type: [string, "null"] }     # chýbajúci údaj posúdi fakturácia (BR-036)
+          od: { type: string, format: date }
+          do: { type: string, format: date }
+          stav: { type: string, enum: [Rezervovana, Ubytovana, Odhlasena] }
+          menoHosta: { type: [string, "null"] }   # z DO-ProfilHosta iba meno (QR-016)
+      errors:
+        - { name: "RezervaciaNeexistuje", consumer_result: "404" }
+        - { name: "ZdrojNedostupny", consumer_result: "503" }
+
+    - operation_id: "precitatKonzumneListky"
+      interaction: "INT-013"
+      provider: "AC-EvidenciaSpotreby"
+      application_service: "AS-SpravaSpotreby"
+      data_objects: ["DO-KonzumnyListok"]
+      rules: ["BR-037", "BR-041", "BR-042", "BR-038"]
+      quality: ["QR-017"]
+      scenarios: ["SC-128", "SC-129", "SC-143", "SC-150"]
+      input:
+        type: object
+        additionalProperties: false
+        required: [idRezervacie]
+        properties:
+          idRezervacie: { type: string }
+      output:
+        type: array            # prázdne pole, ak rezervácia nemá spotrebu; nie je to chyba
+        items:
+          type: object
+          additionalProperties: false
+          required: [idRezervacie, nazovPolozky, mnozstvo, jednotkovaCena]
+          properties:
+            idRezervacie: { type: string }
+            # Hodnoty sa odovzdávajú tak, ako sú uložené; platnosť posudzuje fakturácia (BR-041).
+            nazovPolozky: { type: [string, "null"] }
+            mnozstvo: { type: [number, "null"] }
+            jednotkovaCena: { type: [number, "null"] }
+      errors:
+        - { name: "ZdrojNedostupny", consumer_result: "503" }

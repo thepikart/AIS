@@ -1,0 +1,337 @@
+# Mode: DESIGN_CONTRACT | spec baseline 0.8.0 | architektonický baseline B-02
+# Requirement: R-AutomatickeVystavovanieFaktur | INT-010
+# STATUS: APPROVED 0.1.0 (Adriana, 2026-12-13), fakturacia.approval.yaml
+# Policy: spec/policies/contract-design-profile.yaml (OpenAPI 3.1, kebab-case plural nouns, lowerCamelCase operationId,
+#   RFC 3339 UTC, problem-details, bez automatického retry a bez idempotency key, autorizácia per operation,
+#   X-Role: 401 pri chýbajúcej role, 403 pri role bez oprávnenia).
+openapi: 3.1.0
+info:
+  title: Fakturácia
+  version: 0.1.0
+  description: >
+    HTTP REST contract pre vystavenie a čítanie faktúr. Poskytuje AC-FakturaciaAUctovnictvo (AS-AutomatickaFakturacia)
+    cez AI-RecepcneRozhranie v AC-HotelovaAplikacia (DEC-10). Komunikácia je synchrónna, bez push a bez brokera.
+    Faktúry vystavuje a číta iba ROLE-UctovnikFinancnyPracovnik, iná alebo neznáma rola dostane 403 (BR-039, QR-015).
+    Rola sa posiela v hlavičke X-Role. Typ HTTP bezpečnostnej schémy profil neurčuje, preto nie je definovaný.
+    Kontroly sa vyhodnocujú v poradí 401, 403, 400, 404, 409; nedostupnosť služby alebo zdroja je 503 (BR-044).
+    Bez automatického retry a idempotency key; pri chybe actor akciu zopakuje manuálne (QR-017).
+    Faktúra sa neupravuje, nemaže ani nestornuje, preto také operácie neexistujú (BR-038).
+    Servery (base URL) nie sú v spec určené, preto nie sú uvedené.
+  x-status: approved
+  x-requirements: [R-AutomatickeVystavovanieFaktur]
+  x-component: AC-FakturaciaAUctovnictvo
+  x-exposed-by: AI-RecepcneRozhranie
+tags:
+  - name: faktury
+paths:
+  /faktury:
+    get:
+      operationId: zobrazitZoznamFaktur
+      tags: [faktury]
+      summary: Zobraziť všetky faktúry
+      description: >
+        Vráti všetky faktúry so všetkými údajmi, bez filtra, limitu a stránkovania, zoradené podľa vystaveneKedy
+        vzostupne, potom podľa cisloFaktury (BR-043). Ak žiadna faktúra neexistuje, zoznam je prázdny.
+        Čítanie sa nezaznamenáva (QR-016).
+      x-authorization-roles: [ROLE-UctovnikFinancnyPracovnik]
+      x-requirements: [R-AutomatickeVystavovanieFaktur]
+      x-interactions: [INT-010]
+      x-application-services: [AS-AutomatickaFakturacia]
+      x-component: AC-FakturaciaAUctovnictvo
+      x-business-rules: [BR-039, BR-043, BR-044]
+      x-quality-requirements: [QR-015, QR-016, QR-017]
+      x-data-objects: [DO-UctovnyDoklad]
+      x-scenarios: [SC-146, SC-147, SC-152, SC-153]
+      responses:
+        '200':
+          description: Zoznam faktúr (môže byť prázdny).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ZoznamFaktur'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/ChybajuceOpravnenie'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+    post:
+      operationId: vystavitFakturu
+      tags: [faktury]
+      summary: Vystaviť faktúru pre odhlásenú rezerváciu
+      description: >
+        Vystaví faktúru za ubytovanie a reštauračnú spotrebu jednej rezervácie. Actor zadáva iba idRezervacie, všetky
+        ostatné údaje dopĺňa systém (BR-037). Rezervácia musí existovať (inak 404), byť v stave Odhlasena a nesmie mať
+        faktúru (inak 409), aj pri súbežných pokusoch (BR-034).
+        Noci sú všetky dni od po do vrátane; každá sa ocení tarifou pre typ izby rezervácie z cenníka v stave Aktivny
+        v čase vystavenia, ktorý ju pokrýva; typ izby sa porovnáva po orezaní medzier bez ohľadu na veľkosť písmen
+        (BR-035). Noci s rovnakou cenou tvoria jednu položku a každý konzumný lístok samostatnú položku (BR-042).
+        Ak údaj chýba alebo je neplatný, faktúra nevznikne ani sčasti (BR-036, BR-041).
+        Číslo je RRRR-NNNN podľa roka vystaveneKedy v UTC, rad nemá medzery; neúspešný pokus číslo nespotrebuje (BR-040).
+        Vystavenie nemení žiadne zdrojové údaje (BR-038). Check-out faktúru nevystavuje (BR-034).
+      x-authorization-roles: [ROLE-UctovnikFinancnyPracovnik]
+      x-requirements: [R-AutomatickeVystavovanieFaktur]
+      x-interactions: [INT-010, INT-011, INT-012, INT-013]
+      x-application-services: [AS-AutomatickaFakturacia]
+      x-component: AC-FakturaciaAUctovnictvo
+      x-business-rules: [BR-034, BR-035, BR-036, BR-037, BR-038, BR-039, BR-040, BR-041, BR-042, BR-044]
+      x-quality-requirements: [QR-015, QR-016, QR-017]
+      x-data-objects: [DO-UctovnyDoklad, DO-ZaznamRezervacie, DO-ProfilHosta, DO-CennikATarify, DO-KonzumnyListok]
+      x-lifecycle: LC-DO-UctovnyDoklad
+      x-scenarios: [SC-128, SC-129, SC-130, SC-131, SC-132, SC-133, SC-134, SC-135, SC-136, SC-137, SC-138, SC-139, SC-140, SC-141, SC-143, SC-144, SC-146, SC-148, SC-149, SC-150, SC-151, SC-155]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FakturaVstup'
+      responses:
+        '201':
+          description: Faktúra bola vystavená.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Faktura'
+        '400':
+          $ref: '#/components/responses/NeplatnyVstup'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/ChybajuceOpravnenie'
+        '404':
+          $ref: '#/components/responses/RezervaciaNeexistuje'
+        '409':
+          $ref: '#/components/responses/Konflikt'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+  /faktury/{cisloFaktury}:
+    parameters:
+      - $ref: '#/components/parameters/CisloFaktury'
+    get:
+      operationId: zobrazitFakturu
+      tags: [faktury]
+      summary: Zobraziť detail faktúry
+      description: >
+        Vráti faktúru tak, ako bola vystavená; neskoršie zmeny cenníka, rezervácie ani spotreby ju neovplyvnia (BR-038).
+        Čítanie sa nezaznamenáva (QR-016).
+      x-authorization-roles: [ROLE-UctovnikFinancnyPracovnik]
+      x-requirements: [R-AutomatickeVystavovanieFaktur]
+      x-interactions: [INT-010]
+      x-application-services: [AS-AutomatickaFakturacia]
+      x-component: AC-FakturaciaAUctovnictvo
+      x-business-rules: [BR-038, BR-039, BR-043, BR-044]
+      x-quality-requirements: [QR-015, QR-016, QR-017]
+      x-data-objects: [DO-UctovnyDoklad]
+      x-scenarios: [SC-141, SC-145, SC-146, SC-147, SC-154]
+      responses:
+        '200':
+          description: Faktúra.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Faktura'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/ChybajuceOpravnenie'
+        '404':
+          $ref: '#/components/responses/FakturaNeexistuje'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+components:
+  parameters:
+    CisloFaktury:
+      name: cisloFaktury
+      in: path
+      required: true
+      description: Číslo faktúry. Hodnota, ktorej nezodpovedá žiadna faktúra (aj v inom tvare), vráti 404.
+      schema:
+        type: string
+        minLength: 1
+  schemas:
+    FakturaVstup:
+      type: object
+      additionalProperties: false
+      required: [idRezervacie]
+      properties:
+        idRezervacie:
+          type: string
+          pattern: '\S'
+    PolozkaUbytovania:
+      type: object
+      description: Noci s rovnakou cenou za noc (BR-042).
+      required: [typIzby, cenaZaNoc, pocetNoci, suma]
+      properties:
+        typIzby:
+          type: string
+          description: Typ izby z rezervácie po orezaní medzier.
+        cenaZaNoc:
+          type: number
+          exclusiveMinimum: 0
+          multipleOf: 0.01
+        pocetNoci:
+          type: integer
+          minimum: 1
+        suma:
+          type: number
+          exclusiveMinimum: 0
+          multipleOf: 0.01
+          description: cenaZaNoc x pocetNoci v EUR.
+    PolozkaSpotreby:
+      type: object
+      description: Jeden konzumný lístok (BR-041, BR-042).
+      required: [nazovPolozky, mnozstvo, jednotkovaCena, suma]
+      properties:
+        nazovPolozky:
+          type: string
+          pattern: '\S'
+        mnozstvo:
+          type: integer
+          minimum: 1
+        jednotkovaCena:
+          type: number
+          exclusiveMinimum: 0
+          multipleOf: 0.01
+        suma:
+          type: number
+          exclusiveMinimum: 0
+          multipleOf: 0.01
+          description: mnozstvo x jednotkovaCena v EUR.
+    Faktura:
+      type: object
+      description: Reprezentácia DO-UctovnyDoklad (BR-037).
+      required: [cisloFaktury, vystaveneKedy, vystavil, idRezervacie, menoHosta, izba, od, do, polozkyUbytovania, polozkySpotreby, sumaSpolu, stav]
+      properties:
+        cisloFaktury:
+          type: string
+          pattern: '^[0-9]{4}-[0-9]{4}$'
+          description: RRRR-NNNN, poradie v roku od 0001 (BR-040).
+        vystaveneKedy:
+          type: string
+          format: date-time
+          description: Čas vystavenia, RFC 3339 UTC.
+        vystavil:
+          type: string
+          const: ROLE-UctovnikFinancnyPracovnik
+          description: Rola actora (BR-039).
+        idRezervacie:
+          type: string
+        menoHosta:
+          type: string
+          description: Osobný údaj; jediný údaj z profilu hosťa (QR-016).
+        izba:
+          type: string
+        od:
+          type: string
+          format: date
+        do:
+          type: string
+          format: date
+        polozkyUbytovania:
+          type: array
+          minItems: 1
+          description: Zoradené podľa prvej noci, ktorú položka obsahuje.
+          items:
+            $ref: '#/components/schemas/PolozkaUbytovania'
+        polozkySpotreby:
+          type: array
+          description: Môže byť prázdny; v poradí, v akom ich vrátil zdroj spotreby.
+          items:
+            $ref: '#/components/schemas/PolozkaSpotreby'
+        sumaSpolu:
+          type: number
+          exclusiveMinimum: 0
+          multipleOf: 0.01
+          description: Súčet súm všetkých položiek v EUR, bez rozpisu DPH.
+        stav:
+          type: string
+          const: Vystavena
+    ZoznamFaktur:
+      type: object
+      required: [faktury]
+      properties:
+        faktury:
+          type: array
+          items:
+            $ref: '#/components/schemas/Faktura'
+    ProblemDetails:
+      type: object
+      description: Chyba podľa problem-details (RFC 9457).
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+        dovod:
+          type: string
+          description: Rozlíšenie dôvodu pri 409 (BR-044).
+          enum: [RezervaciaNieJeOdhlasena, FakturaExistuje, ChybajuciAleboNeplatnyUdaj]
+        udaje:
+          type: array
+          minItems: 1
+          description: Iba pri ChybajuciAleboNeplatnyUdaj; všetky zistené chýbajúce alebo neplatné údaje (BR-036).
+          items:
+            type: object
+            required: [udaj, problem]
+            properties:
+              udaj:
+                type: string
+                enum: [menoHosta, typIzby, cenaZaNoc, nazovPolozky, mnozstvo, jednotkovaCena]
+              problem:
+                type: string
+                enum: [Chyba, Neplatny]
+              den:
+                type: string
+                format: date
+                description: Noc, pre ktorú chýba cena (iba pri udaj cenaZaNoc).
+  responses:
+    NeplatnyVstup:
+      description: Neplatný alebo neúplný vstup; faktúra nevznikla.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Neprihlaseny:
+      description: Používateľ nie je prihlásený (chýba X-Role) (QR-015).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    ChybajuceOpravnenie:
+      description: Rola na túto akciu nemá oprávnenie (BR-039, QR-015); nič sa nezmenilo.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    RezervaciaNeexistuje:
+      description: Rezervácia neexistuje; faktúra nevznikla (BR-034).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    FakturaNeexistuje:
+      description: Faktúra neexistuje (BR-044).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Konflikt:
+      description: Faktúra nevznikla; dôvod je v poli dovod (BR-034, BR-036, BR-041).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Nedostupne:
+      description: Služba alebo zdroj údajov je dočasne nedostupný; nič nevzniklo, actor akciu zopakuje ručne (QR-017).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
