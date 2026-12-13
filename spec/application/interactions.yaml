@@ -95,3 +95,47 @@ interactions:
     requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
     decision: "DEC-3, DEC-8, DEC-13: synchronous HTTP REST cez AI-RecepcneRozhranie."
     status: "approved"
+
+  - id: "INT-010"
+    consumer: "ROLE-UctovnikFinancnyPracovnik"
+    provider: "AC-FakturaciaAUctovnictvo"
+    uses_application_service: "AS-AutomatickaFakturacia"
+    information: ["DO-UctovnyDoklad"]
+    purpose: "vystavenie faktúry pre odhlásenú rezerváciu a čítanie faktúr (DEC-2, DEC-8)"
+    communication_style: "synchronous"
+    requirements: ["R-AutomatickeVystavovanieFaktur"]
+    decision: "DEC-10: synchronous HTTP REST cez AI-RecepcneRozhranie."
+    status: "draft"
+
+  - id: "INT-011"
+    consumer: "AC-FakturaciaAUctovnictvo"
+    provider: "AC-ManazmentACenotvorba"
+    uses_application_service: "AS-SpravaCennikovAOptimalizaciaCien"
+    information: ["DO-CennikATarify"]
+    purpose: "čítanie aktívnych cenníkov cez existujúci approved contract sprava-cennikov pod rolou ROLE-UctovnikFinancnyPracovnik"
+    communication_style: "synchronous"
+    requirements: ["R-AutomatickeVystavovanieFaktur"]
+    decision: "DEC-9, ADR-007 (Proposed): vnútorné volanie medzi komponentmi v AC-HotelovaAplikacia, iba čítanie."
+    status: "draft"
+
+  - id: "INT-012"
+    consumer: "AC-FakturaciaAUctovnictvo"
+    provider: "AC-RecepciaARezervacie"
+    uses_application_service: "AS-SpravaRezervaciiACheckIn"
+    information: ["DO-ZaznamRezervacie", "DO-ProfilHosta"]
+    purpose: "čítanie jednej rezervácie a mena hosťa"
+    communication_style: "synchronous"
+    requirements: ["R-AutomatickeVystavovanieFaktur"]
+    decision: "DEC-9, ADR-007 (Proposed): vnútorné volanie medzi komponentmi v AC-HotelovaAplikacia, iba čítanie."
+    status: "draft"
+
+  - id: "INT-013"
+    consumer: "AC-FakturaciaAUctovnictvo"
+    provider: "AC-EvidenciaSpotreby"
+    uses_application_service: "AS-SpravaSpotreby"
+    information: ["DO-KonzumnyListok"]
+    purpose: "čítanie konzumných lístkov jednej rezervácie"
+    communication_style: "synchronous"
+    requirements: ["R-AutomatickeVystavovanieFaktur"]
+    decision: "DEC-9, ADR-007 (Proposed): vnútorné volanie medzi komponentmi v AC-HotelovaAplikacia, iba čítanie."
+    status: "draft"

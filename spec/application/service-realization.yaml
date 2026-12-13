@@ -79,3 +79,19 @@ service_realization:
       - "AU: AS-SpravaCennikovAOptimalizaciaCien obsluhuje BP-TvorbaCennika; väzbu na Application Interface view nezobrazuje, rozhranie je AI-RecepcneRozhranie (DEC-13)."
       - "ROLE-UctovnikFinancnyPracovnik cenníky iba číta v rámci BP-VyhodnotenieObsadenostiAVynosov (DEC-8, DEC-10); tento proces BS-SpravaCien nerealizuje."
     status: "approved"
+
+  - business_service: "BS-FakturaciaAZuctovanie"
+    used_by_roles: ["ROLE-UctovnikFinancnyPracovnik"]
+    realized_by_business_processes:
+      - "BP-VyuctovanieAFakturacia"
+    supported_by_application_services:
+      - "AS-AutomatickaFakturacia"
+    provided_by_components:
+      - "AC-FakturaciaAUctovnictvo"   # AS-AutomatickaFakturacia
+    requirements: ["R-AutomatickeVystavovanieFaktur"]
+    model_notes:
+      - "BPC01, BPC04, SR: oba elementy Vyúčtovanie a fakturácia realizujú BS-FakturaciaAZuctovanie; AS-AutomatickaFakturacia v SR obsluhuje iba element z BPC01 (DEC-3)."
+      - "REQ: AS-AutomatickaFakturacia realizuje Requirement; SC: AC-FakturaciaAUctovnictvo realizuje túto službu."
+      - "AU: AS-AutomatickaFakturacia nie je zobrazená; rozhranie je AI-RecepcneRozhranie (DEC-10)."
+      - "Údaje číta od AC-ManazmentACenotvorba, AC-RecepciaARezervacie a AC-EvidenciaSpotreby (DEC-9, ADR-007)."
+    status: "draft"

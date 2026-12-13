@@ -1,7 +1,7 @@
 ## PREPARE_SPEC
 Mode: PREPARE_SPEC
-Change: R-NastrojNaFlexibilnuSpravuCennikov
-Specification baseline: 0.7.0
+Change: R-AutomatickeVystavovanieFaktur
+Specification baseline: 0.8.0
 
 Prečítaj manifest.yaml a registrované podklady v rozsahu úlohy.
 Obrázky zo Sparx EA použi podľa uvedeného baseline a stavu kontroly.

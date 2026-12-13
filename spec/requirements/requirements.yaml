@@ -214,4 +214,34 @@ requirements:
     scope_notes:
       - "Mimo rozsahu: vyúčtovanie a fakturácia, rezervácie, zverejnenie cien a synchronizácia s OTA, vyhodnotenie obsadenosti a výnosov, výnosové reporty, optimalizácia cien, ceny reštaurácie."
 
+  - id: "R-AutomatickeVystavovanieFaktur"
+    title: "Automatické vystavovanie faktúr z údajov"
+    statement: >
+      Systém musí umožniť účtovníkovi / finančnému pracovníkovi vystaviť pre
+      odhlásenú rezerváciu faktúru za ubytovanie a reštauračnú spotrebu, v ktorej
+      údaje automaticky doplní systém z evidovaných údajov, a faktúry čítať.
+    rationale: >
+      Manuálne vystavovanie faktúr je chybové (ASM-ChybovostManualnehoVystavovania,
+      DRV-Fakturacia); požiadavka realizuje Goal G-AutomatizaciaVyplnaniaUdajov.
+    source_goals: ["G-AutomatizaciaVyplnaniaUdajov"]
+    owner: ["ROLE-UctovnikFinancnyPracovnik"]
+    priority: "must"
+    status: "draft"
+    realized_by: ["AS-AutomatickaFakturacia"]
+    acceptance_scenarios: []
+    decisions:
+      - "DEC-1 (model): AS-AutomatickaFakturacia realizuje Requirement (REQ) a poskytuje ju AC-FakturaciaAUctovnictvo (SC); v SR obsluhuje BP-VyuctovanieAFakturacia, ktorý realizuje BS-FakturaciaAZuctovanie."
+      - "DEC-2 (OQ-1): Faktúru vyžiada účtovník / finančný pracovník pre rezerváciu v stave Odhlasena; „automaticky“ znamená, že všetky údaje doplní systém. Check-out faktúru nevystavuje a nemení sa."
+      - "DEC-3 (OQ-2): Jedna faktúra obsahuje ubytovanie aj reštauračnú spotrebu rezervácie. Hostia reštaurácie bez rezervácie sú mimo rozsahu. SR zobrazuje obsluhu AS-AutomatickaFakturacia iba pre proces pobytu; zahrnutie spotreby je textové rozhodnutie podľa BPC04 a gap G4."
+      - "DEC-4 (OQ-3): Faktúra obsahuje číslo, dátum vystavenia, idRezervacie, meno hosťa, izbu, od, do, položky ubytovania, položky spotreby a sumu spolu v EUR. Rozpis DPH, adresu a identifikačné čísla neobsahuje."
+      - "DEC-5 (OQ-4): DO-ZaznamRezervacie sa dopĺňa o typIzby. Noci sú všetky dni od až do vrátane; každá noc sa ocení z aktívneho cenníka (stav Aktivny v čase vystavenia), ktorý ju pokrýva, tarifou pre typ izby rezervácie (porovnanie ako BR-026). Ceny spotreby pochádzajú z konzumného lístka."
+      - "DEC-6 (OQ-5): Ak chýba cena, typ izby alebo iný potrebný údaj, faktúra nevznikne a actor dostane informáciu, čo chýba. Chýbajúca spotreba nie je chyba."
+      - "DEC-7 (OQ-6): Faktúra má jediný stav Vystavena; neupravuje sa a nestornuje. Na rezerváciu je najviac jedna faktúra, ďalší pokus sa zamietne. Spotreba doplnená po vystavení sa do faktúry nedostane."
+      - "DEC-8 (OQ-7): Faktúry vystavuje a číta iba ROLE-UctovnikFinancnyPracovnik. Zaznamenáva sa rola actora a čas vystavenia. Faktúra obsahuje osobný údaj (meno hosťa); BR-023 sa týka iba vyhľadávania rezervácií."
+      - "DEC-9 (OQ-8): Ceny ubytovania sa čítajú cez existujúce rozhranie cenníkov; rezervácia a meno hosťa cez nové rozhranie AC-RecepciaARezervacie a spotreba cez nové rozhranie AC-EvidenciaSpotreby, obe iba na čítanie (ADR-007, Proposed). Evidovanie spotreby je mimo rozsahu; konzumné lístky sa predpokladajú."
+      - "DEC-10 (OQ-9): INT-010 je synchronous HTTP REST cez AI-RecepcneRozhranie; Application Usage view túto väzbu nezobrazuje, ide o textové rozhodnutie."
+      - "DEC-11 (OQ-10): Priorita must."
+    scope_notes:
+      - "Mimo rozsahu: odoslanie na štátny portál e-faktúr (R-PrepojenieSoStatnymPortalomEFaktur), párovanie platieb a bankové výpisy (R-IntegraciaBankovychVypisov), platobný terminál, výnosové reporty, daňové výkazy, evidovanie spotreby, faktúry bez rezervácie, úprava a storno faktúry."
+
 constraints: []
