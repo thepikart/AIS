@@ -78,7 +78,7 @@ paths:
       x-quality-requirements: [QR-015, QR-016, QR-017]
       x-data-objects: [DO-UctovnyDoklad, DO-ZaznamRezervacie, DO-ProfilHosta, DO-CennikATarify, DO-KonzumnyListok]
       x-lifecycle: LC-DO-UctovnyDoklad
-      x-scenarios: [SC-128, SC-129, SC-130, SC-131, SC-132, SC-133, SC-134, SC-135, SC-136, SC-137, SC-138, SC-139, SC-140, SC-141, SC-143, SC-144, SC-146, SC-148, SC-149, SC-150, SC-151, SC-155]
+      x-scenarios: [SC-128, SC-129, SC-130, SC-131, SC-132, SC-133, SC-134, SC-135, SC-136, SC-137, SC-138, SC-139, SC-140, SC-141, SC-143, SC-144, SC-146, SC-148, SC-149, SC-150, SC-151, SC-155, SC-157]
       requestBody:
         required: true
         content:

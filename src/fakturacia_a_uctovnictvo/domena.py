@@ -8,6 +8,10 @@ ODHLASENA = "Odhlasena"
 AKTIVNY = "Aktivny"
 VYSTAVENA = "Vystavena"
 
+# Horné limity fakturácie (BR-035, BR-041, DEC-19); držia výpočet súm presný a bez pretečenia.
+MAX_CENA = Decimal(100000)
+MAX_MNOZSTVO = 10000
+
 NIE_JE_ODHLASENA = "RezervaciaNieJeOdhlasena"
 FAKTURA_EXISTUJE = "FakturaExistuje"
 CHYBA_UDAJA = "ChybajuciAleboNeplatnyUdaj"
@@ -101,6 +105,10 @@ def ocen_pobyt(typ_izby, od, do, cenniky):
                      for nazov, cena in c.tarify if nazov.strip().casefold() == typ.casefold()), None)
         if cena is None:
             problemy.append(_problem("cenaZaNoc", "Chyba", noc))
+        elif cena > MAX_CENA:
+            neplatna = _problem("cenaZaNoc", "Neplatny")   # bez den: contract ho má iba pre chýbajúcu cenu
+            if neplatna not in problemy:
+                problemy.append(neplatna)
         else:
             pocty[cena] = pocty.get(cena, 0) + 1
     return tuple(PolozkaUbytovania(typ, cena, pocet) for cena, pocet in pocty.items()), problemy
@@ -133,12 +141,12 @@ def over_spotrebu(listky):
         mnozstvo = _cislo(listok.mnozstvo)
         if listok.mnozstvo is None:
             chyby.append(_problem("mnozstvo", "Chyba"))
-        elif mnozstvo is None or mnozstvo <= 0 or mnozstvo != mnozstvo.to_integral_value():
+        elif mnozstvo is None or not 0 < mnozstvo <= MAX_MNOZSTVO or mnozstvo != mnozstvo.to_integral_value():
             chyby.append(_problem("mnozstvo", "Neplatny"))
         cena = _cislo(listok.jednotkova_cena)
         if listok.jednotkova_cena is None:
             chyby.append(_problem("jednotkovaCena", "Chyba"))
-        elif cena is None or cena <= 0 or not _najviac_dve_miesta(cena):
+        elif cena is None or not 0 < cena <= MAX_CENA or not _najviac_dve_miesta(cena):
             chyby.append(_problem("jednotkovaCena", "Neplatny"))
         if chyby:
             problemy.extend(chyby)

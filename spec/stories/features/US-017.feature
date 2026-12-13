@@ -1,12 +1,12 @@
 Feature: Čítanie faktúr a oprávnenia (US-017)
 
-  @SC-145 @BR-039
+  @SC-145 @BR-039 @QR-016
   Scenario: Zobrazenie vystavenej faktúry
     Given existuje vystavená faktúra
     When účtovník ju zobrazí
     Then vidí všetky údaje faktúry vrátane roly a času vystavenia
 
-  @SC-146 @QR-015
+  @SC-146 @QR-015 @QR-016
   Scenario Outline: Iná rola nemá prístup k faktúram
     Given používateľ je prihlásený ako <rola>
     When sa pokúsi vystaviť alebo zobraziť faktúru

@@ -16,7 +16,7 @@ contract_mapping:
   events: []                 # DEC-10: synchronous REST, bez push a bez brokera
   consumed_contracts:
     - contract: "sprava-cennikov"
-      version: "0.1.0"
+      version: "0.2.0"
       operation_id: "zobrazitZoznamCennikov"
       interaction: "INT-011"
       role: "ROLE-UctovnikFinancnyPracovnik"
@@ -42,7 +42,7 @@ contract_mapping:
       data_objects: ["DO-UctovnyDoklad", "DO-ZaznamRezervacie", "DO-ProfilHosta", "DO-CennikATarify", "DO-KonzumnyListok"]
       scenarios:
         positive: ["SC-128", "SC-129", "SC-130", "SC-131", "SC-132", "SC-141", "SC-148", "SC-149", "SC-151"]
-        negative: ["SC-133 (409)", "SC-134 (409)", "SC-135 (409)", "SC-136 (409)", "SC-137 (409)", "SC-138 (404)", "SC-139 (409)", "SC-140 (409)", "SC-143 (503)", "SC-144 (503)", "SC-146 (403)", "SC-150 (409)", "SC-155 (403)"]
+        negative: ["SC-133 (409)", "SC-134 (409)", "SC-135 (409)", "SC-136 (409)", "SC-137 (409)", "SC-138 (404)", "SC-139 (409)", "SC-140 (409)", "SC-143 (503)", "SC-144 (503)", "SC-146 (403)", "SC-150 (409)", "SC-155 (403)", "SC-157 (409)"]
     - operation_id: "zobrazitZoznamFaktur"
       http: "GET /faktury"
       roles: ["ROLE-UctovnikFinancnyPracovnik"]

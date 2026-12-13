@@ -1,4 +1,4 @@
-"""Akceptačné testy SC-100..SC-127 (US-013..US-015), každý scenár má vlastný test."""
+"""Akceptačné testy SC-100..SC-127 a SC-156 (US-013..US-015), každý scenár má vlastný test."""
 import unittest
 
 from podpora import MANAZER, RECEPCNY, UCTOVNIK, CennikTestCase
@@ -54,6 +54,13 @@ class CennikAkceptaciaTest(CennikTestCase):
         i = self.novy_cennik()
         self.assertEqual(self.uprav_cennik(i, self.udaje(polozky=[tarifa(0)])).status, 400)
         self.assertEqual(self.cennik(i).telo["polozky"], [tarifa(80)])
+
+    def test_sc156_cena_nad_limit(self):
+        self.assertEqual(self.vytvor_cennik(self.udaje(polozky=[tarifa(100000.01)])).status, 400)
+        self.nic_sa_neulozilo()
+        i = self.novy_cennik(polozky=[tarifa(100000)])          # hranica je povolená
+        self.assertEqual(self.uprav_cennik(i, self.udaje(polozky=[tarifa(100001)])).status, 400)
+        self.assertEqual(self.cennik(i).telo["polozky"], [tarifa(100000)])
 
     def test_sc105_aktivny_sa_neupravi(self):
         i = self.novy_cennik(aktivny=True)

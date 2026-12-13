@@ -153,6 +153,15 @@ Feature: Vystavenie faktúry (US-016)
       | desatinné množstvo                   |
       | cenu 0 EUR                           |
       | cenu s 3 desatinnými miestami        |
+      | množstvo 10 001                      |
+      | cenu 100 000,01 EUR                  |
+
+  @SC-157 @BR-035
+  Scenario: Tarifa nad limit sa nefakturuje
+    Given aktívny cenník má pre typ izby rezervácie cenu vyššiu ako 100 000 EUR za noc
+    When účtovník vystaví faktúru
+    Then faktúra nevznikne
+    And účtovník je informovaný, že cena za noc je neplatná
 
   @SC-151 @BR-042
   Scenario: Noci s rovnakou cenou tvoria jednu položku

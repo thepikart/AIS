@@ -1,9 +1,13 @@
 """Acceptance testy R-AutomatickeVystavovanieFaktur: scenáre SC-128..155 (US-016, US-017)."""
 import threading
 import unittest
+from dataclasses import replace
 from datetime import date, datetime, timezone
+from decimal import Decimal
 
 from podpora import MANAZER, RECEPCNY, UCTOVNIK, UDRZBA, FakturaTestCase
+
+from manazment_a_cenotvorba.domena import Tarifa
 
 
 class VystavenieFakturyTest(FakturaTestCase):
@@ -73,7 +77,9 @@ class VystavenieFakturyTest(FakturaTestCase):
     def test_sc135_chyba_tarifa_pre_typ_izby(self):
         self.aktivny_cennik(typ="apartmán")
         self.odhlasena()
-        self.chyba_udaj(self.vystav(), "cenaZaNoc")
+        v = self.vystav()
+        self.chyba_udaj(v, "cenaZaNoc")
+        self.assertIn("typ izby dvojlôžková", v.telo["detail"])
 
     def test_sc136_bez_typu_izby(self):
         self.aktivny_cennik()
@@ -163,12 +169,23 @@ class VystavenieFakturyTest(FakturaTestCase):
         self.aktivny_cennik()
         pripady = [("nazovPolozky", {"nazov": "  "}), ("mnozstvo", {"mnozstvo": 0}),
                    ("mnozstvo", {"mnozstvo": 1.5}), ("jednotkovaCena", {"cena": 0}),
-                   ("jednotkovaCena", {"cena": 1.234})]
+                   ("jednotkovaCena", {"cena": 1.234}),
+                   ("mnozstvo", {"mnozstvo": 10001}), ("jednotkovaCena", {"cena": 100000.01})]
         for i, (udaj, chyba) in enumerate(pripady):
             with self.subTest(chyba=chyba):
                 self.odhlasena(f"R{i}")
                 self.spotreba(f"R{i}", **chyba)
                 self.chyba_udaj(self.vystav(f"R{i}"), udaj, "Neplatny")
+
+    def test_sc157_tarifa_nad_limit(self):
+        # sprava-cennikov 0.2.0 takú cenu neprijme; fakturácia ju zamietne aj vtedy, keď už je uložená.
+        id_cennika = self.aktivny_cennik()
+        self.uloziste_cennikov.upravit(id_cennika, lambda c, _: replace(c, udaje=replace(
+            c.udaje, polozky=(Tarifa("dvojlôžková", Decimal("1e999999")),))))
+        self.odhlasena(od=date(2026, 6, 1), do=date(2026, 6, 30))
+        v = self.vystav()
+        self.chyba_udaj(v, "cenaZaNoc", "Neplatny")
+        self.assertEqual(len(v.telo["udaje"]), 1)
 
     def test_sc151_rovnaka_cena_jedna_polozka(self):
         self.aktivny_cennik(do="2026-06-10")
@@ -204,10 +221,12 @@ class CitanieFakturTest(FakturaTestCase):
             self.assertEqual(v.status, 401, v.telo)
 
     def test_sc152_zoznam_podla_casu(self):
-        prva = self.vystavena("R2")
+        # Neskorší čas sa vystaví ako prvý, aby poradie vloženia nezodpovedalo očakávanému.
         self.teraz = datetime(2026, 12, 14, 8, 0, tzinfo=timezone.utc)
-        druha = self.vystavena("R1")
-        self.assertEqual(self.faktury().telo["faktury"], [prva, druha])
+        novsia = self.vystavena("R1")
+        self.teraz = datetime(2026, 12, 13, 8, 0, tzinfo=timezone.utc)
+        starsia = self.vystavena("R2")
+        self.assertEqual(self.faktury().telo["faktury"], [starsia, novsia])
 
     def test_sc153_prazdny_zoznam(self):
         v = self.faktury()

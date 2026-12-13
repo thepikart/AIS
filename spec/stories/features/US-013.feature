@@ -45,6 +45,13 @@ Feature: Vytvorenie, úprava a zmazanie cenníka (US-013)
     Then úprava sa zamietne
     And cena tarify zostane 80 EUR
 
+  @SC-156 @BR-026
+  Scenario: Cena nad limit sa zamietne
+    Given hotelový manažér zadáva cenník s cenou za noc vyššou ako 100 000 EUR
+    When cenník uloží
+    Then cenník sa nevytvorí ani nezmení
+    And je informovaný o neplatnom údaji
+
   @SC-105 @BR-027
   Scenario: Aktívny cenník sa nedá upraviť
     Given cenník "Leto" je v stave "Aktivny"

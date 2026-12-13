@@ -49,7 +49,7 @@ class RezervaciaPreFakturaciu(CitanieRezervacie):
 
 
 class CennikyPreFakturaciu(CitanieCennikov):
-    """Adaptér INT-011: zoznam cenníkov (sprava-cennikov 0.1.0) pod rolou účtovníka, iba čítanie."""
+    """Adaptér INT-011: zoznam cenníkov (sprava-cennikov 0.2.0) pod rolou účtovníka, iba čítanie."""
 
     def __init__(self, sluzba: SpravaCennikovSluzba):
         self._sluzba = sluzba

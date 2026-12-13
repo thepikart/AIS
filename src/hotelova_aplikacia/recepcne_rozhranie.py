@@ -1,6 +1,6 @@
 """AI-RecepcneRozhranie: HTTP REST podľa approved contractov servisne-tickety (INT-001, INT-002),
 stav-izby 0.1.0 (INT-003, INT-004), kalendar-obsadenosti 0.1.0 (INT-005) a
-vyhladavanie-rezervacii 0.1.0 (INT-007), sprava-cennikov 0.1.0 (INT-008, INT-009) a fakturacia 0.1.0 (INT-010).
+vyhladavanie-rezervacii 0.1.0 (INT-007), sprava-cennikov 0.2.0 (INT-008, INT-009) a fakturacia 0.1.0 (INT-010).
 
 Autentifikácia: AC-HotelovaAplikacia po prihlásení pošle rolu v hlavičke X-Role (profil).
 Chýbajúca rola -> 401; rola bez oprávnenia (aj neznáma hodnota) -> 403 (ADR-004).
@@ -291,7 +291,7 @@ class RecepcneRozhranie:
             return _chyba(503, "Služba je dočasne nedostupná", "Služba je dočasne nedostupná; zopakujte akciu.")
 
     def _spracuj_cenniky(self, metoda, casti, rola, telo_bajty) -> Odpoved:
-        """sprava-cennikov 0.1.0: poradie kontrol 401, 403, 400, 404, 409; nedostupné úložisko 503."""
+        """sprava-cennikov 0.2.0: poradie kontrol 401, 403, 400, 404, 409; nedostupné úložisko 503."""
         c = self._cenniky
 
         def ok(status, najdeny):

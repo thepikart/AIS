@@ -39,7 +39,7 @@ data_objects:
     fields:
       - { name: "idRezervacie", type: "text", required: true }
       - { name: "izba", type: "reference", ref: "DO-StavIzby", required: true }
-      - { name: "typIzby", type: "text", required: true, note: "typ izby pre ocenenie pobytu (R-AutomatickeVystavovanieFaktur DEC-5)" }
+      - { name: "typIzby", type: "text", required: true, note: "typ izby pre ocenenie pobytu (R-AutomatickeVystavovanieFaktur DEC-5); ak v údajoch chýba, faktúra nevznikne (BR-036, SC-136)" }
       - { name: "od", type: "date", required: true, note: "prvý deň ubytovania" }
       - { name: "do", type: "date", required: true, note: "posledný deň obsadenia; nie je skorší ako od" }
       - { name: "host", type: "reference", ref: "DO-ProfilHosta", required: true, note: "osobný údaj; v kalendári sa nezobrazuje (DEC-4)" }
@@ -79,7 +79,7 @@ data_objects:
       - { name: "nazov", type: "text", required: true, note: "neprázdny po orezaní medzier; môže sa opakovať (DEC-12, DEC-16, DEC-17)" }
       - { name: "od", type: "date", required: true, note: "prvý deň platnosti" }
       - { name: "do", type: "date", required: true, note: "posledný deň platnosti; nie je skorší ako od (DEC-7)" }
-      - { name: "polozky", type: "list", required: true, note: "aspoň jedna tarifa: typIzby (neprázdny voľný text; v cenníku sa neopakuje bez ohľadu na veľkosť písmen) a cenaZaNoc v EUR (> 0, najviac 2 desatinné miesta) (DEC-6, DEC-12, DEC-16, DEC-20)" }
+      - { name: "polozky", type: "list", required: true, note: "aspoň jedna tarifa: typIzby (neprázdny voľný text; v cenníku sa neopakuje bez ohľadu na veľkosť písmen) a cenaZaNoc v EUR (> 0, najviac 100 000, najviac 2 desatinné miesta) (DEC-6, DEC-12, DEC-16, DEC-20, DEC-22)" }
       - { name: "stav", type: "text", values: ["Koncept", "Aktivny"], required: true, note: "DEC-7" }
       - { name: "zmenil", type: "reference", ref: "ROLE-HotelovyManazer", required: true, note: "rola actora poslednej zmeny (DEC-9)" }
       - { name: "zmenene_kedy", type: "datetime", required: true, note: "čas poslednej zmeny (DEC-9)" }

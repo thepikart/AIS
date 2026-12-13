@@ -188,7 +188,7 @@ requirements:
     priority: "must"
     status: "approved"
     realized_by: ["AS-SpravaCennikovAOptimalizaciaCien"]
-    acceptance_scenarios: ["SC-100", "SC-101", "SC-102", "SC-103", "SC-104", "SC-105", "SC-106", "SC-107", "SC-108", "SC-109", "SC-110", "SC-111", "SC-112", "SC-113", "SC-114", "SC-115", "SC-116", "SC-117", "SC-118", "SC-119", "SC-120", "SC-121", "SC-122", "SC-123", "SC-124", "SC-125", "SC-126", "SC-127"]
+    acceptance_scenarios: ["SC-100", "SC-101", "SC-102", "SC-103", "SC-104", "SC-105", "SC-106", "SC-107", "SC-108", "SC-109", "SC-110", "SC-111", "SC-112", "SC-113", "SC-114", "SC-115", "SC-116", "SC-117", "SC-118", "SC-119", "SC-120", "SC-121", "SC-122", "SC-123", "SC-124", "SC-125", "SC-126", "SC-127", "SC-156"]
     decisions:
       - "DEC-1 (model): AS-SpravaCennikovAOptimalizaciaCien realizuje Requirement (REQ) a poskytuje ju AC-ManazmentACenotvorba (SC: Realization)."
       - "DEC-2 (model): Cenník spravuje ROLE-HotelovyManazer, priradený k BP-TvorbaCennika (BPC03, SR). Hlavný proces je BP-NastavenieCennika, ktorý realizuje BS-SpravaCien a obsluhuje ho AS-SpravaCennikovAOptimalizaciaCien (SR)."
@@ -211,6 +211,7 @@ requirements:
       - "DEC-19 (D-6: A): Kontroly sa vyhodnocujú v poradí 401, 403, 400, 404, 409; neexistujúci cenník je 404 (BR-033)."
       - "DEC-20 (D-7: A): Tarifa s prázdnym typom izby (aj po orezaní medzier) sa zamietne (BR-026)."
       - "DEC-21: BR-025 až BR-033, QR-012 až QR-014, LC-DO-CennikATarify a scenáre SC-100 až SC-127 sú schválené. Privacy (cenníky neobsahujú osobné údaje) a deployable Artifact sú pre tento Requirement not applicable."
+      - "DEC-22 (po VERIFY_CHANGE Z-1 pri R-AutomatickeVystavovanieFaktur, 2026-12-13): Cena za noc je najviac 100 000 EUR; vyššia sa zamietne (BR-026, contract sprava-cennikov 0.2.0)."
     scope_notes:
       - "Mimo rozsahu: vyúčtovanie a fakturácia, rezervácie, zverejnenie cien a synchronizácia s OTA, vyhodnotenie obsadenosti a výnosov, výnosové reporty, optimalizácia cien, ceny reštaurácie."
 
@@ -228,7 +229,7 @@ requirements:
     priority: "must"
     status: "approved"
     realized_by: ["AS-AutomatickaFakturacia"]
-    acceptance_scenarios: ["SC-128", "SC-129", "SC-130", "SC-131", "SC-132", "SC-133", "SC-134", "SC-135", "SC-136", "SC-137", "SC-138", "SC-139", "SC-140", "SC-141", "SC-142", "SC-143", "SC-144", "SC-145", "SC-146", "SC-147", "SC-148", "SC-149", "SC-150", "SC-151", "SC-152", "SC-153", "SC-154", "SC-155"]
+    acceptance_scenarios: ["SC-128", "SC-129", "SC-130", "SC-131", "SC-132", "SC-133", "SC-134", "SC-135", "SC-136", "SC-137", "SC-138", "SC-139", "SC-140", "SC-141", "SC-142", "SC-143", "SC-144", "SC-145", "SC-146", "SC-147", "SC-148", "SC-149", "SC-150", "SC-151", "SC-152", "SC-153", "SC-154", "SC-155", "SC-157"]
     decisions:
       - "DEC-1 (model): AS-AutomatickaFakturacia realizuje Requirement (REQ) a poskytuje ju AC-FakturaciaAUctovnictvo (SC); v SR obsluhuje BP-VyuctovanieAFakturacia, ktorý realizuje BS-FakturaciaAZuctovanie."
       - "DEC-2 (OQ-1): Faktúru vyžiada účtovník / finančný pracovník pre rezerváciu v stave Odhlasena; „automaticky“ znamená, že všetky údaje doplní systém. Check-out faktúru nevystavuje a nemení sa."
@@ -248,6 +249,7 @@ requirements:
       - "DEC-16 (D-7): Účtovník zadá idRezervacie získané mimo systému; vyhľadávanie rezervácií sa mu nesprístupňuje."
       - "DEC-17 (D-8): Čítanie faktúr sa nezaznamenáva; doba uchovávania je mimo rozsahu."
       - "DEC-18 (D-9): Číselný rad nemá medzery; rok sa určuje podľa času vystavenia v UTC."
+      - "DEC-19 (po VERIFY_CHANGE Z-1, 2026-12-13; limity na pokyn používateľa zvolila AI): Pri fakturácii je cena za noc aj jednotková cena spotreby najviac 100 000 EUR a množstvo spotreby najviac 10 000. Vyššia hodnota je neplatný údaj a faktúra nevznikne (BR-035, BR-041). Contract fakturacia 0.1.0 sa nemení."
     scope_notes:
       - "Mimo rozsahu: odoslanie na štátny portál e-faktúr (R-PrepojenieSoStatnymPortalomEFaktur), párovanie platieb a bankové výpisy (R-IntegraciaBankovychVypisov), platobný terminál, výnosové reporty, daňové výkazy, evidovanie spotreby, faktúry bez rezervácie, úprava a storno faktúry."
       - "Deployable Artifact a reuse sú pre tento Requirement not applicable (potvrdené 2026-12-13)."

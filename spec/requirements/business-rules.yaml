@@ -264,10 +264,10 @@ business_rules:
     title: "Platnosť údajov cenníka"
     type: "rule"
     statement: >
-      V názve a type izby sa orežú medzery na okrajoch; typ izby sa porovnáva bez ohľadu na veľkosť písmen (diakritika sa rozlišuje). Zamietne sa prázdny názov, prázdny typ izby (aj po orezaní), cenník bez taríf, opakovaný typ izby, cena <= 0 alebo s viac ako 2 desatinnými miestami a od > do. Platí pri vytvorení aj úprave; pri zamietnutí sa nič nezmení (DEC-12, DEC-16, DEC-20).
+      V názve a type izby sa orežú medzery na okrajoch; typ izby sa porovnáva bez ohľadu na veľkosť písmen (diakritika sa rozlišuje). Zamietne sa prázdny názov, prázdny typ izby (aj po orezaní), cenník bez taríf, opakovaný typ izby, cena <= 0, vyššia ako 100 000 EUR alebo s viac ako 2 desatinnými miestami a od > do. Platí pri vytvorení aj úprave; pri zamietnutí sa nič nezmení (DEC-12, DEC-16, DEC-20, DEC-22).
     owner: "ROLE-HotelovyManazer"
     requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
-    scenarios: ["SC-102", "SC-104", "SC-124"]
+    scenarios: ["SC-102", "SC-104", "SC-124", "SC-156"]
     status: "approved"
 
   - id: "BR-027"
@@ -354,10 +354,10 @@ business_rules:
     title: "Ocenenie nocí"
     type: "rule"
     statement: >
-      Noci sú všetky dni od od po do vrátane. Každá noc sa ocení tarifou pre typ izby rezervácie z cenníka v stave Aktivny v čase vystavenia, ktorý ju pokrýva; typ izby sa porovnáva ako v BR-026 (DEC-5).
+      Noci sú všetky dni od od po do vrátane. Každá noc sa ocení tarifou pre typ izby rezervácie z cenníka v stave Aktivny v čase vystavenia, ktorý ju pokrýva; typ izby sa porovnáva ako v BR-026 (DEC-5). Tarifa vyššia ako 100 000 EUR je neplatný údaj a faktúra nevznikne (DEC-19).
     owner: "ROLE-UctovnikFinancnyPracovnik"
     requirements: ["R-AutomatickeVystavovanieFaktur"]
-    scenarios: ["SC-128", "SC-130", "SC-131", "SC-132", "SC-134"]
+    scenarios: ["SC-128", "SC-130", "SC-131", "SC-132", "SC-134", "SC-157"]
     status: "approved"
 
   - id: "BR-036"
@@ -414,7 +414,7 @@ business_rules:
     title: "Platnosť konzumného lístka"
     type: "rule"
     statement: >
-      Konzumný lístok je platný, ak má neprázdny názov, množstvo ako celé číslo > 0 a jednotkovú cenu > 0 s najviac 2 desatinnými miestami. Neplatný lístok zabráni vystaveniu faktúry (DEC-14).
+      Konzumný lístok je platný, ak má neprázdny názov, množstvo ako celé číslo od 1 do 10 000 a jednotkovú cenu > 0, najviac 100 000 EUR, s najviac 2 desatinnými miestami. Neplatný lístok zabráni vystaveniu faktúry (DEC-14, DEC-19).
     owner: "ROLE-UctovnikFinancnyPracovnik"
     requirements: ["R-AutomatickeVystavovanieFaktur"]
     scenarios: ["SC-150"]

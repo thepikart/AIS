@@ -43,6 +43,8 @@ class FakturaciaSluzba:
         problemy += chyby_spotreby
         if problemy:
             nazvy = ", ".join(dict.fromkeys(p["udaj"] for p in problemy))
+            if any(p["udaj"] == "cenaZaNoc" for p in problemy):
+                nazvy += f" (cena za noc pre typ izby {r.typ_izby.strip()})"      # SC-135
             raise Konflikt(CHYBA_UDAJA, f"Chýbajúce alebo neplatné údaje: {nazvy}.", problemy)
 
         return self._uloziste.vystavit(r.id_rezervacie, self._hodiny, lambda cislo, kedy: Faktura(
