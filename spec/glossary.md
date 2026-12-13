@@ -23,11 +23,11 @@ Služba hotela, ktorou sa nahlásená porucha alebo potreba údržby v izbe vyri
 
 ## Recepčný
 Zamestnanec recepcie, ktorý zaznamenáva nahlásené požiadavky na údržbu a sleduje stav izby.
-- IDs: ACT-Recepcny
+- IDs: ROLE-Recepcny
 
 ## Pracovník údržby
 Zamestnanec, ktorý údržbu vykoná a po jej dokončení aktualizuje stav izby.
-- IDs: ACT-PracovnikUdrzby
+- IDs: ROLE-PracovnikUdrzby
 
 ## Aktualizácia stavu izby
 Proces, v ktorom sa po vykonaní údržby zmení stav izby.
@@ -50,8 +50,8 @@ Zmena servisného ticketu (úlohy údržby), ktorá je bez ďalšieho ručného 
 - Nepoužívať ako synonymum: notifikácia, push
 
 ## Oddelenie
-Organizačná jednotka hotela, medzi ktorou sa zmeny úloh a stavov prenášajú; v tomto rozsahu Recepcia (ACT-Recepcny) a Údržba (ACT-PracovnikUdrzby).
-- IDs: R-PrepojenieAktualizacieUlohMedziOddeleniami, ACT-Recepcny, ACT-PracovnikUdrzby
+Organizačná jednotka hotela, medzi ktorou sa zmeny úloh a stavov prenášajú; v tomto rozsahu Recepcia (ROLE-Recepcny) a Údržba (ROLE-PracovnikUdrzby).
+- IDs: R-PrepojenieAktualizacieUlohMedziOddeleniami, ROLE-Recepcny, ROLE-PracovnikUdrzby
 - Nepoužívať ako synonymum: komponent, systém
 
 ## Rezervácia
@@ -113,3 +113,38 @@ Rozsah dní zvolený recepčným na zobrazenie kalendára; začiatok nie je po k
 Informácia o hosťovi rezervácie; pre vyhľadávanie sa z nej používa meno hosťa. Je to osobný údaj.
 - IDs: DO-ProfilHosta, DO-ZaznamRezervacie, R-KomplexneVyhladavacieMoznosti
 - Nepoužívať ako synonymum: rezervácia
+
+## Cenník
+Pomenovaný zoznam taríf platný v určitom období, ktorý spravuje hotelový manažér.
+- IDs: BO-Cennik, DO-CennikATarify
+- Nepoužívať ako synonymum: faktúra, výnosový report
+
+## Správa cien
+Služba hotela, ktorou sa nastavuje cenník.
+- IDs: BS-SpravaCien, BP-NastavenieCennika, AS-SpravaCennikovAOptimalizaciaCien
+- Nepoužívať ako synonymum: fakturácia a zúčtovanie
+
+## Hotelový manažér
+Zamestnanec, ktorý riadi tvorbu cenníka.
+- IDs: ROLE-HotelovyManazer
+- Nepoužívať ako synonymum: finančný manažér
+
+## Účtovník / finančný pracovník
+Zamestnanec, ktorý číta cenníky pri vyhodnotení obsadenosti a výnosov; nemení ich.
+- IDs: ROLE-UctovnikFinancnyPracovnik
+- Nepoužívať ako synonymum: hotelový manažér
+
+## Tarifa
+Cena za noc v EUR pre jeden typ izby v cenníku.
+- IDs: DO-CennikATarify
+- Nepoužívať ako synonymum: cenník
+
+## Aktivácia cenníka
+Zmena cenníka zo stavu Koncept do stavu Aktivny; ceny sa tým nezverejňujú.
+- IDs: R-NastrojNaFlexibilnuSpravuCennikov, DO-CennikATarify
+- Nepoužívať ako synonymum: zverejnenie cien
+
+## Zverejnenie cien
+Proces, ktorý nasleduje po nastavení cenníka a sprístupňuje ceny externým systémom.
+- IDs: BP-ZverejnenieCien, BE-NoveCeny
+- Nepoužívať ako synonymum: nastavenie cenníka

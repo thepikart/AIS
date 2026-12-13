@@ -125,8 +125,8 @@ elements:
 
   # ---------- Business roles (hotel side) ----------
   - { id: "ROLE-HotelovyManazer", name: "Hotelový manažér", type: "Business Role", views: [BPC03, SR] }
-  - { id: "ROLE-PracovnikUdrzby", name: "Pracovník údržby", type: "Business ROle", views: [BPC02, SR] }
-  - { id: "ROLE-Recepcny", name: "Recepčný", type: "Business Actor", views: [BPC01, BPC02, SR] }
+  - { id: "ROLE-PracovnikUdrzby", name: "Pracovník údržby", type: "Business Role", views: [BPC02, SR] }
+  - { id: "ROLE-Recepcny", name: "Recepčný", type: "Business Role", views: [BPC01, BPC02, SR] }
   - { id: "ROLE-UctovnikFinancnyPracovnik", name: "Účtovník / finančný pracovník", type: "Business Role", views: [BPC01, BPC03, BPC04, SR] }
   - { id: "ROLE-ObsluhaRestauracie", name: "Obsluha reštaurácie", type: "Business Role", views: [BPC04, SR] }
 
@@ -442,6 +442,8 @@ relationship_notes:
 
   # ===== BPC03 / SR =====
   - { source: "ROLE-HotelovyManazer", type: "Assignment", target: "BP-TvorbaCennika", views: [BPC03, SR] }
+  - { source: "ROLE-UctovnikFinancnyPracovnik", type: "Assignment", target: "BP-VyhodnotenieObsadenostiAVynosov", views: [BPC03, SR] }
+  - { source: "ROLE-UctovnikFinancnyPracovnik", type: "Assignment", target: "BP-VyhodnotenieObsadenostiAVynosov", views: [BPC03, SR] }
   - { source: "BP-NastavenieCennika", type: "Access", access: "readwrite", target: "BO-Cennik", views: [BPC03] }
   - { source: "BP-NastavenieCennika", type: "Realization", target: "BS-SpravaCien", views: [BPC03, SR] }
   - { source: "BP-NastavenieCennika", type: "Triggering", target: "BP-ZverejnenieCien", views: [BPC03, SR] }

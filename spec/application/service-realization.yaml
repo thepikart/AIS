@@ -1,6 +1,6 @@
 service_realization:
   - business_service: "BS-ServisAUdrzbaIzieb"
-    used_by_roles: ["ACT-PracovnikUdrzby"]
+    used_by_roles: ["ROLE-PracovnikUdrzby"]
     realized_by_business_processes:
       - "BP-VykonanieUdrzby"
     supported_by_application_services:
@@ -11,7 +11,7 @@ service_realization:
     requirements: ["R-EvidenciaServisnychTicketov", "R-RealTimeAktualizaciaUloh", "R-PrepojenieAktualizacieUlohMedziOddeleniami"]
 
   - business_service: null
-    used_by_roles: ["ACT-PracovnikUdrzby"]
+    used_by_roles: ["ROLE-PracovnikUdrzby"]
     realized_by_business_processes:
       - "BP-AktualizaciaStavuIzby"
     supported_by_application_services:
@@ -27,7 +27,7 @@ service_realization:
     reviewed_by: "Flóra"
 
   - business_service: null
-    used_by_roles: ["ACT-Recepcny"]
+    used_by_roles: ["ROLE-Recepcny"]
     realized_by_business_processes:
       - "BP-CheckIn"
       - "BP-CheckOut"
@@ -47,7 +47,7 @@ service_realization:
     status: "approved"
 
   - business_service: "BS-SpravaRezervacii"
-    used_by_roles: ["ACT-Recepcny"]
+    used_by_roles: ["ROLE-Recepcny"]
     realized_by_business_processes:
       - "BP-PrijatieRezervacie"
     supported_by_application_services:
@@ -62,3 +62,20 @@ service_realization:
       - "AU: AS-VyhladavanieRezervacii obsluhuje aj BP-SpravaPobytuHosta; do samostatného záznamu nepatrí."
       - "Vyhľadávanie je iba čítanie; nepoužíva AS-RealTimeStavIzieb ani AC-UdrzbaAServis."
     status: "approved"
+
+  - business_service: "BS-SpravaCien"
+    used_by_roles: ["ROLE-HotelovyManazer", "ROLE-UctovnikFinancnyPracovnik"]
+    realized_by_business_processes:
+      - "BP-NastavenieCennika"
+    supported_by_application_services:
+      - "AS-SpravaCennikovAOptimalizaciaCien"
+    provided_by_components:
+      - "AC-ManazmentACenotvorba"   # AS-SpravaCennikovAOptimalizaciaCien
+    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+    model_notes:
+      - "BPC03, SR: BP-NastavenieCennika realizuje BS-SpravaCien."
+      - "SR: AS-SpravaCennikovAOptimalizaciaCien obsluhuje BP-NastavenieCennika a BP-VyhodnotenieObsadenostiAVynosov."
+      - "REQ: AS-SpravaCennikovAOptimalizaciaCien realizuje Requirement; SC: AC-ManazmentACenotvorba realizuje túto službu."
+      - "AU: AS-SpravaCennikovAOptimalizaciaCien obsluhuje BP-TvorbaCennika; väzbu na Application Interface view nezobrazuje, rozhranie je AI-RecepcneRozhranie (DEC-13)."
+      - "ROLE-UctovnikFinancnyPracovnik cenníky iba číta v rámci BP-VyhodnotenieObsadenostiAVynosov (DEC-8, DEC-10); tento proces BS-SpravaCien nerealizuje."
+    status: "draft"

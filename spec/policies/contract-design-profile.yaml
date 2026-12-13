@@ -12,7 +12,7 @@ contract_design_profile:
   security:
     authentication: "prihlásenie používateľa do AC-HotelovaAplikacia"
     authorization: "explicit per operation podľa role (BR-001, BR-002)"
-    role_source: "AC-HotelovaAplikacia po prihlásení pošle rolu v hlavičke X-Role (ACT-Recepcny alebo ACT-PracovnikUdrzby)"
+    role_source: "AC-HotelovaAplikacia po prihlásení pošle rolu v hlavičke X-Role (ACT-Recepcny, ACT-PracovnikUdrzby, ROLE-HotelovyManazer alebo ROLE-UctovnikFinancnyPracovnik)"
     missing_role: "401"
     role_without_permission: "403"
     tests: "testy posielajú hlavičku X-Role"

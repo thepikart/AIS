@@ -71,3 +71,24 @@ application_components:
       - "SC: ACOL-AktualnyStavIzieb realizuje AS-RealTimeStavIzieb; AST: agreguje tri komponenty a obsahuje AI-RecepcneRozhranie."
     status: "approved"
     reviewed_by: "Flóra"
+
+  - id: "AC-ManazmentACenotvorba"
+    name: "Manažment a cenotvorba (cenníky, výnosy, reporty)"
+    type: "Application Component"
+    responsibility: >
+      Poskytuje AS-SpravaCennikovAOptimalizaciaCien, cez ktorú hotelový manažér spravuje
+      cenníky (DO-CennikATarify) a účtovník / finančný pracovník ich číta. Cenníky vlastní
+      a ako jediný komponent mení (DEC-6, DEC-8).
+    provides_services:
+      - "AS-SpravaCennikovAOptimalizaciaCien"
+    uses_services: []
+    owns_data_objects:
+      - "DO-CennikATarify"   # R-NastrojNaFlexibilnuSpravuCennikov DEC-6; AST zobrazuje iba Access
+    allowed_dependencies: []
+    requirements:
+      - "R-NastrojNaFlexibilnuSpravuCennikov"
+    model_notes:
+      - "SC: realizuje AS-SpravaCennikovAOptimalizaciaCien; TU: je vnorený v AC-HotelovaAplikacia."
+      - "ACO: je v lokalite LOC-Kancelaria; AC-HotelovaAplikacia ho obsluhuje (Serving)."
+      - "AST: pristupuje k DO-CennikATarify a DO-VynosovyReport; agregujú ho ACOL-AktualnyStavIzieb, ACOL-Administrativa a ACOL-RestauracneSluzby."
+    status: "draft"

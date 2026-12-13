@@ -1,15 +1,23 @@
 actors_roles:
-  - id: "ACT-Recepcny"
+  - id: "ROLE-Recepcny"
     name: "Recepčný"
     responsibility: "Zaeviduje nahlásenú požiadavku na údržbu izby ako servisný ticket a sleduje stav izby."
-  - id: "ACT-PracovnikUdrzby"
+  - id: "ROLE-PracovnikUdrzby"
     name: "Pracovník údržby"
     responsibility: "Vykoná údržbu podľa servisného ticketu a následne aktualizuje stav izby."
+
+  - id: "ROLE-HotelovyManazer"
+    name: "Hotelový manažér"
+    responsibility: "Riadi tvorbu cenníka a nastavuje cenník."
+
+  - id: "ROLE-UctovnikFinancnyPracovnik"
+    name: "Účtovník / finančný pracovník"
+    responsibility: "Číta cenníky pri vyhodnotení obsadenosti a výnosov; nemení ich."
 
 processes:
   - id: "BP-ZaevidovaniePoziadavky"
     name: "Zaevidovanie požiadavky"
-    owner: "ACT-Recepcny"
+    owner: "ROLE-Recepcny"
     trigger: "BE-PoziadavkaNahlasena - požiadavka na údržbu izby bola nahlásená."
     preconditions: []
     main_flow:
@@ -23,7 +31,7 @@ processes:
 
   - id: "BP-VykonanieUdrzby"
     name: "Vykonanie údržby"
-    owner: "ACT-PracovnikUdrzby"
+    owner: "ROLE-PracovnikUdrzby"
     trigger: "BP-ZaevidovaniePoziadavky - servisný ticket je zaevidovaný."
     preconditions: []
     main_flow:
@@ -38,7 +46,7 @@ processes:
 
   - id: "BP-AktualizaciaStavuIzby"
     name: "Aktualizácia stavu izby"
-    owner: "ACT-PracovnikUdrzby"
+    owner: "ROLE-PracovnikUdrzby"
     trigger: "BP-VykonanieUdrzby - údržba bola vykonaná."
     preconditions: []
     main_flow:
@@ -59,7 +67,7 @@ processes:
 
   - id: "BP-CheckIn"
     name: "Check-in"
-    owner: "ACT-Recepcny"
+    owner: "ROLE-Recepcny"
     trigger: "BP-PrijatieRezervacie - rezervácia je prijatá."
     preconditions: ["Rezervácia je v stave Rezervovana (DEC-10).", "Izba nie je v stave VUdrzbe (DEC-11)."]
     main_flow:
@@ -82,7 +90,7 @@ processes:
 
   - id: "BP-CheckOut"
     name: "Check-out"
-    owner: "ACT-Recepcny"
+    owner: "ROLE-Recepcny"
     trigger: "BP-CheckIn - hosť je ubytovaný."
     preconditions: ["Rezervácia je v stave Ubytovana (DEC-10)."]
     main_flow:
@@ -103,7 +111,7 @@ processes:
 
   - id: "BP-PrijatieRezervacie"
     name: "Prijatie rezervácie"
-    owner: "ACT-Recepcny"
+    owner: "ROLE-Recepcny"
     trigger: "BE-ZiadostORezervaciu - žiadosť o rezerváciu."
     preconditions: []
     main_flow:
@@ -118,8 +126,52 @@ processes:
     requirements: ["R-KomplexneVyhladavacieMoznosti"]
     model_notes:
       - "BPC01, SR: BP-PrijatieRezervacie realizuje BS-SpravaRezervacii a BS-SynchronizaciaSExternymiSystemami a spúšťa BP-CheckIn; synchronizácia je mimo rozsahu tohto Requirementu."
-      - "SR: ACT-Recepcny je priradený k BP-PrijatieRezervacie; AS-VyhladavanieRezervacii ho obsluhuje."
+      - "SR: ROLE-Recepcny je priradený k BP-PrijatieRezervacie; AS-VyhladavanieRezervacii ho obsluhuje."
       - "SR: BP-PrijatieRezervacie obsluhuje aj AS-RESTAPISluzba; mimo rozsahu tohto Requirementu."
       - "AU: AS-VyhladavanieRezervacii obsluhuje aj BP-SpravaPobytuHosta (nadradený proces, ktorý v BPC01 zahŕňa BP-PrijatieRezervacie); ako samostatný proces sa tu nevedie."
       - "Vytvorenie rezervácie (hlavný obsah procesu Prijatie rezervácie) je mimo rozsahu; uvádza sa iba krok vyhľadania."
     status: "approved"
+
+  - id: "BP-NastavenieCennika"
+    name: "Nastavenie cenníka"
+    owner: "ROLE-HotelovyManazer"
+    trigger: "BP-VyhodnotenieObsadenostiAVynosov - obsadenosť a výnosy sú vyhodnotené (proces začína udalosťou BE-PotrebaZmenyCien)."
+    preconditions: []
+    main_flow:
+      - "Hotelový manažér vytvorí alebo upraví cenník v stave Koncept (BO-Cennik)."
+      - "Hotelový manažér cenník aktivuje."
+    exceptions:
+      - "Neplatný vstup (názov, položky, cena alebo obdobie), cenník sa neuloží (DEC-12)."
+      - "Obdobie sa prekrýva s iným aktívnym cenníkom, aktivácia sa zamietne (DEC-7, DEC-12)."
+      - "Akcia nie je v aktuálnom stave cenníka povolená, zamietne sa (DEC-12)."
+      - "Služba je nedostupná, manažér akciu zopakuje (QR-001, DEC-3)."
+    outcome: "Cenník je nastavený a aktívny; nasleduje BP-ZverejnenieCien (mimo rozsahu, DEC-11)."
+    provides_business_services: ["BS-SpravaCien"]
+    accesses_business_objects: ["BO-Cennik"]
+    served_by_application_services: ["AS-SpravaCennikovAOptimalizaciaCien"]
+    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+    model_notes:
+      - "BPC03, SR: BP-NastavenieCennika je súčasťou BP-TvorbaCennika; ROLE-HotelovyManazer je v modeli priradený k BP-TvorbaCennika."
+      - "BPC03: BP-NastavenieCennika číta a zapisuje BO-Cennik, realizuje BS-SpravaCien a spúšťa BP-ZverejnenieCien."
+      - "SR: AS-SpravaCennikovAOptimalizaciaCien obsluhuje aj BP-VyhodnotenieObsadenostiAVynosov (iba čítanie cenníkov, DEC-10)."
+      - "AU: AS-SpravaCennikovAOptimalizaciaCien obsluhuje BP-TvorbaCennika."
+    status: "draft"
+
+  - id: "BP-VyhodnotenieObsadenostiAVynosov"
+    name: "Vyhodnotenie obsadenosti a výnosov"
+    owner: "ROLE-UctovnikFinancnyPracovnik"
+    trigger: "BE-PotrebaZmenyCien - potreba zmeny cien."
+    preconditions: []
+    main_flow:
+      - "Účtovník / finančný pracovník zobrazí cenníky (BO-Cennik) (DEC-8)."
+    exceptions:
+      - "Služba je nedostupná, actor akciu zopakuje (QR-001, DEC-3)."
+    outcome: "Actor má k dispozícii cenníky; nasleduje BP-NastavenieCennika."
+    provides_business_services: []
+    accesses_business_objects: ["BO-Cennik"]
+    served_by_application_services: ["AS-SpravaCennikovAOptimalizaciaCien"]
+    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+    model_notes:
+      - "BPC03, SR: ROLE-UctovnikFinancnyPracovnik je priradený k procesu; proces číta BO-Cennik a spúšťa BP-NastavenieCennika."
+      - "Vyhodnotenie samotné a report (BO-ReportObsadenostiAVynosov) sú mimo rozsahu (DEC-10)."
+    status: "draft"
