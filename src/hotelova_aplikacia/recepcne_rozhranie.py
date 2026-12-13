@@ -1,17 +1,21 @@
 """AI-RecepcneRozhranie: HTTP REST podľa approved contractov servisne-tickety (INT-001, INT-002),
 stav-izby 0.1.0 (INT-003, INT-004), kalendar-obsadenosti 0.1.0 (INT-005) a
-vyhladavanie-rezervacii 0.1.0 (INT-007).
+vyhladavanie-rezervacii 0.1.0 (INT-007) a sprava-cennikov 0.1.0 (INT-008, INT-009).
 
 Autentifikácia: AC-HotelovaAplikacia po prihlásení pošle rolu v hlavičke X-Role (profil).
 Chýbajúca rola -> 401; rola bez oprávnenia (aj neznáma hodnota) -> 403 (ADR-004).
 Chyby: application/problem+json. Bez retry a bez idempotency key (QR-001, QR-003).
 """
 import json
+import uuid
 from datetime import timezone
+from decimal import Decimal
 from urllib.parse import parse_qs, unquote
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import NamedTuple
 
+from manazment_a_cenotvorba import domena as cennik
+from manazment_a_cenotvorba.uloziste import UlozisteCennikovNedostupne
 from recepcia_a_rezervacie import sluzby as rezervacie
 from recepcia_a_rezervacie.domena import ZamietnutyZapis
 from recepcia_a_rezervacie.porty import StavIzbNedostupny
@@ -25,6 +29,8 @@ ZAKLAD = "servisne-tickety"
 ZAKLAD_IZIEB = "stavy-izieb"
 ZAKLAD_OBSADENOSTI = "obsadenosti-izieb"
 ZAKLAD_REZERVACII = "rezervacie"
+ZAKLAD_CENNIKOV = "cenniky"
+PRECHODY_CENNIKA = {"aktivacie": "aktivovat", "deaktivacie": "deaktivovat"}
 ZAPISY = {"zapisy-check-inu": "check_in", "zapisy-check-outu": "check_out"}
 
 
@@ -109,6 +115,34 @@ def najdena_rezervacia_na_json(r):
             "stav": r.stav, "menoHosta": r.meno_hosta}
 
 
+def cennik_na_json(c):
+    u = c.udaje
+    return {"idCennika": c.id_cennika, "nazov": u.nazov, "od": _datum(u.od), "do": _datum(u.do),
+            "polozky": [{"typIzby": t.typ_izby, "cenaZaNoc": t.cena_za_noc} for t in u.polozky],
+            "stav": c.stav, "zmenil": c.zmenil, "zmeneneKedy": _cas(c.zmenene_kedy)}
+
+
+def _do_json(telo):
+    """json.dumps, ktorý ceny (Decimal) zapíše presne ako JSON čísla."""
+    znacka = uuid.uuid4().hex
+    cisla = []
+
+    def decimal(hodnota):
+        if not isinstance(hodnota, Decimal):
+            raise TypeError(type(hodnota).__name__)
+        cisla.append(str(hodnota))
+        return f"{znacka}:{len(cisla) - 1}"
+
+    text = json.dumps(telo, default=decimal)
+    for i, cislo in enumerate(cisla):
+        text = text.replace(f'"{znacka}:{i}"', cislo)
+    return text
+
+
+def _nepripustna_konstanta(nazov):
+    raise ValueError(nazov)
+
+
 def _chyba(status, nazov, detail, **rozsirenie):
     return Odpoved(status, {"type": "about:blank", "title": nazov, "status": status, "detail": detail,
                             **rozsirenie}, "application/problem+json")
@@ -133,12 +167,13 @@ def _jeden_alebo_none(parametre, nazov):
 
 
 class RecepcneRozhranie:
-    def __init__(self, servisne_tickety, sprava_uloh, stav_izieb, kalendar=None, vyhladavanie=None):
+    def __init__(self, servisne_tickety, sprava_uloh, stav_izieb, kalendar=None, vyhladavanie=None, cenniky=None):
         self._servisne = servisne_tickety   # AS-ServisneTickety (INT-001)
         self._sprava = sprava_uloh          # AS-SpravaUlohAPoziadaviekUdrzby (INT-002)
         self._izby = stav_izieb             # AS-RealTimeStavIzieb (INT-003, INT-004)
         self._kalendar = kalendar           # AS-SpravaRezervaciiACheckIn (INT-005)
         self._vyhladavanie = vyhladavanie   # AS-VyhladavanieRezervacii (INT-007)
+        self._cenniky = cenniky             # AS-SpravaCennikovAOptimalizaciaCien (INT-008, INT-009)
 
     def _sluzba_pre_citanie(self, rola):
         # Čítanie obsluhuje služba podľa actora; neznáma rola skončí v AS-ServisneTickety ako 403.
@@ -146,6 +181,8 @@ class RecepcneRozhranie:
 
     def spracuj(self, metoda, cesta, rola, telo_bajty) -> Odpoved:
         casti = [c for c in cesta.split("?")[0].split("/") if c]
+        if casti and casti[0] == ZAKLAD_CENNIKOV and self._cenniky is not None:
+            return self._spracuj_cenniky(metoda, casti, rola, telo_bajty)
         if casti == [ZAKLAD_REZERVACII] and self._vyhladavanie is not None:
             return self._spracuj_vyhladavanie(metoda, cesta, rola)
         if casti and casti[0] in (ZAKLAD_OBSADENOSTI, ZAKLAD_REZERVACII):
@@ -234,6 +271,59 @@ class RecepcneRozhranie:
         except (UlozisteRezervaciiNedostupne, ProfilHostaChyba):   # chýbajúci profil hosťa: BR-024
             return _chyba(503, "Služba je dočasne nedostupná", "Služba je dočasne nedostupná; zopakujte akciu.")
 
+    def _spracuj_cenniky(self, metoda, casti, rola, telo_bajty) -> Odpoved:
+        """sprava-cennikov 0.1.0: poradie kontrol 401, 403, 400, 404, 409; nedostupné úložisko 503."""
+        c = self._cenniky
+
+        def ok(status, najdeny):
+            return Odpoved(status, cennik_na_json(najdeny), "application/json")
+
+        def telo():
+            # Neplatný JSON (aj NaN a Infinity) vráti None; služba ho po kontrole roly zamietne s 400.
+            try:
+                return json.loads(telo_bajty.decode("utf-8"), parse_float=Decimal,
+                                  parse_constant=_nepripustna_konstanta)
+            except (ValueError, ArithmeticError, RecursionError):
+                return None
+
+        def zmazat(r):
+            c.zmazat(r, unquote(casti[1]))
+            return Odpoved(204, None, "application/json")
+
+        if len(casti) == 1:
+            operacie = {
+                "GET": lambda r: Odpoved(200, {"cenniky": [cennik_na_json(x) for x in c.zoznam(r)]},
+                                         "application/json"),
+                "POST": lambda r: ok(201, c.vytvorit(r, telo())),
+            }
+        elif len(casti) == 2:
+            operacie = {
+                "GET": lambda r: ok(200, c.zobrazit(r, unquote(casti[1]))),
+                "PUT": lambda r: ok(200, c.upravit(r, unquote(casti[1]), telo())),
+                "DELETE": zmazat,
+            }
+        elif len(casti) == 3 and casti[2] in PRECHODY_CENNIKA:
+            prechod = getattr(c, PRECHODY_CENNIKA[casti[2]])
+            operacie = {"POST": lambda r: ok(201, prechod(r, unquote(casti[1])))}
+        else:
+            return _chyba(404, "Cesta neexistuje", "Neznáma cesta.")
+        if metoda not in operacie:
+            return _chyba(405, "Metóda nie je povolená", "Metóda nie je pre túto cestu podporovaná.")
+        if rola is None or not rola.strip():
+            return _chyba(401, "Neprihlásený používateľ", "Chýba rola; používateľ sa musí prihlásiť.")
+        try:
+            return operacie[metoda](rola.strip())
+        except cennik.NeopravnenyPristup as e:
+            return _chyba(403, "Chýbajúce oprávnenie", str(e))
+        except cennik.NeplatnyVstup as e:
+            return _chyba(400, "Neplatný vstup", str(e))
+        except cennik.CennikNenajdeny as e:
+            return _chyba(404, "Cenník neexistuje", str(e))
+        except cennik.Konflikt as e:
+            return _chyba(409, "Konflikt stavu", str(e), dovod=e.dovod)
+        except UlozisteCennikovNedostupne:
+            return _chyba(503, "Služba je dočasne nedostupná", "Služba je dočasne nedostupná; zopakujte akciu.")
+
     @staticmethod
     def _json(telo_bajty):
         # Neplatný JSON sa vyhodnotí až po kontrole oprávnenia (poradie 401, 403, 400).
@@ -276,10 +366,11 @@ def vytvor_server(rozhranie: RecepcneRozhranie, host="127.0.0.1", port=0) -> Thr
                 dlzka = 0
             telo = self.rfile.read(dlzka) if dlzka > 0 else b""
             odpoved = rozhranie.spracuj(self.command, self.path, self.headers.get("X-Role"), telo)
-            obsah = json.dumps(odpoved.telo).encode("utf-8")
+            obsah = b"" if odpoved.status == 204 else _do_json(odpoved.telo).encode("utf-8")
             self.send_response(odpoved.status)
-            self.send_header("Content-Type", odpoved.typ)
-            self.send_header("Content-Length", str(len(obsah)))
+            if odpoved.status != 204:
+                self.send_header("Content-Type", odpoved.typ)
+                self.send_header("Content-Length", str(len(obsah)))
             self.end_headers()
             self.wfile.write(obsah)
 

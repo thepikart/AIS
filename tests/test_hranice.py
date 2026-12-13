@@ -8,7 +8,7 @@ import unittest
 import podpora  # noqa: F401
 
 SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src")
-LOKALNE = {"udrzba_a_servis", "hotelova_aplikacia", "recepcia_a_rezervacie"}
+LOKALNE = {"udrzba_a_servis", "hotelova_aplikacia", "recepcia_a_rezervacie", "manazment_a_cenotvorba"}
 
 
 def importy(balik):
@@ -34,6 +34,18 @@ class HraniceTest(unittest.TestCase):
         for subor, modul, uroven in importy("hotelova_aplikacia"):
             if modul == "udrzba_a_servis":
                 self.assertEqual(uroven, 0)
+
+    def test_manazment_a_cenotvorba_nema_zavislosti_na_komponentoch(self):
+        for subor, modul, uroven in importy("manazment_a_cenotvorba"):
+            if uroven == 0:
+                with self.subTest(subor=subor, modul=modul):
+                    self.assertNotIn(modul, LOKALNE)
+
+    def test_ine_komponenty_nepouzivaju_manazment_a_cenotvorbu(self):
+        for balik in ("udrzba_a_servis", "recepcia_a_rezervacie"):
+            for subor, modul, uroven in importy(balik):
+                with self.subTest(subor=subor, modul=modul):
+                    self.assertNotEqual(modul, "manazment_a_cenotvorba")
 
     def test_iba_standardna_kniznica(self):
         for balik in LOKALNE:

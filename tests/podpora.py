@@ -11,6 +11,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 
 from hotelova_aplikacia.recepcne_rozhranie import RecepcneRozhranie, vytvor_server  # noqa: E402
 from hotelova_aplikacia.vnutorne_volania import StavIzbyOdUdrzby  # noqa: E402
+from manazment_a_cenotvorba.sluzby import SpravaCennikovSluzba  # noqa: E402
+from manazment_a_cenotvorba.uloziste import (PametoveUlozisteCennikov,  # noqa: E402
+                                             UlozisteCennikovNedostupne)
 from recepcia_a_rezervacie.domena import Rezervacia  # noqa: E402
 from recepcia_a_rezervacie.sluzby import KalendarObsadenostiSluzba  # noqa: E402
 from recepcia_a_rezervacie.uloziste import (PametoveUlozisteProfilovHosta,  # noqa: E402
@@ -28,6 +31,9 @@ ZAKLAD = "/servisne-tickety"
 ZAKLAD_IZIEB = "/stavy-izieb"
 ZAKLAD_OBSADENOSTI = "/obsadenosti-izieb"
 ZAKLAD_REZERVACII = "/rezervacie"
+ZAKLAD_CENNIKOV = "/cenniky"
+MANAZER = "ROLE-HotelovyManazer"
+UCTOVNIK = "ROLE-UctovnikFinancnyPracovnik"
 
 
 class NespolahliveUloziste(PametoveUloziste):
@@ -100,6 +106,35 @@ class NespolahliveUlozisteRezervacii(PametoveUlozisteRezervacii):
         return super().upravit(id_rezervacie, zmena)
 
 
+class NespolahliveUlozisteCennikov(PametoveUlozisteCennikov):
+    """Simuluje dočasnú nedostupnosť úložiska cenníkov (QR-013)."""
+    nedostupne = False
+
+    def _kontrola(self):
+        if self.nedostupne:
+            raise UlozisteCennikovNedostupne()
+
+    def pridat(self, cennik):
+        self._kontrola()
+        super().pridat(cennik)
+
+    def najst(self, id_cennika):
+        self._kontrola()
+        return super().najst(id_cennika)
+
+    def zoznam(self):
+        self._kontrola()
+        return super().zoznam()
+
+    def upravit(self, id_cennika, zmena):
+        self._kontrola()
+        return super().upravit(id_cennika, zmena)
+
+    def zmazat(self, id_cennika, kontrola):
+        self._kontrola()
+        super().zmazat(id_cennika, kontrola)
+
+
 class Vysledok(NamedTuple):
     status: int
     typ: str
@@ -112,6 +147,7 @@ class ProstredieTestCase(unittest.TestCase):
         self.uloziste_izieb = NespolahliveUlozisteIzieb()
         self.uloziste_rezervacii = NespolahliveUlozisteRezervacii()
         self.uloziste_profilov = PametoveUlozisteProfilovHosta()
+        self.uloziste_cennikov = NespolahliveUlozisteCennikov()
         stav_izieb = RealTimeStavIzbiebSluzba(self.uloziste_izieb)
         rozhranie = RecepcneRozhranie(ServisneTicketySluzba(self.uloziste),
                                       SpravaUlohAPoziadaviekUdrzbySluzba(self.uloziste),
@@ -119,7 +155,8 @@ class ProstredieTestCase(unittest.TestCase):
                                       KalendarObsadenostiSluzba(self.uloziste_rezervacii,
                                                                 StavIzbyOdUdrzby(stav_izieb)),
                                       VyhladavanieRezervaciiSluzba(self.uloziste_rezervacii,
-                                                                   self.uloziste_profilov))
+                                                                   self.uloziste_profilov),
+                                      SpravaCennikovSluzba(self.uloziste_cennikov))
         self.server = vytvor_server(rozhranie)
         self.port = self.server.server_address[1]
         self.vlakno = threading.Thread(target=self.server.serve_forever, daemon=True)
@@ -207,6 +244,43 @@ class ProstredieTestCase(unittest.TestCase):
 
     def vyhladaj(self, query="", rola=RECEPCNY):
         return self.volaj("GET", f"{ZAKLAD_REZERVACII}{'?' + query if query else ''}", rola)
+
+
+class CennikTestCase(ProstredieTestCase):
+    """Pomocníci pre cenníky (R-NastrojNaFlexibilnuSpravuCennikov)."""
+
+    @staticmethod
+    def udaje(nazov="Leto", od="2026-06-01", do="2026-08-31", polozky=None):
+        return {"nazov": nazov, "od": od, "do": do,
+                "polozky": [{"typIzby": "dvojlôžková", "cenaZaNoc": 80}] if polozky is None else polozky}
+
+    def cenniky(self, rola=MANAZER):
+        return self.volaj("GET", ZAKLAD_CENNIKOV, rola)
+
+    def cennik(self, id_cennika, rola=MANAZER):
+        return self.volaj("GET", f"{ZAKLAD_CENNIKOV}/{id_cennika}", rola)
+
+    def vytvor_cennik(self, telo=None, rola=MANAZER):
+        return self.volaj("POST", ZAKLAD_CENNIKOV, rola, self.udaje() if telo is None else telo)
+
+    def novy_cennik(self, aktivny=False, **udaje):
+        v = self.vytvor_cennik(self.udaje(**udaje))
+        self.assertEqual(v.status, 201, v.telo)
+        if aktivny:
+            self.assertEqual(self.aktivuj(v.telo["idCennika"]).status, 201)
+        return v.telo["idCennika"]
+
+    def uprav_cennik(self, id_cennika, telo, rola=MANAZER):
+        return self.volaj("PUT", f"{ZAKLAD_CENNIKOV}/{id_cennika}", rola, telo)
+
+    def zmaz_cennik(self, id_cennika, rola=MANAZER):
+        return self.volaj("DELETE", f"{ZAKLAD_CENNIKOV}/{id_cennika}", rola)
+
+    def aktivuj(self, id_cennika, rola=MANAZER):
+        return self.volaj("POST", f"{ZAKLAD_CENNIKOV}/{id_cennika}/aktivacie", rola)
+
+    def deaktivuj(self, id_cennika, rola=MANAZER):
+        return self.volaj("POST", f"{ZAKLAD_CENNIKOV}/{id_cennika}/deaktivacie", rola)
 
 
 def den(cislo):
