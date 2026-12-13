@@ -1,8 +1,8 @@
 ## VERIFY_CHANGE
 Mode: VERIFY_CHANGE
-Change: R-NastrojNaFlexibilnuSpravuCennikov
-Specification baseline: 0.7.0
-Approved contract: sprava-cennikov 0.1.0
+Change: R-AutomatickeVystavovanieFaktur
+Specification baseline: 0.8.0
+Approved contract: fakturacia 0.1.0
 
 Nemeň specification, contract, code, tests ani rozhodnutia.
 Výsledok môžeš zapísať iba ako nový validation report do reports/.

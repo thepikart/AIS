@@ -39,6 +39,7 @@ data_objects:
     fields:
       - { name: "idRezervacie", type: "text", required: true }
       - { name: "izba", type: "reference", ref: "DO-StavIzby", required: true }
+      - { name: "typIzby", type: "text", required: true, note: "typ izby pre ocenenie pobytu (R-AutomatickeVystavovanieFaktur DEC-5); ak v údajoch chýba, faktúra nevznikne (BR-036, SC-136)" }
       - { name: "od", type: "date", required: true, note: "prvý deň ubytovania" }
       - { name: "do", type: "date", required: true, note: "posledný deň obsadenia; nie je skorší ako od" }
       - { name: "host", type: "reference", ref: "DO-ProfilHosta", required: true, note: "osobný údaj; v kalendári sa nezobrazuje (DEC-4)" }
@@ -46,7 +47,7 @@ data_objects:
       - { name: "zmenil", type: "reference", ref: "ROLE-Recepcny", required: false, note: "rola actora poslednej zmeny pobytu; prázdne pre rezerváciu bez check-inu (DEC-11)" }
       - { name: "zmenene_kedy", type: "datetime", required: false, note: "čas poslednej zmeny pobytu; prázdne pre rezerváciu bez check-inu (DEC-11)" }
     lifecycle: "LC-DO-ZaznamRezervacie"
-    requirements: ["R-InteraktivnyKalendarObsadenosti", "R-KomplexneVyhladavacieMoznosti"]
+    requirements: ["R-InteraktivnyKalendarObsadenosti", "R-KomplexneVyhladavacieMoznosti", "R-AutomatickeVystavovanieFaktur"]
     model_notes:
       - "IS: DO-ZaznamRezervacie agreguje DO-ProfilHosta a je spojený s ART-HotelDb; vznik rezervácie je mimo rozsahu (DEC-9)."
       - "R-KomplexneVyhladavacieMoznosti: vyhľadávanie podľa idRezervacie, izby, obdobia, stavu a mena hosťa, iba čítanie; údaj host sa využíva na priradenie mena hosťa (DO-ProfilHosta, DEC-1)."
@@ -61,7 +62,7 @@ data_objects:
     fields:
       - { name: "meno", type: "text", required: true, note: "meno hosťa; kritérium a súčasť výsledku vyhľadávania (R-KomplexneVyhladavacieMoznosti DEC-1); osobný údaj" }
     open_fields: "Ďalšie polia DO-ProfilHosta nie sú určené; do rozsahu vyhľadávania nepatria (DEC-11)."
-    requirements: ["R-KomplexneVyhladavacieMoznosti"]
+    requirements: ["R-KomplexneVyhladavacieMoznosti", "R-AutomatickeVystavovanieFaktur"]
     model_notes:
       - "IS: DO-ZaznamRezervacie agreguje DO-ProfilHosta; DO-ProfilHosta je spojený s ART-GuestsDb (nie ART-HotelDb)."
       - "AST: AC-RecepciaARezervacie pristupuje k DO-ProfilHosta."
@@ -78,14 +79,58 @@ data_objects:
       - { name: "nazov", type: "text", required: true, note: "neprázdny po orezaní medzier; môže sa opakovať (DEC-12, DEC-16, DEC-17)" }
       - { name: "od", type: "date", required: true, note: "prvý deň platnosti" }
       - { name: "do", type: "date", required: true, note: "posledný deň platnosti; nie je skorší ako od (DEC-7)" }
-      - { name: "polozky", type: "list", required: true, note: "aspoň jedna tarifa: typIzby (neprázdny voľný text; v cenníku sa neopakuje bez ohľadu na veľkosť písmen) a cenaZaNoc v EUR (> 0, najviac 2 desatinné miesta) (DEC-6, DEC-12, DEC-16, DEC-20)" }
+      - { name: "polozky", type: "list", required: true, note: "aspoň jedna tarifa: typIzby (neprázdny voľný text; v cenníku sa neopakuje bez ohľadu na veľkosť písmen) a cenaZaNoc v EUR (> 0, najviac 100 000, najviac 2 desatinné miesta) (DEC-6, DEC-12, DEC-16, DEC-20, DEC-22)" }
       - { name: "stav", type: "text", values: ["Koncept", "Aktivny"], required: true, note: "DEC-7" }
       - { name: "zmenil", type: "reference", ref: "ROLE-HotelovyManazer", required: true, note: "rola actora poslednej zmeny (DEC-9)" }
       - { name: "zmenene_kedy", type: "datetime", required: true, note: "čas poslednej zmeny (DEC-9)" }
     lifecycle: "LC-DO-CennikATarify"
-    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov", "R-AutomatickeVystavovanieFaktur"]
     model_notes:
       - "IS: DO-CennikATarify realizuje BO-Cennik a je spojený s ART-FinancialDb."
       - "IS: BO-Cennik je spojený s BO-Faktura a s MEAN-FinancnePohladavky."
       - "AST: AC-ManazmentACenotvorba pristupuje k DO-CennikATarify."
+    status: "approved"
+
+  - id: "DO-UctovnyDoklad"
+    name: "Účtovný doklad"
+    meaning: "Informácia o vystavenej faktúre za ubytovanie a spotrebu jednej rezervácie."
+    owner_component: "AC-FakturaciaAUctovnictvo"   # DEC-9; AST zobrazuje iba Access
+    related_business_object: "BO-Faktura"
+    sensitive_data: true
+    fields:
+      - { name: "cisloFaktury", type: "text", required: true, note: "jedinečné; RRRR-NNNN bez medzier (BR-040)" }
+      - { name: "vystavene_kedy", type: "datetime", required: true, note: "dátum a čas vystavenia" }
+      - { name: "vystavil", type: "reference", ref: "ROLE-UctovnikFinancnyPracovnik", required: true, note: "rola actora (DEC-8)" }
+      - { name: "idRezervacie", type: "reference", ref: "DO-ZaznamRezervacie", required: true, note: "najviac jedna faktúra na rezerváciu (DEC-7)" }
+      - { name: "menoHosta", type: "text", required: true, note: "osobný údaj" }
+      - { name: "izba", type: "reference", ref: "DO-StavIzby", required: true }
+      - { name: "od", type: "date", required: true }
+      - { name: "do", type: "date", required: true }
+      - { name: "polozkyUbytovania", type: "list", required: true, note: "typIzby, cenaZaNoc, pocetNoci, suma (DEC-5)" }
+      - { name: "polozkySpotreby", type: "list", required: true, note: "nazovPolozky, mnozstvo, jednotkovaCena, suma; môže byť prázdny" }
+      - { name: "sumaSpolu", type: "number", required: true, note: "EUR, bez rozpisu DPH (DEC-4)" }
+      - { name: "stav", type: "text", values: ["Vystavena"], required: true, note: "DEC-7" }
+    lifecycle: "LC-DO-UctovnyDoklad"
+    requirements: ["R-AutomatickeVystavovanieFaktur"]
+    model_notes:
+      - "IS: DO-UctovnyDoklad realizuje BO-Faktura, agreguje DO-VynosovyReport a je spojený s ART-FinancialDb."
+      - "IS: BO-Faktura je spojený s BO-Cennik a BO-Spotreba."
+      - "AST: AC-FakturaciaAUctovnictvo pristupuje k DO-UctovnyDoklad."
+    status: "approved"
+
+  - id: "DO-KonzumnyListok"
+    name: "Konzumný lístok"
+    meaning: "Informácia o reštauračnej spotrebe priradenej k rezervácii."
+    owner_component: "AC-EvidenciaSpotreby"   # AST zobrazuje iba Access
+    related_business_object: "BO-Spotreba"
+    sensitive_data: false
+    fields:
+      - { name: "idRezervacie", type: "reference", ref: "DO-ZaznamRezervacie", required: true }
+      - { name: "nazovPolozky", type: "text", required: true }
+      - { name: "mnozstvo", type: "number", required: true }
+      - { name: "jednotkovaCena", type: "number", required: true, note: "EUR; platnosť podľa BR-041" }
+    requirements: ["R-AutomatickeVystavovanieFaktur"]
+    model_notes:
+      - "IS: DO-KonzumnyListok realizuje BO-Spotreba a je spojený s ART-HotelDb."
+      - "Polia sú textové rozhodnutie; model ich neurčuje. Záznamy vznikajú mimo tohto Requirementu (DEC-9)."
     status: "approved"

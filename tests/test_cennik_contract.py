@@ -1,4 +1,4 @@
-"""Contract testy voči approved contractu sprava-cennikov 0.1.0.
+"""Contract testy voči approved contractu sprava-cennikov 0.2.0.
 
 Stdlib nevie parsovať YAML, preto sa z contractu číta text: cesty, metódy, operationId a kódy sa porovnajú
 s tabuľkou prípadov (každý dokumentovaný kód musí byť vyvolaný a žiadny navyše).

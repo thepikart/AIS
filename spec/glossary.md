@@ -130,7 +130,7 @@ Zamestnanec, ktorý riadi tvorbu cenníka.
 - Nepoužívať ako synonymum: finančný manažér
 
 ## Účtovník / finančný pracovník
-Zamestnanec, ktorý číta cenníky pri vyhodnotení obsadenosti a výnosov; nemení ich.
+Zamestnanec, ktorý číta cenníky pri vyhodnotení obsadenosti a výnosov (nemení ich) a podieľa sa na vyúčtovaní a fakturácii.
 - IDs: ROLE-UctovnikFinancnyPracovnik
 - Nepoužívať ako synonymum: hotelový manažér
 
@@ -168,3 +168,43 @@ Zmena cenníka zo stavu Aktivny do stavu Koncept.
 Voľný text v tarife, pre ktorý platí cena za noc.
 - IDs: DO-CennikATarify, BR-026
 - Nepoužívať ako synonymum: izba, stav izby
+
+## Faktúra
+Doklad za ubytovanie a reštauračnú spotrebu jednej rezervácie, ktorý vzniká pri vyúčtovaní a fakturácii.
+- IDs: BO-Faktura, DO-UctovnyDoklad
+- Nepoužívať ako synonymum: cenník, daňový výkaz, výnosový report
+
+## Automatická fakturácia
+Aplikačná služba, ktorou sa faktúra vystaví z údajov evidovaných v systéme.
+- IDs: AS-AutomatickaFakturacia, R-AutomatickeVystavovanieFaktur
+- Nepoužívať ako synonymum: párovanie platieb, odoslanie e-faktúry na štátny portál
+
+## Vyúčtovanie a fakturácia
+Proces, v ktorom sa pobyt vyúčtuje a vystaví sa faktúra.
+- IDs: BP-VyuctovanieAFakturacia
+- Nepoužívať ako synonymum: check-out, párovanie platieb
+
+## Fakturácia a zúčtovanie
+Služba hotela, ktorú realizuje proces vyúčtovania a fakturácie.
+- IDs: BS-FakturaciaAZuctovanie
+- Nepoužívať ako synonymum: správa cien
+
+## Spotreba
+Reštauračná spotreba priradená k rezervácii, ktorá sa účtuje na faktúre.
+- IDs: BO-Spotreba, DO-KonzumnyListok
+- Nepoužívať ako synonymum: objednávka, tarifa
+
+## Konzumný lístok
+Záznam o jednej položke spotreby: názov, množstvo a jednotková cena pre rezerváciu.
+- IDs: DO-KonzumnyListok
+- Nepoužívať ako synonymum: faktúra
+
+## Noc
+Každý deň od prvého po posledný deň rezervácie vrátane; účtuje sa ako jedna noc.
+- IDs: DO-ZaznamRezervacie, BR-035
+- Nepoužívať ako synonymum: skutočný počet dní od check-inu po check-out
+
+## Položka faktúry
+Riadok ubytovania alebo spotreby so sumou na faktúre.
+- IDs: DO-UctovnyDoklad, BR-042
+- Nepoužívať ako synonymum: tarifa, konzumný lístok

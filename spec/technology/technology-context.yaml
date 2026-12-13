@@ -33,6 +33,14 @@ technology_context:
     ART-HotelDb). Implementácia je rovnaká ako v ADR-004 (Python, štandardná
     knižnica, in-memory úložisko), komunikácia synchronous REST bez brokera (DEC-3,
     DEC-4); nová technológia ani deployable Artifact nevzniká.
+    Pre R-AutomatickeVystavovanieFaktur: AS-AutomatickaFakturacia nemá v Technology
+    Usage view vlastný technologický element; AC-FakturaciaAUctovnictvo a
+    AC-EvidenciaSpotreby sú vnorené v AC-HotelovaAplikacia (TS-HostingAplikacie,
+    TS-DatabazovaSluzba). Podľa Information Structure view je DO-UctovnyDoklad
+    spojený s ART-FinancialDb a DO-KonzumnyListok s ART-HotelDb. Implementácia je
+    rovnaká ako v ADR-004 (Python, štandardná knižnica, in-memory úložisko),
+    komunikácia synchronous REST bez brokera (DEC-10); nová technológia ani
+    deployable Artifact nevzniká.
 reviewed_by: "Flóra"
 confirmed_by_role: "Adriana"
 nodes:

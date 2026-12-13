@@ -188,7 +188,7 @@ requirements:
     priority: "must"
     status: "approved"
     realized_by: ["AS-SpravaCennikovAOptimalizaciaCien"]
-    acceptance_scenarios: ["SC-100", "SC-101", "SC-102", "SC-103", "SC-104", "SC-105", "SC-106", "SC-107", "SC-108", "SC-109", "SC-110", "SC-111", "SC-112", "SC-113", "SC-114", "SC-115", "SC-116", "SC-117", "SC-118", "SC-119", "SC-120", "SC-121", "SC-122", "SC-123", "SC-124", "SC-125", "SC-126", "SC-127"]
+    acceptance_scenarios: ["SC-100", "SC-101", "SC-102", "SC-103", "SC-104", "SC-105", "SC-106", "SC-107", "SC-108", "SC-109", "SC-110", "SC-111", "SC-112", "SC-113", "SC-114", "SC-115", "SC-116", "SC-117", "SC-118", "SC-119", "SC-120", "SC-121", "SC-122", "SC-123", "SC-124", "SC-125", "SC-126", "SC-127", "SC-156"]
     decisions:
       - "DEC-1 (model): AS-SpravaCennikovAOptimalizaciaCien realizuje Requirement (REQ) a poskytuje ju AC-ManazmentACenotvorba (SC: Realization)."
       - "DEC-2 (model): Cenník spravuje ROLE-HotelovyManazer, priradený k BP-TvorbaCennika (BPC03, SR). Hlavný proces je BP-NastavenieCennika, ktorý realizuje BS-SpravaCien a obsluhuje ho AS-SpravaCennikovAOptimalizaciaCien (SR)."
@@ -211,7 +211,48 @@ requirements:
       - "DEC-19 (D-6: A): Kontroly sa vyhodnocujú v poradí 401, 403, 400, 404, 409; neexistujúci cenník je 404 (BR-033)."
       - "DEC-20 (D-7: A): Tarifa s prázdnym typom izby (aj po orezaní medzier) sa zamietne (BR-026)."
       - "DEC-21: BR-025 až BR-033, QR-012 až QR-014, LC-DO-CennikATarify a scenáre SC-100 až SC-127 sú schválené. Privacy (cenníky neobsahujú osobné údaje) a deployable Artifact sú pre tento Requirement not applicable."
+      - "DEC-22 (po VERIFY_CHANGE Z-1 pri R-AutomatickeVystavovanieFaktur, 2026-12-13): Cena za noc je najviac 100 000 EUR; vyššia sa zamietne (BR-026, contract sprava-cennikov 0.2.0)."
     scope_notes:
       - "Mimo rozsahu: vyúčtovanie a fakturácia, rezervácie, zverejnenie cien a synchronizácia s OTA, vyhodnotenie obsadenosti a výnosov, výnosové reporty, optimalizácia cien, ceny reštaurácie."
+
+  - id: "R-AutomatickeVystavovanieFaktur"
+    title: "Automatické vystavovanie faktúr z údajov"
+    statement: >
+      Systém musí umožniť účtovníkovi / finančnému pracovníkovi vystaviť pre
+      odhlásenú rezerváciu faktúru za ubytovanie a reštauračnú spotrebu, v ktorej
+      údaje automaticky doplní systém z evidovaných údajov, a faktúry čítať.
+    rationale: >
+      Manuálne vystavovanie faktúr je chybové (ASM-ChybovostManualnehoVystavovania,
+      DRV-Fakturacia); požiadavka realizuje Goal G-AutomatizaciaVyplnaniaUdajov.
+    source_goals: ["G-AutomatizaciaVyplnaniaUdajov"]
+    owner: ["ROLE-UctovnikFinancnyPracovnik"]
+    priority: "must"
+    status: "approved"
+    realized_by: ["AS-AutomatickaFakturacia"]
+    acceptance_scenarios: ["SC-128", "SC-129", "SC-130", "SC-131", "SC-132", "SC-133", "SC-134", "SC-135", "SC-136", "SC-137", "SC-138", "SC-139", "SC-140", "SC-141", "SC-142", "SC-143", "SC-144", "SC-145", "SC-146", "SC-147", "SC-148", "SC-149", "SC-150", "SC-151", "SC-152", "SC-153", "SC-154", "SC-155", "SC-157"]
+    decisions:
+      - "DEC-1 (model): AS-AutomatickaFakturacia realizuje Requirement (REQ) a poskytuje ju AC-FakturaciaAUctovnictvo (SC); v SR obsluhuje BP-VyuctovanieAFakturacia, ktorý realizuje BS-FakturaciaAZuctovanie."
+      - "DEC-2 (OQ-1): Faktúru vyžiada účtovník / finančný pracovník pre rezerváciu v stave Odhlasena; „automaticky“ znamená, že všetky údaje doplní systém. Check-out faktúru nevystavuje a nemení sa."
+      - "DEC-3 (OQ-2): Jedna faktúra obsahuje ubytovanie aj reštauračnú spotrebu rezervácie. Hostia reštaurácie bez rezervácie sú mimo rozsahu. SR zobrazuje obsluhu AS-AutomatickaFakturacia iba pre proces pobytu; zahrnutie spotreby je textové rozhodnutie podľa BPC04 a gap G4."
+      - "DEC-4 (OQ-3): Faktúra obsahuje číslo, dátum vystavenia, idRezervacie, meno hosťa, izbu, od, do, položky ubytovania, položky spotreby a sumu spolu v EUR. Rozpis DPH, adresu a identifikačné čísla neobsahuje."
+      - "DEC-5 (OQ-4): DO-ZaznamRezervacie sa dopĺňa o typIzby. Noci sú všetky dni od až do vrátane; každá noc sa ocení z aktívneho cenníka (stav Aktivny v čase vystavenia), ktorý ju pokrýva, tarifou pre typ izby rezervácie (porovnanie ako BR-026). Ceny spotreby pochádzajú z konzumného lístka."
+      - "DEC-6 (OQ-5): Ak chýba cena, typ izby alebo iný potrebný údaj, faktúra nevznikne a actor dostane informáciu, čo chýba. Chýbajúca spotreba nie je chyba."
+      - "DEC-7 (OQ-6): Faktúra má jediný stav Vystavena; neupravuje sa a nestornuje. Na rezerváciu je najviac jedna faktúra, ďalší pokus sa zamietne. Spotreba doplnená po vystavení sa do faktúry nedostane."
+      - "DEC-8 (OQ-7): Faktúry vystavuje a číta iba ROLE-UctovnikFinancnyPracovnik. Zaznamenáva sa rola actora a čas vystavenia. Faktúra obsahuje osobný údaj (meno hosťa); BR-023 sa týka iba vyhľadávania rezervácií."
+      - "DEC-9 (OQ-8): Ceny ubytovania sa čítajú cez existujúce rozhranie cenníkov; rezervácia a meno hosťa cez nové rozhranie AC-RecepciaARezervacie a spotreba cez nové rozhranie AC-EvidenciaSpotreby, obe iba na čítanie (ADR-007, Accepted). Evidovanie spotreby je mimo rozsahu; konzumné lístky sa predpokladajú."
+      - "DEC-10 (OQ-9): INT-010 je synchronous HTTP REST cez AI-RecepcneRozhranie; Application Usage view túto väzbu nezobrazuje, ide o textové rozhodnutie."
+      - "DEC-11 (OQ-10): Priorita must."
+      - "DEC-12 (D-3): Čítanie faktúr je zoznam všetkých faktúr (bez filtra a limitu, podľa času vystavenia a čísla) a detail podľa čísla faktúry."
+      - "DEC-13 (D-4): Číslo faktúry je v ročnom rade, napr. 2026-0001."
+      - "DEC-14 (D-5): Množstvo spotreby je celé číslo > 0, jednotková cena > 0 s najviac 2 desatinnými miestami; neplatný konzumný lístok zabráni vystaveniu. Noci s rovnakou cenou tvoria jednu položku."
+      - "DEC-15 (D-6): Poradie kontrol 401, 403, 400, 404, 409 (aj chýbajúci alebo neplatný údaj); nedostupnosť 503."
+      - "DEC-16 (D-7): Účtovník zadá idRezervacie získané mimo systému; vyhľadávanie rezervácií sa mu nesprístupňuje."
+      - "DEC-17 (D-8): Čítanie faktúr sa nezaznamenáva; doba uchovávania je mimo rozsahu."
+      - "DEC-18 (D-9): Číselný rad nemá medzery; rok sa určuje podľa času vystavenia v UTC."
+      - "DEC-19 (po VERIFY_CHANGE Z-1, 2026-12-13; limity na pokyn používateľa zvolila AI): Pri fakturácii je cena za noc aj jednotková cena spotreby najviac 100 000 EUR a množstvo spotreby najviac 10 000. Vyššia hodnota je neplatný údaj a faktúra nevznikne (BR-035, BR-041). Contract fakturacia 0.1.0 sa nemení."
+    scope_notes:
+      - "Mimo rozsahu: odoslanie na štátny portál e-faktúr (R-PrepojenieSoStatnymPortalomEFaktur), párovanie platieb a bankové výpisy (R-IntegraciaBankovychVypisov), platobný terminál, výnosové reporty, daňové výkazy, evidovanie spotreby, faktúry bez rezervácie, úprava a storno faktúry."
+      - "Deployable Artifact a reuse sú pre tento Requirement not applicable (potvrdené 2026-12-13)."
+      - "Známy nesúlad modelu: BPC01 (check-in, check-out) a BPC02 (Zaevidovanie požiadavky) kreslia zápis Stavu izby, čo odporuje BR-015 a BR-006; fakturáciu neblokuje."
 
 constraints: []

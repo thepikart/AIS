@@ -34,7 +34,8 @@ class IzbaVUdrzbe(ZamietnutyZapis):
 
 class Rezervacia:
     def __init__(self, id_rezervacie: str, cislo_izby: str, od: date, do: date, host: str,
-                 stav: str = REZERVOVANA, zmenil: Optional[str] = None, zmenene_kedy: Optional[datetime] = None):
+                 stav: str = REZERVOVANA, zmenil: Optional[str] = None, zmenene_kedy: Optional[datetime] = None,
+                 typ_izby: Optional[str] = None):
         if stav not in STAVY_REZERVACIE or do < od:
             raise ValueError("Neplatná rezervácia.")
         self.id_rezervacie = id_rezervacie
@@ -45,6 +46,7 @@ class Rezervacia:
         self.stav = stav
         self.zmenil = zmenil
         self.zmenene_kedy = zmenene_kedy
+        self.typ_izby = typ_izby    # chýbajúcu hodnotu posudzuje fakturácia (BR-036)
 
     def zasahuje(self, den: date) -> bool:
         return self.od <= den <= self.do

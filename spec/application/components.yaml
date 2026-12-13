@@ -41,6 +41,7 @@ application_components:
     allowed_dependencies:
       - "AC-UdrzbaAServis"   # iba čítanie stavu izby cez AS-RealTimeStavIzieb (INT-006, DEC-5)
     requirements:
+      - "R-AutomatickeVystavovanieFaktur"
       - "R-InteraktivnyKalendarObsadenosti"
       - "R-KomplexneVyhladavacieMoznosti"
     model_notes:
@@ -86,9 +87,57 @@ application_components:
       - "DO-CennikATarify"   # R-NastrojNaFlexibilnuSpravuCennikov DEC-6; AST zobrazuje iba Access
     allowed_dependencies: []
     requirements:
+      - "R-AutomatickeVystavovanieFaktur"
       - "R-NastrojNaFlexibilnuSpravuCennikov"
     model_notes:
       - "SC: realizuje AS-SpravaCennikovAOptimalizaciaCien; TU: je vnorený v AC-HotelovaAplikacia."
       - "ACO: je v lokalite LOC-Kancelaria; AC-HotelovaAplikacia ho obsluhuje (Serving)."
       - "AST: pristupuje k DO-CennikATarify a DO-VynosovyReport; agregujú ho ACOL-AktualnyStavIzieb, ACOL-Administrativa a ACOL-RestauracneSluzby."
+    status: "approved"
+
+  - id: "AC-FakturaciaAUctovnictvo"
+    name: "Fakturácia a účtovníctvo"
+    type: "Application Component"
+    responsibility: >
+      Poskytuje AS-AutomatickaFakturacia, ktorou účtovník / finančný pracovník
+      vystavuje a číta faktúry (DO-UctovnyDoklad). Faktúry vlastní; údaje iných
+      komponentov iba číta.
+    provides_services:
+      - "AS-AutomatickaFakturacia"
+    uses_services:
+      - "AS-SpravaCennikovAOptimalizaciaCien"
+      - "AS-SpravaRezervaciiACheckIn"
+      - "AS-SpravaSpotreby"
+    owns_data_objects:
+      - "DO-UctovnyDoklad"   # DEC-9; AST zobrazuje iba Access
+    allowed_dependencies:    # iba čítanie; ADR-007 (Accepted)
+      - "AC-ManazmentACenotvorba"
+      - "AC-RecepciaARezervacie"
+      - "AC-EvidenciaSpotreby"
+    requirements:
+      - "R-AutomatickeVystavovanieFaktur"
+    model_notes:
+      - "SC: realizuje AS-AutomatickaFakturacia a AS-ParovaniePlatieb a obsluhuje AC-HotelovaAplikacia a AC-IntegracnaBrana."
+      - "TU: je vnorený v AC-HotelovaAplikacia."
+      - "ACO: AC-HotelovaAplikacia má k nemu Flow; skladá sa z neho AC-PlatobnyTerminal."
+      - "AST: pristupuje k DO-UctovnyDoklad; agreguje ho ACOL-Administrativa."
+    status: "approved"
+
+  - id: "AC-EvidenciaSpotreby"
+    name: "Evidencia Spotreby"
+    type: "Application Component"
+    responsibility: >
+      Vlastní konzumné lístky (DO-KonzumnyListok) a sprístupňuje ich iba na
+      čítanie pre fakturáciu. Evidovanie spotreby je mimo rozsahu (DEC-9).
+    provides_services:
+      - "AS-SpravaSpotreby"
+    uses_services: []
+    owns_data_objects:
+      - "DO-KonzumnyListok"   # AST zobrazuje iba Access
+    allowed_dependencies: []
+    requirements:
+      - "R-AutomatickeVystavovanieFaktur"
+    model_notes:
+      - "AST: pristupuje k DO-KonzumnyListok; TU: je vnorený v AC-HotelovaAplikacia."
+      - "Model nezobrazuje Realization medzi AC-EvidenciaSpotreby a AS-SpravaSpotreby; priradenie služby je textové rozhodnutie (ADR-007)."
     status: "approved"

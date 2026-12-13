@@ -12,7 +12,7 @@ actors_roles:
 
   - id: "ROLE-UctovnikFinancnyPracovnik"
     name: "Účtovník / finančný pracovník"
-    responsibility: "Číta cenníky pri vyhodnotení obsadenosti a výnosov; nemení ich."
+    responsibility: "Číta cenníky pri vyhodnotení obsadenosti a výnosov (nemení ich) a podieľa sa na vyúčtovaní a fakturácii."
 
 processes:
   - id: "BP-ZaevidovaniePoziadavky"
@@ -174,4 +174,28 @@ processes:
     model_notes:
       - "BPC03, SR: ROLE-UctovnikFinancnyPracovnik je priradený k procesu; proces číta BO-Cennik a spúšťa BP-NastavenieCennika."
       - "Vyhodnotenie samotné a report (BO-ReportObsadenostiAVynosov) sú mimo rozsahu (DEC-10)."
+    status: "approved"
+
+  - id: "BP-VyuctovanieAFakturacia"
+    name: "Vyúčtovanie a fakturácia"
+    owner: "ROLE-UctovnikFinancnyPracovnik"
+    trigger: "BP-CheckOut - hosť sa odhlásil; faktúru vyžiada účtovník / finančný pracovník (DEC-2)."
+    preconditions: ["Rezervácia je v stave Odhlasena (DEC-2).", "Pre rezerváciu ešte neexistuje faktúra (DEC-7)."]
+    main_flow:
+      - "Účtovník / finančný pracovník vyžiada vystavenie faktúry pre rezerváciu."
+      - "Systém doplní údaje z rezervácie, profilu hosťa, aktívnych cenníkov a konzumných lístkov a vystaví faktúru (DEC-4, DEC-5)."
+    exceptions:
+      - "Rezervácia neexistuje alebo nie je v stave Odhlasena, faktúra nevznikne."
+      - "Faktúra pre rezerváciu už existuje, pokus sa zamietne (DEC-7)."
+      - "Chýba cena, typ izby alebo iný potrebný údaj, faktúra nevznikne (DEC-6)."
+      - "Služba alebo zdroj údajov je nedostupný, actor akciu zopakuje (QR-001)."
+    outcome: "Faktúra je vystavená; nastáva BE-PobytUzavretyAVyuctovany."
+    provides_business_services: ["BS-FakturaciaAZuctovanie"]
+    accesses_business_objects: ["BO-Faktura", "BO-Rezervacia", "BO-Spotreba"]
+    served_by_application_services: ["AS-AutomatickaFakturacia"]
+    requirements: ["R-AutomatickeVystavovanieFaktur"]
+    model_notes:
+      - "BPC01: proces číta BO-Rezervacia, číta a zapisuje BO-Faktura a realizuje aj BS-SynchronizaciaSExternymiSystemami (mimo rozsahu)."
+      - "BPC04: samostatný element s rovnakým názvom číta BO-Spotreba a zapisuje BO-Faktura; spotreba rezervácie je súčasťou jednej faktúry (DEC-3)."
+      - "SR, AU: proces obsluhuje aj AS-ParovaniePlatieb; mimo rozsahu tohto Requirementu."
     status: "approved"

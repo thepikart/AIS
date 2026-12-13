@@ -16,10 +16,11 @@ class CennikVstupTest(CennikTestCase):
         return self.volaj("POST", ZAKLAD_CENNIKOV, MANAZER, surove=telo.encode())
 
     def test_cena_sa_posudzuje_desiatkovo(self):
-        for cena in ("0.01", "80.10", "80.000", "12345678901234567.25", "1e2"):
+        for cena in ("0.01", "80.10", "80.000", "99999.99", "100000.00", "1e5", "1e2"):
             with self.subTest(cena):
                 self.assertEqual(self.surove(cena).status, 201)
-        for cena in ("0.001", "80.0000000000000000000000000000001", "NaN", "Infinity", "true", '"80"', "null"):
+        for cena in ("0.001", "80.0000000000000000000000000000001", "100000.01",
+                     "1e999999", "NaN", "Infinity", "true", '"80"', "null"):
             with self.subTest(cena):
                 self.assertEqual(self.surove(cena).status, 400)
         ceny = {c["polozky"][0]["cenaZaNoc"] for c in self.cenniky().telo["cenniky"]}

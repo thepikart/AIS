@@ -1,8 +1,8 @@
 approval:
   contract_id: "sprava-cennikov"
-  version: "0.1.0"
+  version: "0.2.0"
   status: "approved"
-  specification_version: "0.7.0"
+  specification_version: "0.8.0"
   requirement: "R-NastrojNaFlexibilnuSpravuCennikov"
   approved_by_role: "Adriana"
   approved_on: "2026-12-13"
@@ -16,4 +16,4 @@ approval:
     - "N5: pole dovod pri 409 (NepovolenaAkciaVStave, PrekrytieAktivnychCennikov)."
     - "N6: neznáma hodnota X-Role vracia 403 ako v ADR-004 a BR-030."
     - "N7: ručné zopakovanie POST po chybe môže vytvoriť druhý Koncept (bez idempotency key, QR-013; rovnaké názvy povoľuje DEC-17)."
-    - "Formálna validácia OpenAPI 3.1 nástrojom nebola vykonaná."
+    - "0.2.0: jediná zmena správania voči 0.1.0 je maximum 100 000 EUR pre cenaZaNoc (vyššia cena je 400); x-scenarios doplnené o SC-156."

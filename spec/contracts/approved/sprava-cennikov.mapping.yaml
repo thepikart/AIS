@@ -1,12 +1,12 @@
 contract_mapping:
   contract: "spec/contracts/approved/sprava-cennikov.openapi.yaml"
-  version: "0.1.0"
+  version: "0.2.0"
   status: "approved"   # sprava-cennikov.approval.yaml
-  specification_baseline: "0.7.0"
+  specification_baseline: "0.8.0"
   architecture_baseline: "B-02"
   requirement: "R-NastrojNaFlexibilnuSpravuCennikov"
   goal: "G-OptimalizaciaCienAVynosov"
-  decisions: ["DEC-1..DEC-21 v requirements.yaml", "ADR-004 (technológia podľa DEC-4)"]
+  decisions: ["DEC-1..DEC-22 v requirements.yaml", "ADR-004 (technológia podľa DEC-4)"]
   policy: "spec/policies/contract-design-profile.yaml"
   component: "AC-ManazmentACenotvorba"
   exposed_by: "AI-RecepcneRozhranie (AC-HotelovaAplikacia) podľa textového DEC-13; AU view túto väzbu nezobrazuje"
@@ -45,7 +45,7 @@ contract_mapping:
       data_objects: ["DO-CennikATarify"]
       scenarios:
         positive: ["SC-100", "SC-101", "SC-125"]
-        negative: ["SC-102 (400)", "SC-117 (403)", "SC-120 (503)", "SC-124 (400)"]
+        negative: ["SC-102 (400)", "SC-117 (403)", "SC-120 (503)", "SC-124 (400)", "SC-156 (400)"]
     - operation_id: "zobrazitCennik"
       http: "GET /cenniky/{idCennika}"
       roles: ["ROLE-HotelovyManazer", "ROLE-UctovnikFinancnyPracovnik"]
@@ -75,7 +75,7 @@ contract_mapping:
       data_objects: ["DO-CennikATarify"]
       scenarios:
         positive: ["SC-103", "SC-108", "SC-121"]
-        negative: ["SC-104 (400)", "SC-105 (409)", "SC-117 (403)", "SC-120 (503)"]
+        negative: ["SC-104 (400)", "SC-105 (409)", "SC-117 (403)", "SC-120 (503)", "SC-156 (400)"]
     - operation_id: "zmazatCennik"
       http: "DELETE /cenniky/{idCennika}"
       roles: ["ROLE-HotelovyManazer"]
@@ -151,6 +151,7 @@ contract_mapping:
     SC-125: ["vytvoritCennik"]
     SC-126: ["aktivovatCennik"]
     SC-127: ["aktivovatCennik"]
+    SC-156: ["vytvoritCennik", "upravitCennik"]
 
   rule_coverage:
     BR-025: ["vytvoritCennik"]

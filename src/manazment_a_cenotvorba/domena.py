@@ -13,6 +13,8 @@ AKTIVNY = "Aktivny"
 NEPOVOLENA_AKCIA = "NepovolenaAkciaVStave"
 PREKRYTIE = "PrekrytieAktivnychCennikov"
 
+MAX_CENA = Decimal(100000)   # horný limit ceny za noc (BR-026, DEC-22)
+
 
 class NeopravnenyPristup(Exception):
     pass
@@ -81,6 +83,8 @@ def _cena(hodnota):
     cena = Decimal(str(hodnota)) if isinstance(hodnota, float) else Decimal(hodnota)
     if not cena.is_finite() or cena <= 0:
         raise NeplatnyVstup("cenaZaNoc musí byť väčšia ako 0.")
+    if cena > MAX_CENA:
+        raise NeplatnyVstup("cenaZaNoc môže byť najviac 100 000 EUR.")
     # Desatinné miesta sa určujú z číslic, aby ich presnosť výpočtového kontextu nezaokrúhlila.
     _, cislice, exponent = cena.as_tuple()
     text = "".join(map(str, cislice))

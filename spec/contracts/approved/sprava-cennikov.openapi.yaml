@@ -1,13 +1,13 @@
 # Mode: DESIGN_CONTRACT | spec baseline 0.7.0 | architektonický baseline B-02
 # Requirement: R-NastrojNaFlexibilnuSpravuCennikov | INT-008, INT-009
-# STATUS: APPROVED 0.1.0 (Adriana, 2026-12-13), sprava-cennikov.approval.yaml
+# STATUS: APPROVED 0.2.0 (Adriana, 2026-12-13), sprava-cennikov.approval.yaml
 # Policy: spec/policies/contract-design-profile.yaml (OpenAPI 3.1, kebab-case plural nouns, lowerCamelCase operationId,
 #   RFC 3339 UTC, problem-details, bez automatického retry a bez idempotency key, autorizácia per operation,
 #   X-Role: 401 pri chýbajúcej role, 403 pri role bez oprávnenia).
 openapi: 3.1.0
 info:
   title: Správa cenníkov
-  version: 0.1.0
+  version: 0.2.0
   description: >
     HTTP REST contract pre správu cenníkov. Poskytuje AC-ManazmentACenotvorba (AS-SpravaCennikovAOptimalizaciaCien)
     cez AI-RecepcneRozhranie v AC-HotelovaAplikacia (DEC-3, DEC-13). Komunikácia je synchrónna, bez push a bez brokera.
@@ -74,7 +74,7 @@ paths:
       x-quality-requirements: [QR-012, QR-013, QR-014]
       x-data-objects: [DO-CennikATarify]
       x-lifecycle: LC-DO-CennikATarify
-      x-scenarios: [SC-100, SC-101, SC-102, SC-117, SC-120, SC-124, SC-125]
+      x-scenarios: [SC-100, SC-101, SC-102, SC-117, SC-120, SC-124, SC-125, SC-156]
       requestBody:
         $ref: '#/components/requestBodies/CennikVstup'
       responses:
@@ -140,7 +140,7 @@ paths:
       x-quality-requirements: [QR-012, QR-013, QR-014]
       x-data-objects: [DO-CennikATarify]
       x-lifecycle: LC-DO-CennikATarify
-      x-scenarios: [SC-103, SC-104, SC-105, SC-108, SC-117, SC-120, SC-121]
+      x-scenarios: [SC-103, SC-104, SC-105, SC-108, SC-117, SC-120, SC-121, SC-156]
       requestBody:
         $ref: '#/components/requestBodies/CennikVstup'
       responses:
@@ -296,8 +296,9 @@ components:
         cenaZaNoc:
           type: number
           exclusiveMinimum: 0
+          maximum: 100000
           multipleOf: 0.01
-          description: EUR, najviac 2 desatinné miesta (posudzuje sa desiatková hodnota).
+          description: EUR, najviac 100 000 a najviac 2 desatinné miesta (posudzuje sa desiatková hodnota); vyššia cena je 400.
     CennikVstup:
       type: object
       description: Údaje zadávané manažérom. idCennika, stav, zmenil a zmeneneKedy nastavuje iba systém.

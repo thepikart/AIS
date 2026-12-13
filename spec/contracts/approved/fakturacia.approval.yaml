@@ -1,0 +1,21 @@
+approval:
+  contract_id: "fakturacia"
+  version: "0.1.0"
+  status: "approved"
+  includes: ["fakturacia.openapi.yaml", "fakturacia-zdroje.interface.yaml", "fakturacia.mapping.yaml"]
+  specification_version: "0.8.0"
+  requirement: "R-AutomatickeVystavovanieFaktur"
+  approved_by_role: "Adriana"
+  approved_on: "2026-12-13"
+  approved_in_pull_request: null
+  unresolved_decisions: []
+  accepted_notes:
+    - "N1: 409 ChybajuciAleboNeplatnyUdaj vracia v poli udaje všetky zistené problémy, nie iba prvý."
+    - "N2: Poradie pri vystavení: vstup, rezervácia (404), stav a existujúca faktúra (409), až potom čítanie cenníkov a spotreby (503) a kontrola údajov (409)."
+    - "N3: Vnútorné rozhrania INT-012 a INT-013 nemajú vlastnú kontrolu roly; kontroluje sa na INT-010."
+    - "N4: typIzby na faktúre je hodnota z rezervácie po orezaní medzier; položky ubytovania sú zoradené podľa prvej noci, položky spotreby podľa poradia zo zdroja."
+    - "N5: Vstup s neznámym poľom sa zamietne (400), ako pri sprava-cennikov."
+    - "N6: Spec neurčuje, čo sa stane po faktúre 9999 v jednom roku; schéma pripúšťa iba štyri číslice. Prijaté ako známy limit."
+    - "N7: Chýbajúce meno hosťa je pri fakturácii 409 (BR-036), nie 503 ako pri vyhľadávaní (BR-024)."
+    - "Formálna validácia OpenAPI 3.1 nástrojom nebola vykonaná."
+    - "Doplnenie 2026-12-13 (schválil používateľ): SC-157 pri vystavitFakturu a consumed contract sprava-cennikov 0.2.0; správanie ani verzia contractu sa nemenia."

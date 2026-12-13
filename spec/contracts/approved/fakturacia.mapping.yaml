@@ -1,0 +1,91 @@
+contract_mapping:
+  contract: "spec/contracts/approved/fakturacia.openapi.yaml"
+  internal_contract: "spec/contracts/approved/fakturacia-zdroje.interface.yaml"
+  version: "0.1.0"
+  status: "approved"
+  specification_baseline: "0.8.0"
+  architecture_baseline: "B-02"
+  requirement: "R-AutomatickeVystavovanieFaktur"
+  goal: "G-AutomatizaciaVyplnaniaUdajov"
+  decisions: ["DEC-1..DEC-18 v requirements.yaml", "ADR-004 (technológia)", "ADR-007 (zdroje údajov)"]
+  policy: "spec/policies/contract-design-profile.yaml"
+  component: "AC-FakturaciaAUctovnictvo"
+  exposed_by: "AI-RecepcneRozhranie (AC-HotelovaAplikacia) podľa textového DEC-10; AU view túto väzbu nezobrazuje"
+  business_processes: ["BP-VyuctovanieAFakturacia"]
+  business_service: "BS-FakturaciaAZuctovanie"
+  events: []                 # DEC-10: synchronous REST, bez push a bez brokera
+  consumed_contracts:
+    - contract: "sprava-cennikov"
+      version: "0.2.0"
+      operation_id: "zobrazitZoznamCennikov"
+      interaction: "INT-011"
+      role: "ROLE-UctovnikFinancnyPracovnik"
+      usage: "fakturácia použije iba cenníky v stave Aktivny (BR-035); 503 zdroja vedie k 503; contract sa nemení"
+    - contract: "fakturacia-zdroje"
+      version: "0.1.0"
+      operations: ["precitatRezervaciuPreFakturaciu", "precitatKonzumneListky"]
+      interactions: ["INT-012", "INT-013"]
+
+  operations:
+    - operation_id: "vystavitFakturu"
+      http: "POST /faktury"
+      roles: ["ROLE-UctovnikFinancnyPracovnik"]
+      requirement: "R-AutomatickeVystavovanieFaktur"
+      interactions: ["INT-010", "INT-011", "INT-012", "INT-013"]
+      application_services: ["AS-AutomatickaFakturacia"]
+      used_application_services: ["AS-SpravaCennikovAOptimalizaciaCien", "AS-SpravaRezervaciiACheckIn", "AS-SpravaSpotreby"]
+      component: "AC-FakturaciaAUctovnictvo"
+      business_processes: ["BP-VyuctovanieAFakturacia"]
+      stories: ["US-016"]
+      rules: ["BR-034", "BR-035", "BR-036", "BR-037", "BR-038", "BR-039", "BR-040", "BR-041", "BR-042", "BR-044"]
+      quality: ["QR-015", "QR-016", "QR-017"]
+      data_objects: ["DO-UctovnyDoklad", "DO-ZaznamRezervacie", "DO-ProfilHosta", "DO-CennikATarify", "DO-KonzumnyListok"]
+      scenarios:
+        positive: ["SC-128", "SC-129", "SC-130", "SC-131", "SC-132", "SC-141", "SC-148", "SC-149", "SC-151"]
+        negative: ["SC-133 (409)", "SC-134 (409)", "SC-135 (409)", "SC-136 (409)", "SC-137 (409)", "SC-138 (404)", "SC-139 (409)", "SC-140 (409)", "SC-143 (503)", "SC-144 (503)", "SC-146 (403)", "SC-150 (409)", "SC-155 (403)", "SC-157 (409)"]
+    - operation_id: "zobrazitZoznamFaktur"
+      http: "GET /faktury"
+      roles: ["ROLE-UctovnikFinancnyPracovnik"]
+      requirement: "R-AutomatickeVystavovanieFaktur"
+      interactions: ["INT-010"]
+      application_services: ["AS-AutomatickaFakturacia"]
+      component: "AC-FakturaciaAUctovnictvo"
+      business_processes: ["BP-VyuctovanieAFakturacia"]
+      stories: ["US-017"]
+      rules: ["BR-039", "BR-043", "BR-044"]
+      quality: ["QR-015", "QR-016", "QR-017"]
+      data_objects: ["DO-UctovnyDoklad"]
+      scenarios:
+        positive: ["SC-152", "SC-153"]
+        negative: ["SC-146 (403)", "SC-147 (401)"]
+    - operation_id: "zobrazitFakturu"
+      http: "GET /faktury/{cisloFaktury}"
+      roles: ["ROLE-UctovnikFinancnyPracovnik"]
+      requirement: "R-AutomatickeVystavovanieFaktur"
+      interactions: ["INT-010"]
+      application_services: ["AS-AutomatickaFakturacia"]
+      component: "AC-FakturaciaAUctovnictvo"
+      business_processes: ["BP-VyuctovanieAFakturacia"]
+      stories: ["US-017"]
+      rules: ["BR-038", "BR-039", "BR-043", "BR-044"]
+      quality: ["QR-015", "QR-016", "QR-017"]
+      data_objects: ["DO-UctovnyDoklad"]
+      scenarios:
+        positive: ["SC-141", "SC-145"]
+        negative: ["SC-146 (403)", "SC-147 (401)", "SC-154 (404)"]
+
+  internal_operations:       # úplné mapovanie je v fakturacia-zdroje.interface.yaml
+    - { operation_id: "precitatRezervaciuPreFakturaciu", interaction: "INT-012", component: "AC-RecepciaARezervacie" }
+    - { operation_id: "precitatKonzumneListky", interaction: "INT-013", component: "AC-EvidenciaSpotreby" }
+
+  scenarios_without_operation:
+    - { scenario: "SC-142", reason: "overuje, že check-out (contract kalendar-obsadenosti, nemenený) faktúru nevystaví (BR-034)" }
+
+  accepted_choices:          # schválené s verziou 0.1.0 (fakturacia.approval.yaml)
+    N1: "409 ChybajuciAleboNeplatnyUdaj vracia v poli udaje všetky zistené problémy, nie iba prvý."
+    N2: "Poradie pri vystavení: vstup, rezervácia (404), stav a existujúca faktúra (409), až potom čítanie cenníkov a spotreby (503) a kontrola údajov (409)."
+    N3: "Vnútorné rozhrania INT-012 a INT-013 nemajú vlastnú kontrolu roly; kontroluje sa na INT-010."
+    N4: "typIzby na faktúre je hodnota z rezervácie po orezaní medzier; položky ubytovania sú zoradené podľa prvej noci, položky spotreby podľa poradia zo zdroja."
+    N5: "Vstup s neznámym poľom sa zamietne (400), ako pri sprava-cennikov."
+    N6: "Spec neurčuje, čo sa stane po faktúre 9999 v jednom roku; schéma pripúšťa iba štyri číslice. Návrh: ponechať ako známy limit."
+    N7: "Chýbajúce meno hosťa je pri fakturácii 409 (BR-036), nie 503 ako pri vyhľadávaní (BR-024)."

@@ -73,3 +73,11 @@ lifecycles:
     notes:
       - "Upraviť a zmazať sa dá iba cenník v stave Koncept (BR-027)."
     status: "approved"
+
+  - id: "LC-DO-UctovnyDoklad"
+    data_object: "DO-UctovnyDoklad"
+    initial_state: "Vystavena"
+    transitions: []
+    notes:
+      - "Jediný stav; faktúra sa neupravuje, nemaže ani nestornuje (BR-038)."
+    status: "approved"
