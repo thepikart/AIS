@@ -4,7 +4,47 @@ implementation:
   transition_plateaus:
     - id: "PL-PRECHODNY"
       name: "Prechodný stav - cloudová platforma"
-  work_packages: []
+
+  events:
+    - id: "EV-SchvalenieProjektu"
+      name: "Schválenie projektu"
+      triggers: ["WP-CloudovaInfrastruktura", "EV-SpusteniePilotnejPrevadzky"]
+    - id: "EV-SpusteniePilotnejPrevadzky"
+      name: "Spustenie pilotnej prevádzky"
+      triggers: ["WP-NasadenieHotelovejAplikacie", "PL-PRECHODNY", "EV-OstreSpustenie"]
+    - id: "EV-OstreSpustenie"
+      name: "Ostré spustenie (go-live)"
+      triggers: ["PL-TOBE"]
+
+  work_packages:
+    - id: "WP-CloudovaInfrastruktura"
+      name: "Príprava cloudovej infraštruktúry"
+      delivers: ["D-CloudovaPlatforma"]
+      realizes_requirements: []
+    - id: "WP-MigraciaDat"
+      name: "Migrácia dát do centrálnej databázy"
+      delivers: ["D-CentralnaDatabaza"]
+      realizes_requirements: []
+    - id: "WP-NasadenieHotelovejAplikacie"
+      name: "Nasadenie hotelovej aplikácie"
+      delivers: ["D-HotelovaAplikaciaVPrevadzke"]
+      realizes_requirements: ["R-EvidenciaServisnychTicketov", "R-AutomatickaAktualizaciaStavuIzby", "R-RealTimeAktualizaciaUloh", "R-PrepojenieAktualizacieUlohMedziOddeleniami", "R-InteraktivnyKalendarObsadenosti", "R-KomplexneVyhladavacieMoznosti"]
+    - id: "WP-IntegraciaRestauracie"
+      name: "Integrácia reštauračného systému"
+      delivers: ["D-RestauracnyModul"]
+      realizes_requirements: []
+    - id: "WP-IntegraciaOTA"
+      name: "Integrácia OTA a dynamická cenotvorba"
+      delivers: ["D-IntegraciaOTA"]
+      realizes_requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+    - id: "WP-IntegraciaFakturacie"
+      name: "Integrácia fakturácie, e-faktúr a bánk"
+      delivers: ["D-FakturaciaAPlatby"]
+      realizes_requirements: []
+    - id: "WP-SkolenieAOdstavenie"
+      name: "Školenie personálu a odstavenie starých systémov"
+      delivers: ["D-ZaskolenyPersonal"]
+      realizes_requirements: []
   deliverables:
     - id: "D-CloudovaPlatforma"
       name: "Cloudová platforma s monitoringom a zálohami"
