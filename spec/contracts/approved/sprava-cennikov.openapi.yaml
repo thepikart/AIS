@@ -1,0 +1,419 @@
+# Mode: DESIGN_CONTRACT | spec baseline 0.7.0 | architektonický baseline B-02
+# Requirement: R-NastrojNaFlexibilnuSpravuCennikov | INT-008, INT-009
+# STATUS: APPROVED 0.1.0 (thepikart, 2026-12-13), sprava-cennikov.approval.yaml
+# Policy: spec/policies/contract-design-profile.yaml (OpenAPI 3.1, kebab-case plural nouns, lowerCamelCase operationId,
+#   RFC 3339 UTC, problem-details, bez automatického retry a bez idempotency key, autorizácia per operation,
+#   X-Role: 401 pri chýbajúcej role, 403 pri role bez oprávnenia).
+openapi: 3.1.0
+info:
+  title: Správa cenníkov
+  version: 0.1.0
+  description: >
+    HTTP REST contract pre správu cenníkov. Poskytuje AC-ManazmentACenotvorba (AS-SpravaCennikovAOptimalizaciaCien)
+    cez AI-RecepcneRozhranie v AC-HotelovaAplikacia (DEC-3, DEC-13). Komunikácia je synchrónna, bez push a bez brokera.
+    ROLE-HotelovyManazer cenníky číta a mení, ROLE-UctovnikFinancnyPracovnik ich iba číta, iná alebo neznáma rola
+    dostane 403 (BR-030, DEC-8). Rola sa posiela v hlavičke X-Role (QR-012). Typ HTTP bezpečnostnej schémy profil
+    neurčuje, preto nie je definovaný.
+    Kontroly sa vyhodnocujú v poradí 401, 403, 400, 404, 409 (BR-033). Bez automatického retry a idempotency key;
+    pri chybe actor akciu zopakuje manuálne (QR-013).
+    Aktivácia cenníka nič nezverejňuje (DEC-11). Optimalizácia cien a výnosové reporty nie sú súčasťou (DEC-10).
+    Servery (base URL) nie sú v spec určené, preto nie sú uvedené.
+  x-status: approved
+  x-requirements: [R-NastrojNaFlexibilnuSpravuCennikov]
+  x-component: AC-ManazmentACenotvorba
+  x-exposed-by: AI-RecepcneRozhranie
+tags:
+  - name: cenniky
+paths:
+  /cenniky:
+    get:
+      operationId: zobrazitZoznamCennikov
+      tags: [cenniky]
+      summary: Zobraziť všetky cenníky
+      description: >
+        Vráti všetky cenníky vrátane stavu Koncept so všetkými údajmi, bez filtra, limitu a stránkovania, zoradené
+        podľa od vzostupne, potom podľa idCennika (BR-032). Ak žiadny cenník neexistuje, zoznam je prázdny.
+      x-authorization-roles: [ROLE-HotelovyManazer, ROLE-UctovnikFinancnyPracovnik]
+      x-requirements: [R-NastrojNaFlexibilnuSpravuCennikov]
+      x-interactions: [INT-008, INT-009]
+      x-application-services: [AS-SpravaCennikovAOptimalizaciaCien]
+      x-component: AC-ManazmentACenotvorba
+      x-business-rules: [BR-028, BR-030, BR-032, BR-033]
+      x-quality-requirements: [QR-012, QR-013, QR-014]
+      x-data-objects: [DO-CennikATarify]
+      x-scenarios: [SC-118, SC-119, SC-122, SC-123]
+      responses:
+        '200':
+          description: Zoznam cenníkov (môže byť prázdny).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ZoznamCennikov'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/ChybajuceOpravnenie'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+    post:
+      operationId: vytvoritCennik
+      tags: [cenniky]
+      summary: Vytvoriť cenník v stave Koncept
+      description: >
+        Vytvorí cenník v stave Koncept (BR-025). Názvy cenníkov sa môžu opakovať. V názve a type izby sa orežú medzery
+        na okrajoch. Zamietne sa prázdny názov, cenník bez taríf, prázdny alebo opakovaný typ izby (bez ohľadu na
+        veľkosť písmen, diakritika sa rozlišuje), cena <= 0 alebo s viac ako 2 desatinnými miestami a od po do (BR-026).
+        Prekrytie s aktívnym cenníkom sa pri vytvorení nekontroluje (platí až pri aktivácii, BR-029).
+        Systém nastaví idCennika, stav, zmenil a zmeneneKedy (BR-028).
+      x-authorization-roles: [ROLE-HotelovyManazer]
+      x-requirements: [R-NastrojNaFlexibilnuSpravuCennikov]
+      x-interactions: [INT-008]
+      x-application-services: [AS-SpravaCennikovAOptimalizaciaCien]
+      x-component: AC-ManazmentACenotvorba
+      x-business-rules: [BR-025, BR-026, BR-028, BR-030, BR-033]
+      x-quality-requirements: [QR-012, QR-013, QR-014]
+      x-data-objects: [DO-CennikATarify]
+      x-lifecycle: LC-DO-CennikATarify
+      x-scenarios: [SC-100, SC-101, SC-102, SC-117, SC-120, SC-124, SC-125]
+      requestBody:
+        $ref: '#/components/requestBodies/CennikVstup'
+      responses:
+        '201':
+          description: Cenník bol vytvorený v stave Koncept.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cennik'
+        '400':
+          $ref: '#/components/responses/NeplatnyVstup'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/ChybajuceOpravnenie'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+  /cenniky/{idCennika}:
+    parameters:
+      - $ref: '#/components/parameters/IdCennika'
+    get:
+      operationId: zobrazitCennik
+      tags: [cenniky]
+      summary: Zobraziť detail cenníka
+      x-authorization-roles: [ROLE-HotelovyManazer, ROLE-UctovnikFinancnyPracovnik]
+      x-requirements: [R-NastrojNaFlexibilnuSpravuCennikov]
+      x-interactions: [INT-008, INT-009]
+      x-application-services: [AS-SpravaCennikovAOptimalizaciaCien]
+      x-component: AC-ManazmentACenotvorba
+      x-business-rules: [BR-028, BR-030, BR-033]
+      x-quality-requirements: [QR-012, QR-013, QR-014]
+      x-data-objects: [DO-CennikATarify]
+      x-scenarios: [SC-116, SC-118, SC-119]
+      responses:
+        '200':
+          description: Cenník.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cennik'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/ChybajuceOpravnenie'
+        '404':
+          $ref: '#/components/responses/CennikNeexistuje'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+    put:
+      operationId: upravitCennik
+      tags: [cenniky]
+      summary: Upraviť cenník v stave Koncept
+      description: >
+        Nahradí názov, obdobie a tarify cenníka v stave Koncept (BR-027); platia rovnaké pravidlá platnosti ako pri
+        vytvorení (BR-026). Pri zamietnutí sa nič nezmení. Pri súbežných úpravách vyhráva posledný zápis (BR-031).
+        Stav sa touto operáciou nemení.
+      x-authorization-roles: [ROLE-HotelovyManazer]
+      x-requirements: [R-NastrojNaFlexibilnuSpravuCennikov]
+      x-interactions: [INT-008]
+      x-application-services: [AS-SpravaCennikovAOptimalizaciaCien]
+      x-component: AC-ManazmentACenotvorba
+      x-business-rules: [BR-026, BR-027, BR-028, BR-030, BR-031, BR-033]
+      x-quality-requirements: [QR-012, QR-013, QR-014]
+      x-data-objects: [DO-CennikATarify]
+      x-lifecycle: LC-DO-CennikATarify
+      x-scenarios: [SC-103, SC-104, SC-105, SC-108, SC-117, SC-120, SC-121]
+      requestBody:
+        $ref: '#/components/requestBodies/CennikVstup'
+      responses:
+        '200':
+          description: Upravený cenník.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cennik'
+        '400':
+          $ref: '#/components/responses/NeplatnyVstup'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/ChybajuceOpravnenie'
+        '404':
+          $ref: '#/components/responses/CennikNeexistuje'
+        '409':
+          $ref: '#/components/responses/Konflikt'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+    delete:
+      operationId: zmazatCennik
+      tags: [cenniky]
+      summary: Zmazať cenník v stave Koncept
+      description: >
+        Zmaže cenník v stave Koncept (BR-027). Záznam o zmene po zmazaní nezostáva (QR-014).
+      x-authorization-roles: [ROLE-HotelovyManazer]
+      x-requirements: [R-NastrojNaFlexibilnuSpravuCennikov]
+      x-interactions: [INT-008]
+      x-application-services: [AS-SpravaCennikovAOptimalizaciaCien]
+      x-component: AC-ManazmentACenotvorba
+      x-business-rules: [BR-027, BR-030, BR-033]
+      x-quality-requirements: [QR-012, QR-013, QR-014]
+      x-data-objects: [DO-CennikATarify]
+      x-lifecycle: LC-DO-CennikATarify
+      x-scenarios: [SC-106, SC-107, SC-117]
+      responses:
+        '204':
+          description: Cenník bol zmazaný.
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/ChybajuceOpravnenie'
+        '404':
+          $ref: '#/components/responses/CennikNeexistuje'
+        '409':
+          $ref: '#/components/responses/Konflikt'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+  /cenniky/{idCennika}/aktivacie:
+    parameters:
+      - $ref: '#/components/parameters/IdCennika'
+    post:
+      operationId: aktivovatCennik
+      tags: [cenniky]
+      summary: Aktivovať cenník
+      description: >
+        Prechod Koncept -> Aktivny. Zamietne sa s 409, ak cenník nie je v stave Koncept (BR-027) alebo jeho obdobie má
+        aspoň jeden spoločný deň s iným aktívnym cenníkom, bez ohľadu na typy izieb (BR-029). Invariant platí aj pri
+        súbežných aktiváciách. Minulé obdobie je povolené. Zaznamená sa rola a čas (BR-028).
+      x-authorization-roles: [ROLE-HotelovyManazer]
+      x-requirements: [R-NastrojNaFlexibilnuSpravuCennikov]
+      x-interactions: [INT-008]
+      x-application-services: [AS-SpravaCennikovAOptimalizaciaCien]
+      x-component: AC-ManazmentACenotvorba
+      x-business-rules: [BR-027, BR-028, BR-029, BR-030, BR-031, BR-033]
+      x-quality-requirements: [QR-012, QR-013, QR-014]
+      x-data-objects: [DO-CennikATarify]
+      x-lifecycle: LC-DO-CennikATarify
+      x-scenarios: [SC-109, SC-110, SC-111, SC-112, SC-114, SC-117, SC-126, SC-127]
+      responses:
+        '201':
+          description: Cenník je v stave Aktivny.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cennik'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/ChybajuceOpravnenie'
+        '404':
+          $ref: '#/components/responses/CennikNeexistuje'
+        '409':
+          $ref: '#/components/responses/Konflikt'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+  /cenniky/{idCennika}/deaktivacie:
+    parameters:
+      - $ref: '#/components/parameters/IdCennika'
+    post:
+      operationId: deaktivovatCennik
+      tags: [cenniky]
+      summary: Deaktivovať cenník
+      description: >
+        Prechod Aktivny -> Koncept (BR-027). Cenník v stave Koncept sa zamietne s 409. Zaznamená sa rola a čas (BR-028).
+      x-authorization-roles: [ROLE-HotelovyManazer]
+      x-requirements: [R-NastrojNaFlexibilnuSpravuCennikov]
+      x-interactions: [INT-008]
+      x-application-services: [AS-SpravaCennikovAOptimalizaciaCien]
+      x-component: AC-ManazmentACenotvorba
+      x-business-rules: [BR-027, BR-028, BR-030, BR-033]
+      x-quality-requirements: [QR-012, QR-013, QR-014]
+      x-data-objects: [DO-CennikATarify]
+      x-lifecycle: LC-DO-CennikATarify
+      x-scenarios: [SC-113, SC-115, SC-117]
+      responses:
+        '201':
+          description: Cenník je v stave Koncept.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cennik'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/ChybajuceOpravnenie'
+        '404':
+          $ref: '#/components/responses/CennikNeexistuje'
+        '409':
+          $ref: '#/components/responses/Konflikt'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+components:
+  parameters:
+    IdCennika:
+      name: idCennika
+      in: path
+      required: true
+      description: Identifikátor cenníka (DO-CennikATarify.idCennika).
+      schema:
+        type: string
+        minLength: 1
+  requestBodies:
+    CennikVstup:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CennikVstup'
+  schemas:
+    Tarifa:
+      type: object
+      description: Cena za noc v EUR pre jeden typ izby (BR-025, BR-026).
+      additionalProperties: false
+      required: [typIzby, cenaZaNoc]
+      properties:
+        typIzby:
+          type: string
+          pattern: '\S'
+          description: Voľný text; po orezaní medzier neprázdny a v cenníku jedinečný bez ohľadu na veľkosť písmen.
+        cenaZaNoc:
+          type: number
+          exclusiveMinimum: 0
+          multipleOf: 0.01
+          description: EUR, najviac 2 desatinné miesta (posudzuje sa desiatková hodnota).
+    CennikVstup:
+      type: object
+      description: Údaje zadávané manažérom. idCennika, stav, zmenil a zmeneneKedy nastavuje iba systém.
+      additionalProperties: false
+      required: [nazov, od, do, polozky]
+      properties:
+        nazov:
+          type: string
+          pattern: '\S'
+        od:
+          type: string
+          format: date
+          description: Prvý deň platnosti; nie je neskorší ako do.
+        do:
+          type: string
+          format: date
+          description: Posledný deň platnosti, vrátane.
+        polozky:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/Tarifa'
+    Cennik:
+      type: object
+      description: Reprezentácia DO-CennikATarify.
+      required: [idCennika, nazov, od, do, polozky, stav, zmenil, zmeneneKedy]
+      properties:
+        idCennika:
+          type: string
+        nazov:
+          type: string
+        od:
+          type: string
+          format: date
+        do:
+          type: string
+          format: date
+        polozky:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/Tarifa'
+        stav:
+          type: string
+          enum: [Koncept, Aktivny]
+        zmenil:
+          type: string
+          const: ROLE-HotelovyManazer
+          description: Rola actora poslednej zmeny (BR-028).
+        zmeneneKedy:
+          type: string
+          format: date-time
+          description: Čas poslednej zmeny, RFC 3339 UTC (BR-028).
+    ZoznamCennikov:
+      type: object
+      required: [cenniky]
+      properties:
+        cenniky:
+          type: array
+          items:
+            $ref: '#/components/schemas/Cennik'
+    ProblemDetails:
+      type: object
+      description: Chyba podľa problem-details (RFC 9457).
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+        dovod:
+          type: string
+          description: >
+            Rozlíšenie dôvodu pri 409: NepovolenaAkciaVStave (BR-027) alebo PrekrytieAktivnychCennikov (BR-029).
+          enum: [NepovolenaAkciaVStave, PrekrytieAktivnychCennikov]
+  responses:
+    NeplatnyVstup:
+      description: Neplatný alebo neúplný vstup (BR-026); nič sa nezmenilo.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Neprihlaseny:
+      description: Používateľ nie je prihlásený (chýba X-Role) (QR-012).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    ChybajuceOpravnenie:
+      description: Rola na túto akciu nemá oprávnenie (BR-030, QR-012); nič sa nezmenilo.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    CennikNeexistuje:
+      description: Cenník s daným identifikátorom neexistuje (BR-033).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Konflikt:
+      description: Akcia nie je v aktuálnom stave povolená (BR-027) alebo by sa prekrývali aktívne cenníky (BR-029); nič sa nezmenilo.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Nedostupne:
+      description: Služba je dočasne nedostupná; actor akciu zopakuje manuálne (QR-001, QR-013).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'

@@ -1,0 +1,185 @@
+contract_mapping:
+  contract: "spec/contracts/approved/sprava-cennikov.openapi.yaml"
+  version: "0.1.0"
+  status: "approved"   # sprava-cennikov.approval.yaml
+  specification_baseline: "0.7.0"
+  architecture_baseline: "B-02"
+  requirement: "R-NastrojNaFlexibilnuSpravuCennikov"
+  goal: "G-OptimalizaciaCienAVynosov"
+  decisions: ["DEC-1..DEC-21 v requirements.yaml", "ADR-004 (technológia podľa DEC-4)"]
+  policy: "spec/policies/contract-design-profile.yaml"
+  component: "AC-ManazmentACenotvorba"
+  exposed_by: "AI-RecepcneRozhranie (AC-HotelovaAplikacia) podľa textového DEC-13; AU view túto väzbu nezobrazuje"
+  business_processes: ["BP-NastavenieCennika", "BP-VyhodnotenieObsadenostiAVynosov"]
+  business_service: "BS-SpravaCien"
+  events: []               # DEC-3: synchronous REST, bez push a bez brokera
+  consumed_contracts: []
+
+  operations:
+    - operation_id: "zobrazitZoznamCennikov"
+      http: "GET /cenniky"
+      roles: ["ROLE-HotelovyManazer", "ROLE-UctovnikFinancnyPracovnik"]
+      requirement: "R-NastrojNaFlexibilnuSpravuCennikov"
+      interactions: ["INT-008", "INT-009"]
+      application_services: ["AS-SpravaCennikovAOptimalizaciaCien"]
+      component: "AC-ManazmentACenotvorba"
+      business_processes: ["BP-NastavenieCennika", "BP-VyhodnotenieObsadenostiAVynosov"]
+      stories: ["US-013", "US-015"]
+      rules: ["BR-028", "BR-030", "BR-032", "BR-033"]
+      quality: ["QR-012", "QR-013", "QR-014"]
+      data_objects: ["DO-CennikATarify"]
+      scenarios:
+        positive: ["SC-122", "SC-123"]
+        negative: ["SC-118 (403)", "SC-119 (401)"]
+    - operation_id: "vytvoritCennik"
+      http: "POST /cenniky"
+      roles: ["ROLE-HotelovyManazer"]
+      requirement: "R-NastrojNaFlexibilnuSpravuCennikov"
+      interactions: ["INT-008"]
+      application_services: ["AS-SpravaCennikovAOptimalizaciaCien"]
+      component: "AC-ManazmentACenotvorba"
+      business_processes: ["BP-NastavenieCennika"]
+      stories: ["US-013", "US-015"]
+      rules: ["BR-025", "BR-026", "BR-028", "BR-030", "BR-033"]
+      quality: ["QR-012", "QR-013", "QR-014"]
+      data_objects: ["DO-CennikATarify"]
+      scenarios:
+        positive: ["SC-100", "SC-101", "SC-125"]
+        negative: ["SC-102 (400)", "SC-117 (403)", "SC-120 (503)", "SC-124 (400)"]
+    - operation_id: "zobrazitCennik"
+      http: "GET /cenniky/{idCennika}"
+      roles: ["ROLE-HotelovyManazer", "ROLE-UctovnikFinancnyPracovnik"]
+      requirement: "R-NastrojNaFlexibilnuSpravuCennikov"
+      interactions: ["INT-008", "INT-009"]
+      application_services: ["AS-SpravaCennikovAOptimalizaciaCien"]
+      component: "AC-ManazmentACenotvorba"
+      business_processes: ["BP-NastavenieCennika", "BP-VyhodnotenieObsadenostiAVynosov"]
+      stories: ["US-015"]
+      rules: ["BR-028", "BR-030", "BR-033"]
+      quality: ["QR-012", "QR-013", "QR-014"]
+      data_objects: ["DO-CennikATarify"]
+      scenarios:
+        positive: ["SC-116"]
+        negative: ["SC-118 (403)", "SC-119 (401)"]
+    - operation_id: "upravitCennik"
+      http: "PUT /cenniky/{idCennika}"
+      roles: ["ROLE-HotelovyManazer"]
+      requirement: "R-NastrojNaFlexibilnuSpravuCennikov"
+      interactions: ["INT-008"]
+      application_services: ["AS-SpravaCennikovAOptimalizaciaCien"]
+      component: "AC-ManazmentACenotvorba"
+      business_processes: ["BP-NastavenieCennika"]
+      stories: ["US-013", "US-015"]
+      rules: ["BR-026", "BR-027", "BR-028", "BR-030", "BR-031", "BR-033"]
+      quality: ["QR-012", "QR-013", "QR-014"]
+      data_objects: ["DO-CennikATarify"]
+      scenarios:
+        positive: ["SC-103", "SC-108", "SC-121"]
+        negative: ["SC-104 (400)", "SC-105 (409)", "SC-117 (403)", "SC-120 (503)"]
+    - operation_id: "zmazatCennik"
+      http: "DELETE /cenniky/{idCennika}"
+      roles: ["ROLE-HotelovyManazer"]
+      requirement: "R-NastrojNaFlexibilnuSpravuCennikov"
+      interactions: ["INT-008"]
+      application_services: ["AS-SpravaCennikovAOptimalizaciaCien"]
+      component: "AC-ManazmentACenotvorba"
+      business_processes: ["BP-NastavenieCennika"]
+      stories: ["US-013", "US-015"]
+      rules: ["BR-027", "BR-030", "BR-033"]
+      quality: ["QR-012", "QR-013", "QR-014"]
+      data_objects: ["DO-CennikATarify"]
+      scenarios:
+        positive: ["SC-106"]
+        negative: ["SC-107 (409)", "SC-117 (403)"]
+    - operation_id: "aktivovatCennik"
+      http: "POST /cenniky/{idCennika}/aktivacie"
+      roles: ["ROLE-HotelovyManazer"]
+      requirement: "R-NastrojNaFlexibilnuSpravuCennikov"
+      interactions: ["INT-008"]
+      application_services: ["AS-SpravaCennikovAOptimalizaciaCien"]
+      component: "AC-ManazmentACenotvorba"
+      business_processes: ["BP-NastavenieCennika"]
+      stories: ["US-014", "US-015"]
+      rules: ["BR-027", "BR-028", "BR-029", "BR-030", "BR-031", "BR-033"]
+      quality: ["QR-012", "QR-013", "QR-014"]
+      data_objects: ["DO-CennikATarify"]
+      scenarios:
+        positive: ["SC-109", "SC-111", "SC-112", "SC-127"]
+        negative: ["SC-110 (409)", "SC-114 (409)", "SC-117 (403)", "SC-126 (404)"]
+    - operation_id: "deaktivovatCennik"
+      http: "POST /cenniky/{idCennika}/deaktivacie"
+      roles: ["ROLE-HotelovyManazer"]
+      requirement: "R-NastrojNaFlexibilnuSpravuCennikov"
+      interactions: ["INT-008"]
+      application_services: ["AS-SpravaCennikovAOptimalizaciaCien"]
+      component: "AC-ManazmentACenotvorba"
+      business_processes: ["BP-NastavenieCennika"]
+      stories: ["US-014", "US-015"]
+      rules: ["BR-027", "BR-028", "BR-030", "BR-033"]
+      quality: ["QR-012", "QR-013", "QR-014"]
+      data_objects: ["DO-CennikATarify"]
+      scenarios:
+        positive: ["SC-113"]
+        negative: ["SC-115 (409)", "SC-117 (403)"]
+
+  scenario_coverage:
+    SC-100: ["vytvoritCennik"]
+    SC-101: ["vytvoritCennik"]
+    SC-102: ["vytvoritCennik"]
+    SC-103: ["upravitCennik"]
+    SC-104: ["upravitCennik"]
+    SC-105: ["upravitCennik"]
+    SC-106: ["zmazatCennik"]
+    SC-107: ["zmazatCennik"]
+    SC-108: ["upravitCennik"]
+    SC-109: ["aktivovatCennik"]
+    SC-110: ["aktivovatCennik"]
+    SC-111: ["aktivovatCennik"]
+    SC-112: ["aktivovatCennik"]
+    SC-113: ["deaktivovatCennik"]
+    SC-114: ["aktivovatCennik"]
+    SC-115: ["deaktivovatCennik"]
+    SC-116: ["zobrazitCennik"]
+    SC-117: ["vytvoritCennik", "upravitCennik", "zmazatCennik", "aktivovatCennik", "deaktivovatCennik"]
+    SC-118: ["zobrazitZoznamCennikov", "zobrazitCennik"]
+    SC-119: ["zobrazitZoznamCennikov", "zobrazitCennik"]
+    SC-120: ["vytvoritCennik", "upravitCennik"]
+    SC-121: ["upravitCennik"]
+    SC-122: ["zobrazitZoznamCennikov"]
+    SC-123: ["zobrazitZoznamCennikov"]
+    SC-124: ["vytvoritCennik"]
+    SC-125: ["vytvoritCennik"]
+    SC-126: ["aktivovatCennik"]
+    SC-127: ["aktivovatCennik"]
+
+  rule_coverage:
+    BR-025: ["vytvoritCennik"]
+    BR-026: ["vytvoritCennik", "upravitCennik"]
+    BR-027: ["upravitCennik", "zmazatCennik", "aktivovatCennik", "deaktivovatCennik"]
+    BR-028: ["zobrazitZoznamCennikov", "vytvoritCennik", "zobrazitCennik", "upravitCennik", "aktivovatCennik", "deaktivovatCennik"]
+    BR-029: ["aktivovatCennik"]
+    BR-030: ["zobrazitZoznamCennikov", "vytvoritCennik", "zobrazitCennik", "upravitCennik", "zmazatCennik", "aktivovatCennik", "deaktivovatCennik"]
+    BR-031: ["upravitCennik", "aktivovatCennik"]
+    BR-032: ["zobrazitZoznamCennikov"]
+    BR-033: ["zobrazitZoznamCennikov", "vytvoritCennik", "zobrazitCennik", "upravitCennik", "zmazatCennik", "aktivovatCennik", "deaktivovatCennik"]
+
+  quality_coverage:
+    QR-012: ["zobrazitZoznamCennikov", "vytvoritCennik", "zobrazitCennik", "upravitCennik", "zmazatCennik", "aktivovatCennik", "deaktivovatCennik"]
+    QR-013: ["zobrazitZoznamCennikov", "vytvoritCennik", "zobrazitCennik", "upravitCennik", "zmazatCennik", "aktivovatCennik", "deaktivovatCennik"]
+    QR-014: ["zobrazitZoznamCennikov", "vytvoritCennik", "zobrazitCennik", "upravitCennik", "zmazatCennik", "aktivovatCennik", "deaktivovatCennik"]
+
+  proposed_notes:   # voľby návrhu, ktoré spec neurčuje; schválené spolu s contractom
+    - "N1: cesty /cenniky, /cenniky/{idCennika}, .../aktivacie, .../deaktivacie; aktivácia a deaktivácia vracajú 201 ako zápisy v kalendar-obsadenosti."
+    - "N2: úprava je PUT s úplnou náhradou názvu, obdobia a taríf; čiastočná úprava nie je."
+    - "N3: neznáme polia v tele (napr. stav alebo zmenil od klienta) sa zamietnu s 400."
+    - "N4: cenaZaNoc je JSON number; 2 desatinné miesta sa posudzujú desiatkovo, nie binárnou pohyblivou čiarkou."
+    - "N5: pole dovod pri 409 (NepovolenaAkciaVStave, PrekrytieAktivnychCennikov)."
+    - "N6: neznáma hodnota X-Role vracia 403 ako v ADR-004 a BR-030."
+    - "N7: ručné zopakovanie POST po chybe môže vytvoriť druhý Koncept (bez idempotency key, QR-013; rovnaké názvy povoľuje DEC-17)."
+
+  out_of_scope:
+    - "Zverejnenie cien a synchronizácia s OTA (DEC-11)"
+    - "Vyhodnotenie obsadenosti a výnosov, výnosové reporty, optimalizácia cien (DEC-10)"
+    - "Ceny reštaurácie a údaje hosťa (DEC-6)"
+    - "História zmien (DEC-9)"
+    - "Zoznam izieb a typov izieb (DEC-6)"
