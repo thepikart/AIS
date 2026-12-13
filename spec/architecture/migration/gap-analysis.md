@@ -13,7 +13,8 @@ Porovnávané Plateaus:
 Model `Hotelovy_system.qea` (Sparx EA):
 
 - diagramy „Gap Analysis – Biznis vrstva“, „Gap Analysis – Aplikačná vrstva“ a „Gap Analysis – Technologická vrstva“ (matice 1–6),
-- Gap prvky G1–G8 v balíku Implementation/Gap a ich relationships.
+- Gap prvky G1–G8 v balíku Implementation/Gap a ich relationships,
+- diagram „Implementation and migration Viewpoint“ (väzby gaps na Plateaus) a väzby gaps na Work Packages.
 
 Gap prvky majú v modeli stav `Proposed`.
 
@@ -33,18 +34,20 @@ Prvky TO-BE sú uvedené so stabilným ID z `spec/architecture/context/architect
 
 ## 3. Prehľad gaps
 
-| Gap | Názov | Rozdiel | Prechod |
-|---|---|---|---|
-| G1 | Cloudová infraštruktúra, zálohovanie a monitoring | Chýba cloudová infraštruktúra; systém beží na jednom lokálnom serveri, zálohy sú ručné a výpadky sa nesledujú. | PL-ASIS → PL-PRECHODNY |
-| G2 | Centrálna databáza | Dáta sú v troch oddelených lokálnych databázach (hotel, reštaurácia, fakturácia). | PL-ASIS → PL-PRECHODNY |
-| G3 | Jednotná aplikácia, real-time stav izieb a servisné tickety | Chýba jednotná aplikácia pre všetky oddelenia, real-time stav izieb a digitálna evidencia požiadaviek údržby. | PL-ASIS → PL-PRECHODNY |
-| G4 | Integrácia reštaurácie | Reštaurácia používa samostatný systém bez prepojenia na účet hosťa. | PL-PRECHODNY → PL-TOBE |
-| G5 | Integrácia s OTA kanálmi | Chýba rozhranie na OTA; rezervácie a ceny sa prepisujú ručne. | PL-PRECHODNY → PL-TOBE |
-| G6 | Automatická fakturácia, e-faktúry a banka | Faktúry, e-faktúry a párovanie platieb sa robia ručne. | PL-PRECHODNY → PL-TOBE |
-| G7 | Elektronické hlásenie pobytu | Hlásenie pobytu štátnej správe je manuálne. | PL-PRECHODNY → PL-TOBE |
-| G8 | Zaškolenie personálu a ukončenie licencií | Personál nepozná nový systém; staré systémy a licenčné zmluvy treba ukončiť. | PL-PRECHODNY → PL-TOBE |
+| Gap | Názov | Rozdiel | Prechod | Work Package |
+|---|---|---|---|---|
+| G1 | Cloudová infraštruktúra, zálohovanie a monitoring | Chýba cloudová infraštruktúra; systém beží na jednom lokálnom serveri, zálohy sú ručné a výpadky sa nesledujú. | PL-ASIS → PL-PRECHODNY | WP-CloudovaInfrastruktura |
+| G2 | Centrálna databáza | Dáta sú v troch oddelených lokálnych databázach (hotel, reštaurácia, fakturácia). | PL-ASIS → PL-PRECHODNY | WP-MigraciaDat |
+| G3 | Jednotná aplikácia, real-time stav izieb a servisné tickety | Chýba jednotná aplikácia pre všetky oddelenia, real-time stav izieb a digitálna evidencia požiadaviek údržby. | PL-PRECHODNY → PL-TOBE | WP-NasadenieHotelovejAplikacie |
+| G4 | Integrácia reštaurácie | Reštaurácia používa samostatný systém bez prepojenia na účet hosťa. | PL-PRECHODNY → PL-TOBE | WP-IntegraciaRestauracie |
+| G5 | Integrácia s OTA kanálmi | Chýba rozhranie na OTA; rezervácie a ceny sa prepisujú ručne. | PL-PRECHODNY → PL-TOBE | WP-IntegraciaOTA |
+| G6 | Automatická fakturácia, e-faktúry a banka | Faktúry, e-faktúry a párovanie platieb sa robia ručne. | PL-PRECHODNY → PL-TOBE | WP-IntegraciaFakturacie |
+| G7 | Elektronické hlásenie pobytu | Hlásenie pobytu štátnej správe je manuálne. | PL-PRECHODNY → PL-TOBE | WP-IntegraciaOTA |
+| G8 | Zaškolenie personálu a ukončenie licencií | Personál nepozná nový systém; staré systémy a licenčné zmluvy treba ukončiť. | PL-PRECHODNY → PL-TOBE | WP-SkolenieAOdstavenie |
 
-Stĺpec Prechod vychádza z agregácie G1–G8 pod súhrnné gaps „lokálne systémy → cloud a centrálna DB“ (G1–G3) a „chýbajúce integrácie (OTA, e-faktúry, banka, reštaurácia)“ (G4–G8).
+Stĺpec Prechod vychádza z väzieb G1–G8 na Plateaus v diagrame „Implementation and migration Viewpoint“. Stĺpec Work Package vychádza z väzieb gaps na Work Packages.
+
+V modeli sú G1–G8 zároveň agregované pod súhrnné gaps „lokálne systémy → cloud a centrálna DB“ (G1–G3) a „chýbajúce integrácie (OTA, e-faktúry, banka, reštaurácia)“ (G4–G8). Pri G3 sa agregácia nezhoduje s diagramom: súhrnný gap patrí k prechodu PL-ASIS → PL-PRECHODNY, diagram viaže G3 na PL-PRECHODNY → PL-TOBE.
 
 ## 4. Biznis vrstva
 
