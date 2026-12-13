@@ -186,9 +186,9 @@ requirements:
     source_goals: ["G-OptimalizaciaCienAVynosov"]
     owner: ["ROLE-HotelovyManazer"]
     priority: "must"
-    status: "draft"
+    status: "approved"
     realized_by: ["AS-SpravaCennikovAOptimalizaciaCien"]
-    acceptance_scenarios: []
+    acceptance_scenarios: ["SC-100", "SC-101", "SC-102", "SC-103", "SC-104", "SC-105", "SC-106", "SC-107", "SC-108", "SC-109", "SC-110", "SC-111", "SC-112", "SC-113", "SC-114", "SC-115", "SC-116", "SC-117", "SC-118", "SC-119", "SC-120", "SC-121", "SC-122", "SC-123", "SC-124", "SC-125", "SC-126", "SC-127"]
     decisions:
       - "DEC-1 (model): AS-SpravaCennikovAOptimalizaciaCien realizuje Requirement (REQ) a poskytuje ju AC-ManazmentACenotvorba (SC: Realization)."
       - "DEC-2 (model): Cenník spravuje ROLE-HotelovyManazer, priradený k BP-TvorbaCennika (BPC03, SR). Hlavný proces je BP-NastavenieCennika, ktorý realizuje BS-SpravaCien a obsluhuje ho AS-SpravaCennikovAOptimalizaciaCien (SR)."
@@ -204,6 +204,13 @@ requirements:
       - "DEC-12 (OQ-8): Zamietne sa prázdny názov, cenník bez položiek, opakovaný typ izby, cena <= 0 alebo s viac ako 2 desatinnými miestami a od > do. Prekrytie aktívnych cenníkov a akcia nepovolená v aktuálnom stave sú 409. Pri súbežných úpravách vyhráva posledný zápis."
       - "DEC-13 (OQ-9): Služba sa používa cez AI-RecepcneRozhranie (ACOL-AktualnyStavIzieb agreguje AC-ManazmentACenotvorba a obsahuje toto rozhranie; v AU ho realizuje Jednotný systém). Je to textové rozhodnutie, model sa nemení."
       - "DEC-14 (OQ-10): Priorita must."
+      - "DEC-15 (D-2: A): Zoznam obsahuje všetky cenníky so všetkými údajmi, bez filtra a limitu, zoradené podľa od vzostupne, potom podľa idCennika (BR-032)."
+      - "DEC-16 (D-3: A): V názve a type izby sa orežú medzery na okrajoch; typ izby sa porovnáva bez ohľadu na veľkosť písmen (diakritika sa rozlišuje) (BR-026)."
+      - "DEC-17 (D-4: A): Názvy cenníkov sa môžu opakovať; cenníky rozlišuje idCennika (BR-025)."
+      - "DEC-18 (D-5: A): Poslednú zmenu menia aj aktivácia a deaktivácia; rola a čas sa vracajú obom rolám (BR-028)."
+      - "DEC-19 (D-6: A): Kontroly sa vyhodnocujú v poradí 401, 403, 400, 404, 409; neexistujúci cenník je 404 (BR-033)."
+      - "DEC-20 (D-7: A): Tarifa s prázdnym typom izby (aj po orezaní medzier) sa zamietne (BR-026)."
+      - "DEC-21: BR-025 až BR-033, QR-012 až QR-014, LC-DO-CennikATarify a scenáre SC-100 až SC-127 sú schválené. Privacy (cenníky neobsahujú osobné údaje) a deployable Artifact sú pre tento Requirement not applicable."
     scope_notes:
       - "Mimo rozsahu: vyúčtovanie a fakturácia, rezervácie, zverejnenie cien a synchronizácia s OTA, vyhodnotenie obsadenosti a výnosov, výnosové reporty, optimalizácia cien, ceny reštaurácie."
 

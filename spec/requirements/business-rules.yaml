@@ -249,3 +249,93 @@ business_rules:
     requirements: ["R-KomplexneVyhladavacieMoznosti"]
     scenarios: ["SC-099"]
     status: "approved"
+
+  - id: "BR-025"
+    title: "Obsah a vytvorenie cenníka"
+    type: "rule"
+    statement: >
+      Cenník má názov, od, do a tarify (typ izby ako voľný text, cena za noc v EUR). Nový cenník je v stave Koncept. od a do sú prvý a posledný deň platnosti. Názvy sa môžu opakovať; cenníky rozlišuje idCennika (DEC-6, DEC-7, DEC-17).
+    owner: "ROLE-HotelovyManazer"
+    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+    scenarios: ["SC-100", "SC-101", "SC-125"]
+    status: "approved"
+
+  - id: "BR-026"
+    title: "Platnosť údajov cenníka"
+    type: "rule"
+    statement: >
+      V názve a type izby sa orežú medzery na okrajoch; typ izby sa porovnáva bez ohľadu na veľkosť písmen (diakritika sa rozlišuje). Zamietne sa prázdny názov, prázdny typ izby (aj po orezaní), cenník bez taríf, opakovaný typ izby, cena <= 0 alebo s viac ako 2 desatinnými miestami a od > do. Platí pri vytvorení aj úprave; pri zamietnutí sa nič nezmení (DEC-12, DEC-16, DEC-20).
+    owner: "ROLE-HotelovyManazer"
+    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+    scenarios: ["SC-102", "SC-104", "SC-124"]
+    status: "approved"
+
+  - id: "BR-027"
+    title: "Akcie povolené podľa stavu cenníka"
+    type: "rule"
+    statement: >
+      Upraviť, zmazať a aktivovať sa dá iba cenník v stave Koncept; deaktivovať iba cenník v stave Aktivny. Iná akcia je konflikt (409) (DEC-7, DEC-12).
+    owner: "ROLE-HotelovyManazer"
+    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+    scenarios: ["SC-103", "SC-105", "SC-106", "SC-107", "SC-113", "SC-114", "SC-115"]
+    status: "approved"
+
+  - id: "BR-028"
+    title: "Záznam poslednej zmeny cenníka"
+    type: "invariant"
+    statement: >
+      Pri cenníku sa uchováva rola actora a čas poslednej zmeny (aj aktivácie a deaktivácie); história sa nevedie. Nastavuje ich systém a pri čítaní sa vracajú obom rolám (DEC-9, DEC-18).
+    owner: "ROLE-HotelovyManazer"
+    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+    scenarios: ["SC-121", "SC-127"]
+    status: "approved"
+
+  - id: "BR-029"
+    title: "Aktívne cenníky sa neprekrývajú"
+    type: "invariant"
+    statement: >
+      Obdobia žiadnych dvoch aktívnych cenníkov nemajú spoločný deň, bez ohľadu na typy izieb. Platí aj pri súbežných aktiváciách (DEC-7, DEC-12).
+    owner: "ROLE-HotelovyManazer"
+    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+    scenarios: ["SC-109", "SC-110", "SC-111", "SC-112"]
+    status: "approved"
+
+  - id: "BR-030"
+    title: "Oprávnenia k cenníkom"
+    type: "rule"
+    statement: >
+      ROLE-HotelovyManazer cenníky číta a mení; ROLE-UctovnikFinancnyPracovnik ich iba číta vrátane stavu Koncept; iné roly nemajú prístup (DEC-8).
+    owner: "ROLE-HotelovyManazer"
+    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+    scenarios: ["SC-116", "SC-117"]
+    status: "approved"
+
+  - id: "BR-031"
+    title: "Súbežné úpravy cenníka"
+    type: "rule"
+    statement: >
+      Pri súbežných úpravách cenníka v stave Koncept vyhráva posledný zápis. Kontrola stavu a BR-029 platia pri každom zápise (DEC-12).
+    owner: "ROLE-HotelovyManazer"
+    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+    scenarios: ["SC-108"]
+    status: "approved"
+
+  - id: "BR-032"
+    title: "Obsah a zoradenie zoznamu cenníkov"
+    type: "rule"
+    statement: >
+      Zoznam obsahuje všetky cenníky so všetkými údajmi, bez filtra a limitu, zoradené podľa od a potom idCennika (DEC-15).
+    owner: "ROLE-HotelovyManazer"
+    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+    scenarios: ["SC-122", "SC-123"]
+    status: "approved"
+
+  - id: "BR-033"
+    title: "Poradie kontrol a neexistujúci cenník"
+    type: "rule"
+    statement: >
+      Kontroly sa vyhodnocujú v poradí 401, 403, 400, 404, 409; neexistujúci cenník je 404 (DEC-19).
+    owner: "ROLE-HotelovyManazer"
+    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+    scenarios: ["SC-126"]
+    status: "approved"

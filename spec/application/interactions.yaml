@@ -83,7 +83,7 @@ interactions:
     communication_style: "synchronous"
     requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
     decision: "DEC-3, DEC-13: synchronous HTTP REST cez AI-RecepcneRozhranie; cenníky mení iba AC-ManazmentACenotvorba."
-    status: "draft"
+    status: "approved"
 
   - id: "INT-009"
     consumer: "ROLE-UctovnikFinancnyPracovnik"
@@ -94,4 +94,4 @@ interactions:
     communication_style: "synchronous"
     requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
     decision: "DEC-3, DEC-8, DEC-13: synchronous HTTP REST cez AI-RecepcneRozhranie."
-    status: "draft"
+    status: "approved"

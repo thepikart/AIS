@@ -155,7 +155,7 @@ processes:
       - "BPC03: BP-NastavenieCennika číta a zapisuje BO-Cennik, realizuje BS-SpravaCien a spúšťa BP-ZverejnenieCien."
       - "SR: AS-SpravaCennikovAOptimalizaciaCien obsluhuje aj BP-VyhodnotenieObsadenostiAVynosov (iba čítanie cenníkov, DEC-10)."
       - "AU: AS-SpravaCennikovAOptimalizaciaCien obsluhuje BP-TvorbaCennika."
-    status: "draft"
+    status: "approved"
 
   - id: "BP-VyhodnotenieObsadenostiAVynosov"
     name: "Vyhodnotenie obsadenosti a výnosov"
@@ -174,4 +174,4 @@ processes:
     model_notes:
       - "BPC03, SR: ROLE-UctovnikFinancnyPracovnik je priradený k procesu; proces číta BO-Cennik a spúšťa BP-NastavenieCennika."
       - "Vyhodnotenie samotné a report (BO-ReportObsadenostiAVynosov) sú mimo rozsahu (DEC-10)."
-    status: "draft"
+    status: "approved"

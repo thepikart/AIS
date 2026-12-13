@@ -148,3 +148,23 @@ Zmena cenníka zo stavu Koncept do stavu Aktivny; ceny sa tým nezverejňujú.
 Proces, ktorý nasleduje po nastavení cenníka a sprístupňuje ceny externým systémom.
 - IDs: BP-ZverejnenieCien, BE-NoveCeny
 - Nepoužívať ako synonymum: nastavenie cenníka
+
+## Koncept cenníka
+Stav cenníka, v ktorom sa dá upraviť, zmazať a aktivovať.
+- IDs: DO-CennikATarify, BR-027
+- Nepoužívať ako synonymum: aktívny cenník
+
+## Aktívny cenník
+Cenník v stave Aktivny; neznamená zverejnené ceny.
+- IDs: DO-CennikATarify, BR-029
+- Nepoužívať ako synonymum: zverejnený cenník
+
+## Deaktivácia cenníka
+Zmena cenníka zo stavu Aktivny do stavu Koncept.
+- IDs: DO-CennikATarify, BR-027
+- Nepoužívať ako synonymum: zmazanie cenníka
+
+## Typ izby
+Voľný text v tarife, pre ktorý platí cena za noc.
+- IDs: DO-CennikATarify, BR-026
+- Nepoužívať ako synonymum: izba, stav izby

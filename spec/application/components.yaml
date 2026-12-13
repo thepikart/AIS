@@ -91,4 +91,4 @@ application_components:
       - "SC: realizuje AS-SpravaCennikovAOptimalizaciaCien; TU: je vnorený v AC-HotelovaAplikacia."
       - "ACO: je v lokalite LOC-Kancelaria; AC-HotelovaAplikacia ho obsluhuje (Serving)."
       - "AST: pristupuje k DO-CennikATarify a DO-VynosovyReport; agregujú ho ACOL-AktualnyStavIzieb, ACOL-Administrativa a ACOL-RestauracneSluzby."
-    status: "draft"
+    status: "approved"

@@ -118,3 +118,33 @@ quality_requirements:
     owner: "AC-RecepciaARezervacie"
     requirements: ["R-KomplexneVyhladavacieMoznosti"]
     status: "approved"
+
+  - id: "QR-012"
+    category: "security"
+    statement: >
+      Iba autentifikovaný používateľ AC-HotelovaAplikacia s rolou podľa BR-030 (contract-design-profile.yaml: X-Role, chýbajúca rola 401, rola bez oprávnenia 403).
+    measure: "Akcia bez prihlásenia alebo bez oprávnenia sa nevykoná a actor dostane informáciu."
+    scenarios: ["SC-117", "SC-118", "SC-119"]
+    owner: "AC-ManazmentACenotvorba"
+    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+    status: "approved"
+
+  - id: "QR-013"
+    category: "reliability"
+    statement: >
+      Pri nedostupnosti služby sa zobrazí chyba a actor akciu zopakuje ručne; bez automatického retry, push a idempotency key (DEC-3, QR-001). Zmena je viditeľná pri najbližšom čítaní.
+    measure: "Pri zlyhaní volania INT-008 alebo INT-009 sa zobrazí chybová hláška; po úspešnej zmene ju vráti najbližšie čítanie."
+    scenarios: ["SC-120"]
+    owner: "AC-ManazmentACenotvorba"
+    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+    status: "approved"
+
+  - id: "QR-014"
+    category: "audit"
+    statement: >
+      Zaznamenáva sa iba rola a čas poslednej zmeny cenníka (DEC-9, DEC-18); po zmazaní cenníka záznam nezostáva.
+    measure: "Po vytvorení, úprave, aktivácii a deaktivácii vracia čítanie rolu a čas poslednej zmeny."
+    scenarios: ["SC-121"]
+    owner: "AC-ManazmentACenotvorba"
+    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+    status: "approved"

@@ -78,4 +78,4 @@ service_realization:
       - "REQ: AS-SpravaCennikovAOptimalizaciaCien realizuje Requirement; SC: AC-ManazmentACenotvorba realizuje túto službu."
       - "AU: AS-SpravaCennikovAOptimalizaciaCien obsluhuje BP-TvorbaCennika; väzbu na Application Interface view nezobrazuje, rozhranie je AI-RecepcneRozhranie (DEC-13)."
       - "ROLE-UctovnikFinancnyPracovnik cenníky iba číta v rámci BP-VyhodnotenieObsadenostiAVynosov (DEC-8, DEC-10); tento proces BS-SpravaCien nerealizuje."
-    status: "draft"
+    status: "approved"
