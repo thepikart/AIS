@@ -26,6 +26,13 @@ technology_context:
     (meno hosťa) s ART-GuestsDb. Implementácia je rovnaká ako v ADR-004 (Python,
     štandardná knižnica, in-memory úložisko), komunikácia synchronous REST bez
     brokera (DEC-7); nová technológia ani deployable Artifact nevzniká.
+    Pre R-NastrojNaFlexibilnuSpravuCennikov: AS-SpravaCennikovAOptimalizaciaCien nemá
+    v Technology Usage view vlastný technologický element; AC-ManazmentACenotvorba je
+    vnorený v AC-HotelovaAplikacia (TS-HostingAplikacie, TS-DatabazovaSluzba). Podľa
+    Information Structure view je DO-CennikATarify spojený s ART-FinancialDb (nie
+    ART-HotelDb). Implementácia je rovnaká ako v ADR-004 (Python, štandardná
+    knižnica, in-memory úložisko), komunikácia synchronous REST bez brokera (DEC-3,
+    DEC-4); nová technológia ani deployable Artifact nevzniká.
 reviewed_by: "Flóra"
 confirmed_by_role: "Adriana"
 nodes:

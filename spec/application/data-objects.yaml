@@ -9,7 +9,7 @@ data_objects:
       - { name: "idTicketu", type: "text", required: true }
       - { name: "izba", type: "reference", ref: "DO-StavIzby", required: true }
       - { name: "popis", type: "text", required: true }
-      - { name: "nahlasil", type: "reference", ref: "ACT-Recepcny", required: true }
+      - { name: "nahlasil", type: "reference", ref: "ROLE-Recepcny", required: true }
       - { name: "vytvorene_kedy", type: "datetime", required: true }
       - { name: "stav", type: "text", required: true }
       - { name: "historia_stavov", type: "list", required: true }
@@ -23,7 +23,7 @@ data_objects:
     fields:
       - { name: "cislo", type: "text", required: true }
       - { name: "stav", type: "text", values: ["Pripravena", "VUdrzbe"], required: true }
-      - { name: "zmenil", type: "reference", ref: "ACT-PracovnikUdrzby", required: false, note: "rola actora poslednej zmeny; prázdne pre izbu bez záznamu (BR-010)" }
+      - { name: "zmenil", type: "reference", ref: "ROLE-PracovnikUdrzby", required: false, note: "rola actora poslednej zmeny; prázdne pre izbu bez záznamu (BR-010)" }
       - { name: "zmenene_kedy", type: "datetime", required: false, note: "čas poslednej zmeny; prázdne pre izbu bez záznamu (BR-010)" }
     lifecycle: "LC-DO-StavIzby"
     requirements: ["R-EvidenciaServisnychTicketov", "R-AutomatickaAktualizaciaStavuIzby"]
@@ -43,7 +43,7 @@ data_objects:
       - { name: "do", type: "date", required: true, note: "posledný deň obsadenia; nie je skorší ako od" }
       - { name: "host", type: "reference", ref: "DO-ProfilHosta", required: true, note: "osobný údaj; v kalendári sa nezobrazuje (DEC-4)" }
       - { name: "stav", type: "text", values: ["Rezervovana", "Ubytovana", "Odhlasena"], required: true, note: "pri vzniku rezervácie Rezervovana (DEC-10)" }
-      - { name: "zmenil", type: "reference", ref: "ACT-Recepcny", required: false, note: "rola actora poslednej zmeny pobytu; prázdne pre rezerváciu bez check-inu (DEC-11)" }
+      - { name: "zmenil", type: "reference", ref: "ROLE-Recepcny", required: false, note: "rola actora poslednej zmeny pobytu; prázdne pre rezerváciu bez check-inu (DEC-11)" }
       - { name: "zmenene_kedy", type: "datetime", required: false, note: "čas poslednej zmeny pobytu; prázdne pre rezerváciu bez check-inu (DEC-11)" }
     lifecycle: "LC-DO-ZaznamRezervacie"
     requirements: ["R-InteraktivnyKalendarObsadenosti", "R-KomplexneVyhladavacieMoznosti"]
@@ -65,4 +65,27 @@ data_objects:
     model_notes:
       - "IS: DO-ZaznamRezervacie agreguje DO-ProfilHosta; DO-ProfilHosta je spojený s ART-GuestsDb (nie ART-HotelDb)."
       - "AST: AC-RecepciaARezervacie pristupuje k DO-ProfilHosta."
+    status: "approved"
+
+  - id: "DO-CennikATarify"
+    name: "Cenník a tarify"
+    meaning: "Informácia o cenníku hotela: cenách za noc podľa typu izby platných v určitom období."
+    owner_component: "AC-ManazmentACenotvorba"   # DEC-6; AST zobrazuje iba Access, vlastníctvo je textové rozhodnutie
+    related_business_object: "BO-Cennik"
+    sensitive_data: false
+    fields:
+      - { name: "idCennika", type: "text", required: true }
+      - { name: "nazov", type: "text", required: true, note: "neprázdny po orezaní medzier; môže sa opakovať (DEC-12, DEC-16, DEC-17)" }
+      - { name: "od", type: "date", required: true, note: "prvý deň platnosti" }
+      - { name: "do", type: "date", required: true, note: "posledný deň platnosti; nie je skorší ako od (DEC-7)" }
+      - { name: "polozky", type: "list", required: true, note: "aspoň jedna tarifa: typIzby (neprázdny voľný text; v cenníku sa neopakuje bez ohľadu na veľkosť písmen) a cenaZaNoc v EUR (> 0, najviac 2 desatinné miesta) (DEC-6, DEC-12, DEC-16, DEC-20)" }
+      - { name: "stav", type: "text", values: ["Koncept", "Aktivny"], required: true, note: "DEC-7" }
+      - { name: "zmenil", type: "reference", ref: "ROLE-HotelovyManazer", required: true, note: "rola actora poslednej zmeny (DEC-9)" }
+      - { name: "zmenene_kedy", type: "datetime", required: true, note: "čas poslednej zmeny (DEC-9)" }
+    lifecycle: "LC-DO-CennikATarify"
+    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+    model_notes:
+      - "IS: DO-CennikATarify realizuje BO-Cennik a je spojený s ART-FinancialDb."
+      - "IS: BO-Cennik je spojený s BO-Faktura a s MEAN-FinancnePohladavky."
+      - "AST: AC-ManazmentACenotvorba pristupuje k DO-CennikATarify."
     status: "approved"

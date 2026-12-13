@@ -8,7 +8,7 @@ requirements:
       V súčasnosti chýba evidencia požiadaviek na údržbu a komunikácia
       medzi recepciou a údržbou je nedostatočná.
     source_goals: ["G-AutomatizaciaHotelovychProcesov", "G-CentralizaciaUdajovAUloh", "G-DigitalnyZoznamUloh"]
-    owner: ["ACT-Recepcny", "ACT-PracovnikUdrzby"]
+    owner: ["ROLE-Recepcny", "ROLE-PracovnikUdrzby"]
     priority: "must"
     status: "approved"
     realized_by: ["AS-ServisneTickety", "AS-SpravaUlohAPoziadaviekUdrzby"]
@@ -24,7 +24,7 @@ requirements:
       Stav izieb sa neaktualizuje včas (ASM-NeaktualizovanyStavIzieb),
       čo sťažuje prehľad recepcie o izbách.
     source_goals: ["G-RealTimePrehladStavuIzieb"]
-    owner: ["ACT-PracovnikUdrzby"]
+    owner: ["ROLE-PracovnikUdrzby"]
     priority: "must"
     status: "approved"
     reviewed_by: "Flóra"
@@ -35,13 +35,13 @@ requirements:
       - "DEC-2 (A): Stav izby (DO-StavIzby) mení iba AC-UdrzbaAServis; ostatné komponenty ho nemenia (ADR-005)."
       - "DEC-3 (A): INT-003 a INT-004 sú synchronous HTTP REST; „v reálnom čase“ znamená, že zmena je viditeľná pri najbližšom čítaní (ADR-005, QR-003)."
       - "DEC-4: AS-RealTimeStavIzieb sa sprístupňuje cez AI-RecepcneRozhranie (AC-HotelovaAplikacia) ako INT-001 a INT-002 (ADR-003, ADR-005); Application Usage view túto väzbu nezobrazuje, Application Structure view áno (ACOL-AktualnyStavIzieb obsahuje AI-RecepcneRozhranie)."
-      - "DEC-5: Stav izby čítajú ACT-Recepcny aj ACT-PracovnikUdrzby."
+      - "DEC-5: Stav izby čítajú ROLE-Recepcny aj ROLE-PracovnikUdrzby."
       - "DEC-6: Pracovník údržby smie zaznamenať iba zmenu na iný stav (Pripravena <-> VUdrzbe); rovnaký stav aj neplatná hodnota sa zamietnu a stav sa nezmení. Izba bez záznamu má stav Pripravena (BR-008, BR-009, LC-DO-StavIzby)."
       - "DEC-7: Eviduje sa iba posledná zmena stavu izby (rola actora a čas), bez histórie (BR-010)."
       - "DEC-8: Pre INT-003 a INT-004 platia rovnaké pravidlá prihlásenia, oprávnení a chýb ako pre servisné tickety (QR-004, contract-design-profile.yaml)."
       - "DEC-9: Číta sa stav jednej izby aj zoznam izieb so zaznamenaným stavom. Súbežné zápisy nemajú zámok, posledný zápis vyhráva (BR-011). BE-IzbaPripravenaNaUbytovanie je business výsledok zaznamenania stavu Pripravena, systém ju neeviduje ani neposiela."
       - "F13: Technológia rovnaká ako ADR-004 (Python, štandardná knižnica, in-memory úložisko); deployable Artifact not applicable."
-      - "F14: Owner ostáva ACT-PracovnikUdrzby (priradený k BP-AktualizaciaStavuIzby v BPC02 a SR)."
+      - "F14: Owner ostáva ROLE-PracovnikUdrzby (priradený k BP-AktualizaciaStavuIzby v BPC02 a SR)."
     scope_notes:
       - "Obsadenosť izby, check-in, check-out a kalendár obsadenosti (R-InteraktivnyKalendarObsadenosti) sú mimo rozsahu (DEC-5)."
 
@@ -56,7 +56,7 @@ requirements:
       a nie je priame prepojenie oddelení; požiadavka realizuje princíp
       PRC-AutomatizovaneProcesyAUlohy.
     source_goals: ["G-AutomatizaciaHotelovychProcesov", "G-CentralizaciaUdajovAUloh", "G-DigitalnyZoznamUloh", "G-PriamePrepojenieOddeleni"]
-    owner: ["ACT-PracovnikUdrzby"]
+    owner: ["ROLE-PracovnikUdrzby"]
     priority: "must"
     status: "approved"
     reviewed_by: "Flóra"
@@ -65,7 +65,7 @@ requirements:
     decisions:
       - "DEC-1 (A): Úloha údržby je servisný ticket (DO-UdrzbovaPoziadavka); nový Data Object nevzniká. Glossary upravený."
       - "DEC-2 (A): „Real-time“ znamená, že zmena servisného ticketu je viditeľná pri najbližšom čítaní; bez push, bez brokera; synchronous HTTP REST ako v ADR-002 a ADR-003 (QR-005). Approved contract servisne-tickety sa nemení; nový ADR nevzniká."
-      - "DEC-3 (A): Requirement dopĺňa iba kvalitatívnu vlastnosť viditeľnosti zmien nad existujúce tickety pre ACT-Recepcny aj ACT-PracovnikUdrzby. R-PrepojenieAktualizacieUlohMedziOddeleniami sa rieši samostatne."
+      - "DEC-3 (A): Requirement dopĺňa iba kvalitatívnu vlastnosť viditeľnosti zmien nad existujúce tickety pre ROLE-Recepcny aj ROLE-PracovnikUdrzby. R-PrepojenieAktualizacieUlohMedziOddeleniami sa rieši samostatne."
       - "DEC-4 (A): AS-ServisneTickety je realizátorom Requirementu (čítanie recepčným cez INT-001). Application Service Realization view (REQ) túto väzbu nezobrazuje; model sa nemení, ide o známy rozdiel oproti B-01."
       - "DEC-5 (B): Approved contract servisne-tickety 0.1.1 a jeho mapping sa nemenia; SC-033..SC-035 overujú acceptance testy a traceability."
     scope_notes:
@@ -81,7 +81,7 @@ requirements:
       a komunikácia s recepciou je zlá (ASM-ZlaKomunikaciaSRecepciou);
       požiadavka realizuje princíp PRC-AutomatizovaneProcesyAUlohy.
     source_goals: ["G-AutomatizaciaHotelovychProcesov", "G-CentralizaciaUdajovAUloh", "G-DigitalnyZoznamUloh", "G-PriamePrepojenieOddeleni"]
-    owner: ["ACT-PracovnikUdrzby"]
+    owner: ["ROLE-PracovnikUdrzby"]
     priority: "must"
     status: "approved"
     reviewed_by: "Flóra"
@@ -90,7 +90,7 @@ requirements:
     decisions:
       - "DEC-1 (A): Requirement je splnený existujúcimi Requirementmi (R-EvidenciaServisnychTicketov, R-RealTimeAktualizaciaUloh, R-AutomatickaAktualizaciaStavuIzby); pridáva sa iba traceability a poznámka, bez nových scenárov, rules, contractu a code."
       - "DEC-3 (B): `realized_by` ostáva iba AS-SpravaUlohAPoziadaviekUdrzby. Scenáre stavu izby (SC-020, SC-021, SC-030) sú pokryté cez R-AutomatickaAktualizaciaStavuIzby (AS-RealTimeStavIzieb, INT-003, INT-004, BP-AktualizaciaStavuIzby, DO-StavIzby, QR-004) a scenáre ticketov (SC-001, SC-007) cez R-EvidenciaServisnychTicketov (AS-ServisneTickety, INT-001); k tomuto Requirementu sa tieto prvky nezapisujú."
-      - "DEC-2 (A): Prepájajú sa oddelenia Recepcia a Údržba (ACT-Recepcny, ACT-PracovnikUdrzby); práva podľa BR-001 a BR-002 bez zmeny. Údržba zmeny zaznamenáva, recepcia ich číta; viditeľné pri najbližšom čítaní (QR-005, QR-003)."
+      - "DEC-2 (A): Prepájajú sa oddelenia Recepcia a Údržba (ROLE-Recepcny, ROLE-PracovnikUdrzby); práva podľa BR-001 a BR-002 bez zmeny. Údržba zmeny zaznamenáva, recepcia ich číta; viditeľné pri najbližšom čítaní (QR-005, QR-003)."
     scope_notes:
       - "Nové oprávnenia, obojsmerné prepojenie, push ani notifikácie, iné oddelenia a nové operácie sú mimo rozsahu."
       - "Technológia je rovnaká ako ADR-004; nová technológia ani deployable Artifact nevzniká."
@@ -106,14 +106,14 @@ requirements:
       Overbooking (ASM-Overbooking) a chýbajúci prehľad rezervácií (DRV-PrehladRezervacii);
       požiadavka realizuje Goal G-PrehladBlokovanychAObsadenychIzieb.
     source_goals: ["G-PrehladBlokovanychAObsadenychIzieb"]
-    owner: ["ACT-Recepcny"]
+    owner: ["ROLE-Recepcny"]
     priority: "must"
     status: "approved"
     realized_by: ["AS-SpravaRezervaciiACheckIn", "AS-RealTimeStavIzieb"]
     acceptance_scenarios: ["SC-036", "SC-037", "SC-038", "SC-039", "SC-040", "SC-041", "SC-042", "SC-043", "SC-044", "SC-045", "SC-046", "SC-047", "SC-048", "SC-049", "SC-050", "SC-051", "SC-052", "SC-053", "SC-054", "SC-055", "SC-056", "SC-057", "SC-058", "SC-059", "SC-060", "SC-061", "SC-062", "SC-063", "SC-064", "SC-065", "SC-066", "SC-067", "SC-068", "SC-069", "SC-070", "SC-071", "SC-072", "SC-073", "SC-074", "SC-075", "SC-076", "SC-077", "SC-078"]
     decisions:
       - "DEC-1 (A): Kalendár slúži na čítanie aj zápis. Recepčný volí obdobie, zobrazí detail izby a dňa a zapíše check-in a check-out. Stav izby (DO-StavIzby) kalendár nezapisuje; ostáva v právomoci údržby (BR-006, ADR-005)."
-      - "DEC-2: Používateľom je ACT-Recepcny (owner). Práva pracovníka údržby a ďalších rolí sa nerozširujú."
+      - "DEC-2: Používateľom je ROLE-Recepcny (owner). Práva pracovníka údržby a ďalších rolí sa nerozširujú."
       - "DEC-3: Izba je v dni rezervovaná, ak v ten deň existuje rezervácia (DO-ZaznamRezervacie) v stave Rezervovana, a obsadená, ak v ten deň existuje rezervácia v stave Ubytovana. Izba je blokovaná, ak má aktuálny stav VUdrzbe (DO-StavIzby); stav sa neeviduje po dňoch, platí aktuálny stav. Obsadenosť nie je stav izby (glossary)."
       - "DEC-4: Kalendár zobrazuje izbu, deň a príznak rezervovaná/obsadená/blokovaná; údaje hosťa (DO-ProfilHosta) sa nezobrazujú."
       - "DEC-5 (A): Kalendár poskytuje AC-RecepciaARezervacie (AS-SpravaRezervaciiACheckIn), ktorý vlastní DO-ZaznamRezervacie a zapisuje check-in a check-out. Stav izby číta od AC-UdrzbaAServis cez AS-RealTimeStavIzieb (ADR-005); nová povolená závislosť AC-RecepciaARezervacie -> AC-UdrzbaAServis je iba čítanie. DO-StavIzby ďalej mení iba AC-UdrzbaAServis."
@@ -121,9 +121,9 @@ requirements:
       - "DEC-7 (A): INT-005 a INT-006 sú synchronous HTTP REST bez push a bez brokera; zmena je viditeľná pri najbližšom čítaní (ako QR-003, QR-005). Pri nedostupnosti sa zobrazí chyba a actor akciu zopakuje manuálne (QR-001). Prihlásenie a roly ako v QR-002, QR-004 a contract-design-profile.yaml."
       - "DEC-8: Technológia ako ADR-004 (Python, štandardná knižnica, in-memory úložisko); nový UI klient, nová technológia ani deployable Artifact nevzniká."
       - "DEC-9: Rezervácie vznikajú mimo tohto Requirementu (BP-PrijatieRezervacie); kalendár ich nevytvára, nemení ani neruší. Pre kalendár sú predpokladom."
-      - "DEC-10: Check-in je povolený iba pre rezerváciu v stave Rezervovana (prechod na Ubytovana), check-out iba pre rezerváciu v stave Ubytovana (prechod na Odhlasena). Iný prechod, opakovaný zápis aj neznáma rezervácia sa zamietnu a stav sa nezmení. Zápis robí iba ACT-Recepcny."
+      - "DEC-10: Check-in je povolený iba pre rezerváciu v stave Rezervovana (prechod na Ubytovana), check-out iba pre rezerváciu v stave Ubytovana (prechod na Odhlasena). Iný prechod, opakovaný zápis aj neznáma rezervácia sa zamietnu a stav sa nezmení. Zápis robí iba ROLE-Recepcny."
       - "DEC-11: Check-in ani check-out stav izby (DO-StavIzby) nemení. Check-in je zamietnutý, ak má izba aktuálny stav VUdrzbe (stav sa číta od AC-UdrzbaAServis cez INT-006); check-out stav izby nekontroluje. Zaznamenáva sa rola actora a čas poslednej zmeny pobytu; história sa nevedie."
-      - "DEC-12 (A): INT-006 volá existujúce operácie approved contractu stav-izby (zobrazitStavyIzieb, zobrazitStavIzby) pod rolou ACT-Recepcny. Approved contract sa nemení; vzniká ADR k novej závislosti AC-RecepciaARezervacie -> AC-UdrzbaAServis (iba čítanie)."
+      - "DEC-12 (A): INT-006 volá existujúce operácie approved contractu stav-izby (zobrazitStavyIzieb, zobrazitStavIzby) pod rolou ROLE-Recepcny. Approved contract sa nemení; vzniká ADR k novej závislosti AC-RecepciaARezervacie -> AC-UdrzbaAServis (iba čítanie)."
       - "DEC-13 (A): Kalendár zobrazí všetky príznaky, ktoré v dni platia (rezervovaná, obsadená, blokovaná aj naraz, aby bol viditeľný overbooking). Detail izby a dňa obsahuje idRezervacie, od, do a stav rezervácie, bez údajov hosťa. Obdobie musí mať od <= do, bez maximálnej dĺžky. Zobrazujú sa izby, ktoré majú v zvolenom období rezerváciu alebo záznam stavu."
       - "DEC-14 (A): Check-in a check-out sa smú zapísať v ľubovoľný deň voči od a do (bez dátumového obmedzenia). Pri súbehu zápisov tej istej rezervácie uspeje prvý, ďalšie sa zamietnu podľa DEC-10; bez zámku medzi rezerváciami."
       - "DEC-15 (A): Ak je stav izby nedostupný (AC-UdrzbaAServis), operácia zlyhá s chybou: kalendár sa nezobrazí a check-in sa nevykoná; actor akciu zopakuje manuálne (QR-001, QR-003). Check-out stav izby nepoužíva, preto nezávisí od AC-UdrzbaAServis."
@@ -132,7 +132,7 @@ requirements:
       - "DEC-18: Čítanie stavu izby komponentom AC-RecepciaARezervacie je rozhodnuté v ADR-006 (Accepted); ADR-005 sa dopĺňa, nie nahrádza."
       - "DEC-19: Approved contract kalendar-obsadenosti 0.1.0: poradie kontrol pri check-ine je 401, 403, 404, 409 (neplatný prechod), potom čítanie stavu izby (503, 409 IzbaVUdrzbe); pri už ubytovanej rezervácii má prednosť 409. Cesty /obsadenosti-izieb a /rezervacie/{idRezervacie}/zapisy-check-inu a zapisy-check-outu. Chyba 409 nesie rozšírenie dovod (NeplatnyPrechodRezervacie, IzbaVUdrzbe). Detail izby a dňa obsahuje príznak blokovana, preto pri nedostupnosti stavu izieb vráti 503; kalendár vracia pre každú izbu všetky dni obdobia."
     scope_notes:
-      - "Mimo rozsahu: vytváranie, zmena a rušenie rezervácií, zápis stavu izby recepčným, Hlásenie pobytu, notifikácie, iné roly ako ACT-Recepcny."
+      - "Mimo rozsahu: vytváranie, zmena a rušenie rezervácií, zápis stavu izby recepčným, Hlásenie pobytu, notifikácie, iné roly ako ROLE-Recepcny."
       - "Hranica voči R-AutomatickaAktualizaciaStavuIzby: stav izby ostáva DO-StavIzby, kalendár ho iba číta."
 
   - id: "R-KomplexneVyhladavacieMoznosti"
@@ -146,7 +146,7 @@ requirements:
       na rýchly check-in (DRV-RychlyCheckIn); požiadavka realizuje Goal
       G-ZrychleneVyhladavacieProcesy.
     source_goals: ["G-ZrychleneVyhladavacieProcesy"]
-    owner: ["ACT-Recepcny"]
+    owner: ["ROLE-Recepcny"]
     priority: "must"
     status: "approved"
     reviewed_by: "Adriana"
@@ -156,13 +156,13 @@ requirements:
       - "DEC-1 (A): Kritériá vyhľadávania sú idRezervacie, izba, obdobie, stav rezervácie a meno hosťa. Výsledok obsahuje idRezervacie, izbu, od, do, stav rezervácie a meno hosťa. Meno hosťa pochádza z DO-ProfilHosta (AC-RecepciaARezervacie k nemu v Application Structure view pristupuje) a je osobný údaj; ďalšie údaje hosťa sa nezobrazujú."
       - "DEC-2 (A, rozhodnutie D-6): „Komplexné“ znamená kombináciu kritérií; zadané kritériá platia súčasne (AND)."
       - "DEC-3: Vyhľadávanie je iba čítanie. DO-ZaznamRezervacie ani DO-ProfilHosta nemení; rezervácie vznikajú mimo tohto Requirementu (BP-PrijatieRezervacie, ako DEC-9 pri R-InteraktivnyKalendarObsadenosti). Stav izby (DO-StavIzby) sa pri vyhľadávaní nepoužíva, preto nevzniká závislosť na AC-UdrzbaAServis."
-      - "DEC-4: Používateľom je ACT-Recepcny (owner). Práva ďalších rolí sa nerozširujú; prihlásenie a rola podľa contract-design-profile.yaml (X-Role: chýbajúca rola 401, rola bez oprávnenia 403)."
+      - "DEC-4: Používateľom je ROLE-Recepcny (owner). Práva ďalších rolí sa nerozširujú; prihlásenie a rola podľa contract-design-profile.yaml (X-Role: chýbajúca rola 401, rola bez oprávnenia 403)."
       - "DEC-5: AS-VyhladavanieRezervacii poskytuje AC-RecepciaARezervacie (SC: Realization; REQ: AS realizuje Requirement). Application Usage view ho pripája na AI-RecepcneRozhranie (Association)."
       - "DEC-6: Service Realization view: AS-VyhladavanieRezervacii obsluhuje BP-PrijatieRezervacie (Business Service BS-SpravaRezervacii). Application Usage view ho zároveň zobrazuje ako obsluhujúci BP-SpravaPobytuHosta. Obe väzby sú v modeli; Requirement viaže ako hlavný proces BP-PrijatieRezervacie."
       - "DEC-7 (A, rozhodnutie D-6): INT-007 je synchronous HTTP REST cez AI-RecepcneRozhranie bez push a bez brokera (ako ADR-002, ADR-004); pri nedostupnosti sa zobrazí chyba a actor akciu zopakuje manuálne, bez automatického retry (QR-001, QR-009). Nový ADR nevzniká."
       - "DEC-8: Technológia ako ADR-004 (Python, štandardná knižnica, in-memory úložisko); nový UI klient, nová technológia ani deployable Artifact nevzniká."
       - "DEC-9: BR-013 a QR-008 (bez údajov hosťa) sa týkajú kalendára a detailu izby a dňa; pre vyhľadávanie neplatia. Ochrana mena hosťa je rozhodnutá v DEC-10 (BR-023, QR-011)."
-      - "DEC-10 (A, rozhodnutie D-1): Vyhľadávanie sa nezaznamenáva (bez auditu), ani podľa mena hosťa. Meno hosťa sa zobrazí iba autentifikovanému ACT-Recepcny a nič ďalšie z DO-ProfilHosta (BR-023, QR-011)."
+      - "DEC-10 (A, rozhodnutie D-1): Vyhľadávanie sa nezaznamenáva (bez auditu), ani podľa mena hosťa. Meno hosťa sa zobrazí iba autentifikovanému ROLE-Recepcny a nič ďalšie z DO-ProfilHosta (BR-023, QR-011)."
       - "DEC-11 (A, rozhodnutie D-2): DO-ProfilHosta vlastní AC-RecepciaARezervacie; pre vyhľadávanie stačí pole meno. Ďalšie polia nie sú určené a do rozsahu nepatria. Vlastníctvo je textové rozhodnutie; Application Structure view zobrazuje iba prístup (Access), model sa nemení."
       - "DEC-12 (B, rozhodnutie D-3): Zhoda mena hosťa je čiastočná (zadaný text je obsiahnutý v mene), bez ohľadu na veľkosť písmen a diakritiku (BR-019)."
       - "DEC-13 (A, rozhodnutie D-4): Aspoň jedno kritérium je povinné; bez kritéria sa vyhľadávanie zamietne. Obdobie znamená prekrytie (od rezervácie <= do obdobia a do rezervácie >= od obdobia) a musí mať od <= do, ako v BR-017 (BR-021)."
@@ -171,7 +171,47 @@ requirements:
       - "DEC-16: Prázdny výsledok nie je chyba; vráti sa prázdny zoznam (BR-019)."
       - "DEC-17 (A, rozhodnutie z VERIFY_CHANGE V-10): Ak rezervácia odkazuje na neexistujúci profil hosťa, ide o porušenú integritu dát; vyhľadávanie zlyhá s existujúcou odpoveďou 503 a nevráti sa menoHosta null (BR-024). Approved contract vyhladavanie-rezervacii 0.1.0 sa nemení."
     scope_notes:
-      - "Mimo rozsahu: vytváranie, zmena a rušenie rezervácií, check-in a check-out, kalendár obsadenosti, stav izby, synchronizácia s externými systémami (BS-SynchronizaciaSExternymiSystemami), ďalšie údaje hosťa okrem mena, iné roly ako ACT-Recepcny."
+      - "Mimo rozsahu: vytváranie, zmena a rušenie rezervácií, check-in a check-out, kalendár obsadenosti, stav izby, synchronizácia s externými systémami (BS-SynchronizaciaSExternymiSystemami), ďalšie údaje hosťa okrem mena, iné roly ako ROLE-Recepcny."
       - "Hranica voči R-InteraktivnyKalendarObsadenosti: kalendár zobrazuje obsadenosť pre obdobie bez údajov hosťa; vyhľadávanie hľadá konkrétne rezervácie."
+
+  - id: "R-NastrojNaFlexibilnuSpravuCennikov"
+    title: "Nástroj na flexibilnú správu cenníkov"
+    statement: >
+      Systém musí umožniť hotelovému manažérovi zobraziť, vytvoriť, upraviť, zmazať,
+      aktivovať a deaktivovať cenníky s cenami podľa typu izby a obdobia a účtovníkovi
+      / finančnému pracovníkovi cenníky čítať.
+    rationale: >
+      Vysoké provízie sprostredkovateľom (ASM-VysokeProvizie) a cieľ maximálneho zisku
+      (DRV-MaximalnyZisk); požiadavka realizuje Goal G-OptimalizaciaCienAVynosov.
+    source_goals: ["G-OptimalizaciaCienAVynosov"]
+    owner: ["ROLE-HotelovyManazer"]
+    priority: "must"
+    status: "approved"
+    realized_by: ["AS-SpravaCennikovAOptimalizaciaCien"]
+    acceptance_scenarios: ["SC-100", "SC-101", "SC-102", "SC-103", "SC-104", "SC-105", "SC-106", "SC-107", "SC-108", "SC-109", "SC-110", "SC-111", "SC-112", "SC-113", "SC-114", "SC-115", "SC-116", "SC-117", "SC-118", "SC-119", "SC-120", "SC-121", "SC-122", "SC-123", "SC-124", "SC-125", "SC-126", "SC-127"]
+    decisions:
+      - "DEC-1 (model): AS-SpravaCennikovAOptimalizaciaCien realizuje Requirement (REQ) a poskytuje ju AC-ManazmentACenotvorba (SC: Realization)."
+      - "DEC-2 (model): Cenník spravuje ROLE-HotelovyManazer, priradený k BP-TvorbaCennika (BPC03, SR). Hlavný proces je BP-NastavenieCennika, ktorý realizuje BS-SpravaCien a obsluhuje ho AS-SpravaCennikovAOptimalizaciaCien (SR)."
+      - "DEC-3: INT-008 a INT-009 sú synchronous HTTP REST bez push a bez brokera (ako ADR-002); pri nedostupnosti sa zobrazí chyba a actor akciu zopakuje manuálne (QR-001)."
+      - "DEC-4: Technológia ako ADR-004 (Python, štandardná knižnica, in-memory úložisko); nový UI klient, nová technológia ani deployable Artifact nevzniká."
+      - "DEC-5 (OQ-1): „Flexibilná správa“ znamená, že ceny sa líšia podľa typu izby a obdobia a manažér ich môže kedykoľvek meniť. Akcie: zoznam, zobrazenie, vytvorenie, úprava, zmazanie, aktivácia a deaktivácia cenníka."
+      - "DEC-6 (OQ-2): Cenník má názov, od, do a položky typ izby + cena za noc v EUR; tarifa je jedna takáto položka. Typ izby je voľný text, zoznam izieb ani typov neexistuje. Ceny reštaurácie ani údaje hosťa neobsahuje. DO-CennikATarify vlastní AC-ManazmentACenotvorba."
+      - "DEC-7 (OQ-3): Stavy Koncept a Aktivny s prechodmi Koncept -> Aktivny (aktivácia) a Aktivny -> Koncept (deaktivácia). Upraviť a zmazať sa dá iba Koncept. Platí od <= do a obdobia dvoch aktívnych cenníkov sa nesmú prekrývať. Minulé obdobia sú povolené."
+      - "DEC-8 (OQ-4): ROLE-HotelovyManazer cenníky číta a mení. ROLE-UctovnikFinancnyPracovnik ich iba číta, vrátane stavu Koncept (BP-VyhodnotenieObsadenostiAVynosov číta BO-Cennik); pokus o zmenu je 403. Iné roly dostanú 403. Obe roly dopĺňa contract-design-profile.yaml do X-Role."
+      - "DEC-9 (OQ-5): Zaznamenáva sa rola actora a čas poslednej zmeny cenníka; história sa nevedie."
+      - "DEC-10 (OQ-6): Vyhodnotenie obsadenosti a výnosov, Výnosový report (DO-VynosovyReport) a optimalizácia cien sú mimo rozsahu; pre BP-VyhodnotenieObsadenostiAVynosov služba poskytuje iba čítanie cenníkov."
+      - "DEC-11 (OQ-7): Zverejnenie cien a synchronizácia s OTA (BP-ZverejnenieCien, BS-SynchronizaciaSExternymiSystemami, gap G5) sú mimo rozsahu; aktivácia cenníka nič nezverejňuje."
+      - "DEC-12 (OQ-8): Zamietne sa prázdny názov, cenník bez položiek, opakovaný typ izby, cena <= 0 alebo s viac ako 2 desatinnými miestami a od > do. Prekrytie aktívnych cenníkov a akcia nepovolená v aktuálnom stave sú 409. Pri súbežných úpravách vyhráva posledný zápis."
+      - "DEC-13 (OQ-9): Služba sa používa cez AI-RecepcneRozhranie (ACOL-AktualnyStavIzieb agreguje AC-ManazmentACenotvorba a obsahuje toto rozhranie; v AU ho realizuje Jednotný systém). Je to textové rozhodnutie, model sa nemení."
+      - "DEC-14 (OQ-10): Priorita must."
+      - "DEC-15 (D-2: A): Zoznam obsahuje všetky cenníky so všetkými údajmi, bez filtra a limitu, zoradené podľa od vzostupne, potom podľa idCennika (BR-032)."
+      - "DEC-16 (D-3: A): V názve a type izby sa orežú medzery na okrajoch; typ izby sa porovnáva bez ohľadu na veľkosť písmen (diakritika sa rozlišuje) (BR-026)."
+      - "DEC-17 (D-4: A): Názvy cenníkov sa môžu opakovať; cenníky rozlišuje idCennika (BR-025)."
+      - "DEC-18 (D-5: A): Poslednú zmenu menia aj aktivácia a deaktivácia; rola a čas sa vracajú obom rolám (BR-028)."
+      - "DEC-19 (D-6: A): Kontroly sa vyhodnocujú v poradí 401, 403, 400, 404, 409; neexistujúci cenník je 404 (BR-033)."
+      - "DEC-20 (D-7: A): Tarifa s prázdnym typom izby (aj po orezaní medzier) sa zamietne (BR-026)."
+      - "DEC-21: BR-025 až BR-033, QR-012 až QR-014, LC-DO-CennikATarify a scenáre SC-100 až SC-127 sú schválené. Privacy (cenníky neobsahujú osobné údaje) a deployable Artifact sú pre tento Requirement not applicable."
+    scope_notes:
+      - "Mimo rozsahu: vyúčtovanie a fakturácia, rezervácie, zverejnenie cien a synchronizácia s OTA, vyhodnotenie obsadenosti a výnosov, výnosové reporty, optimalizácia cien, ceny reštaurácie."
 
 constraints: []

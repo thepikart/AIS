@@ -12,8 +12,8 @@ quality_requirements:
     category: "security"
     statement: >
       Operácie nad servisnými ticketmi vykonáva iba autentifikovaný používateľ
-      aplikácie (AC-HotelovaAplikacia) s rolou ACT-Recepcny alebo
-      ACT-PracovnikUdrzby; oprávnenia podľa BR-001 a BR-002 sa vyhodnocujú
+      aplikácie (AC-HotelovaAplikacia) s rolou ROLE-Recepcny alebo
+      ROLE-PracovnikUdrzby; oprávnenia podľa BR-001 a BR-002 sa vyhodnocujú
       na základe tejto roly. Identita actora z autentifikácie sa použije
       v audit zázname (BR-003). Nepovolená akcia je zamietnutá a actor je informovaný.
     measure: "SC-005 a SC-009: akcia bez oprávnenia sa nevykoná a actor dostane informáciu o chýbajúcom oprávnení."
@@ -36,7 +36,7 @@ quality_requirements:
     category: "security"
     statement: >
       Zaznamenanie a čítanie stavu izby vykonáva iba autentifikovaný používateľ aplikácie
-      (AC-HotelovaAplikacia) s rolou ACT-Recepcny alebo ACT-PracovnikUdrzby; oprávnenia
+      (AC-HotelovaAplikacia) s rolou ROLE-Recepcny alebo ROLE-PracovnikUdrzby; oprávnenia
       podľa BR-006 sa vyhodnocujú na základe tejto roly rovnako ako v QR-002 a
       contract-design-profile.yaml. Nepovolená akcia je zamietnutá a actor je informovaný (DEC-8).
     measure: "SC-022, SC-029 a SC-031: akcia bez prihlásenia alebo bez oprávnenia sa nevykoná a actor dostane informáciu."
@@ -71,7 +71,7 @@ quality_requirements:
   - id: "QR-007"
     category: "security"
     statement: >
-      Kalendár, detail, check-in a check-out vykonáva iba autentifikovaný používateľ AC-HotelovaAplikacia s rolou ACT-Recepcny;
+      Kalendár, detail, check-in a check-out vykonáva iba autentifikovaný používateľ AC-HotelovaAplikacia s rolou ROLE-Recepcny;
       iná rola je zamietnutá (contract-design-profile.yaml: X-Role, chýbajúca rola 401, rola bez oprávnenia 403).
     measure: "Akcia bez prihlásenia alebo bez oprávnenia sa nevykoná a actor dostane informáciu."
     scenarios: ["SC-045", "SC-046", "SC-059", "SC-070", "SC-071", "SC-074", "SC-075", "SC-076"]
@@ -101,7 +101,7 @@ quality_requirements:
   - id: "QR-010"
     category: "security"
     statement: >
-      Vyhľadávanie rezervácií vykonáva iba autentifikovaný používateľ AC-HotelovaAplikacia s rolou ACT-Recepcny;
+      Vyhľadávanie rezervácií vykonáva iba autentifikovaný používateľ AC-HotelovaAplikacia s rolou ROLE-Recepcny;
       iná rola je zamietnutá (contract-design-profile.yaml: X-Role, chýbajúca rola 401, rola bez oprávnenia 403; DEC-4).
     measure: "Vyhľadávanie bez prihlásenia alebo bez oprávnenia sa nevykoná a actor dostane informáciu."
     scenarios: ["SC-094", "SC-095"]
@@ -117,4 +117,34 @@ quality_requirements:
     scenarios: ["SC-091", "SC-092"]
     owner: "AC-RecepciaARezervacie"
     requirements: ["R-KomplexneVyhladavacieMoznosti"]
+    status: "approved"
+
+  - id: "QR-012"
+    category: "security"
+    statement: >
+      Iba autentifikovaný používateľ AC-HotelovaAplikacia s rolou podľa BR-030 (contract-design-profile.yaml: X-Role, chýbajúca rola 401, rola bez oprávnenia 403).
+    measure: "Akcia bez prihlásenia alebo bez oprávnenia sa nevykoná a actor dostane informáciu."
+    scenarios: ["SC-117", "SC-118", "SC-119"]
+    owner: "AC-ManazmentACenotvorba"
+    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+    status: "approved"
+
+  - id: "QR-013"
+    category: "reliability"
+    statement: >
+      Pri nedostupnosti služby sa zobrazí chyba a actor akciu zopakuje ručne; bez automatického retry, push a idempotency key (DEC-3, QR-001). Zmena je viditeľná pri najbližšom čítaní.
+    measure: "Pri zlyhaní volania INT-008 alebo INT-009 sa zobrazí chybová hláška; po úspešnej zmene ju vráti najbližšie čítanie."
+    scenarios: ["SC-120"]
+    owner: "AC-ManazmentACenotvorba"
+    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+    status: "approved"
+
+  - id: "QR-014"
+    category: "audit"
+    statement: >
+      Zaznamenáva sa iba rola a čas poslednej zmeny cenníka (DEC-9, DEC-18); po zmazaní cenníka záznam nezostáva.
+    measure: "Po vytvorení, úprave, aktivácii a deaktivácii vracia čítanie rolu a čas poslednej zmeny."
+    scenarios: ["SC-121"]
+    owner: "AC-ManazmentACenotvorba"
+    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
     status: "approved"

@@ -1,8 +1,8 @@
 ## VERIFY_CHANGE
 Mode: VERIFY_CHANGE
-Change: R-KomplexneVyhladavacieMoznosti
-Specification baseline: 0.6.0
-Approved contract: vyhladavanie-rezervacii 0.1.0
+Change: R-NastrojNaFlexibilnuSpravuCennikov
+Specification baseline: 0.7.0
+Approved contract: sprava-cennikov 0.1.0
 
 Nemeň specification, contract, code, tests ani rozhodnutia.
 Výsledok môžeš zapísať iba ako nový validation report do reports/.

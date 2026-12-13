@@ -3,17 +3,17 @@ business_rules:
     title: "Zaevidovanie a čítanie servisného ticketu recepčným"
     type: "rule"
     statement: >
-      ACT-Recepcny môže vytvoriť a čítať servisný ticket, nemôže meniť jeho stav.
-    owner: "ACT-Recepcny"
+      ROLE-Recepcny môže vytvoriť a čítať servisný ticket, nemôže meniť jeho stav.
+    owner: "ROLE-Recepcny"
     requirements: ["R-EvidenciaServisnychTicketov"]
     scenarios: ["SC-001", "SC-005", "SC-007", "SC-033"]
   - id: "BR-002"
     title: "Spracovanie servisného ticketu pracovníkom údržby"
     type: "rule"
     statement: >
-      ACT-PracovnikUdrzby môže čítať servisný ticket a meniť jeho stav,
+      ROLE-PracovnikUdrzby môže čítať servisný ticket a meniť jeho stav,
       nemôže ho vytvoriť.
-    owner: "ACT-PracovnikUdrzby"
+    owner: "ROLE-PracovnikUdrzby"
     requirements: ["R-EvidenciaServisnychTicketov"]
     scenarios: ["SC-003", "SC-004", "SC-006", "SC-009", "SC-013", "SC-014", "SC-015", "SC-034", "SC-035"]
   - id: "BR-003"
@@ -23,7 +23,7 @@ business_rules:
       Každá zmena stavu servisného ticketu vrátane jeho vzniku sa zaznamená
       spolu s actorom a časom zmeny. Záznam je súčasťou ticketu
       (DO-UdrzbovaPoziadavka.historia_stavov) a nemožno ho upraviť ani zmazať.
-    owner: "ACT-PracovnikUdrzby"
+    owner: "ROLE-PracovnikUdrzby"
     requirements: ["R-EvidenciaServisnychTicketov"]
     scenarios: ["SC-010"]
   - id: "BR-004"
@@ -32,7 +32,7 @@ business_rules:
     statement: >
       Systém nevynucuje jedinečnosť servisných ticketov; opakované nahlásenie
       tej istej poruchy je povolené a vytvorí samostatný ticket.
-    owner: "ACT-Recepcny"
+    owner: "ROLE-Recepcny"
     requirements: ["R-EvidenciaServisnychTicketov"]
     scenarios: ["SC-008"]
   - id: "BR-005"
@@ -42,16 +42,16 @@ business_rules:
       Ak sa o prechod servisného ticketu zo stavu "Nahlasena" do stavu
       "Prijata" pokúsia súčasne viacerí pracovníci údržby, uspeje iba prvý
       pokus; ostatné pokusy sú zamietnuté.
-    owner: "ACT-PracovnikUdrzby"
+    owner: "ROLE-PracovnikUdrzby"
     requirements: ["R-EvidenciaServisnychTicketov"]
     scenarios: ["SC-012"]
   - id: "BR-006"
     title: "Zmena a čítanie stavu izby"
     type: "rule"
     statement: >
-      ACT-PracovnikUdrzby môže zaznamenať stav izby a čítať ho.
-      ACT-Recepcny môže stav izby iba čítať, nemôže ho zmeniť.
-    owner: "ACT-PracovnikUdrzby"
+      ROLE-PracovnikUdrzby môže zaznamenať stav izby a čítať ho.
+      ROLE-Recepcny môže stav izby iba čítať, nemôže ho zmeniť.
+    owner: "ROLE-PracovnikUdrzby"
     requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
     scenarios: ["SC-018", "SC-019", "SC-020", "SC-021", "SC-022", "SC-030", "SC-031"]
     status: "approved"
@@ -62,7 +62,7 @@ business_rules:
     statement: >
       Zmena stavu servisného ticketu stav izby (DO-StavIzby) nemení. Stav izby sa mení
       iba tým, že ho pracovník údržby zaznamená cez INT-003 (DEC-1).
-    owner: "ACT-PracovnikUdrzby"
+    owner: "ROLE-PracovnikUdrzby"
     requirements: ["R-AutomatickaAktualizaciaStavuIzby", "R-EvidenciaServisnychTicketov"]
     scenarios: ["SC-024"]
     status: "approved"
@@ -74,7 +74,7 @@ business_rules:
       Stav izby je "Pripravena" alebo "VUdrzbe". Pracovník údržby smie zaznamenať iba
       zmenu na iný stav; zaznamenanie rovnakého stavu alebo inej hodnoty je zamietnuté
       a stav izby sa nezmení (DEC-6).
-    owner: "ACT-PracovnikUdrzby"
+    owner: "ROLE-PracovnikUdrzby"
     requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
     scenarios: ["SC-018", "SC-019", "SC-025", "SC-026"]
     status: "approved"
@@ -85,7 +85,7 @@ business_rules:
     statement: >
       Izba, pre ktorú ešte nikto nezaznamenal stav, má stav "Pripravena". Existencia izby
       sa neoveruje (ADR-003). Zoznam stavov izieb obsahuje iba izby so zaznamenaným stavom (DEC-6, DEC-9).
-    owner: "ACT-PracovnikUdrzby"
+    owner: "ROLE-PracovnikUdrzby"
     requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
     scenarios: ["SC-027", "SC-030"]
     status: "approved"
@@ -96,7 +96,7 @@ business_rules:
     statement: >
       Pri každej zmene stavu izby sa zaznamená rola actora a čas zmeny. Uchováva sa iba
       posledná zmena, história sa nevedie (DEC-7).
-    owner: "ACT-PracovnikUdrzby"
+    owner: "ROLE-PracovnikUdrzby"
     requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
     scenarios: ["SC-028"]
     status: "approved"
@@ -109,7 +109,7 @@ business_rules:
       sa posudzuje podľa stavu izby v čase požiadavky a ako posledná zmena (BR-010) ostane
       neskorší zápis. Požiadavka spracovaná až po inom zázname, ktorý izbu už do cieľového
       stavu zmenil, je zamietnutá podľa BR-008 (DEC-9).
-    owner: "ACT-PracovnikUdrzby"
+    owner: "ROLE-PracovnikUdrzby"
     requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
     scenarios: []
     status: "approved"
@@ -120,7 +120,7 @@ business_rules:
     type: "rule"
     statement: >
       Izba je v dni rezervovaná, ak v ten deň existuje rezervácia v stave Rezervovana, a obsadená, ak v ten deň existuje rezervácia v stave Ubytovana. Izba je blokovaná, ak má aktuálny stav VUdrzbe; blokovaná je vo všetkých dňoch zvoleného obdobia, stav sa neeviduje po dňoch. Všetky príznaky, ktoré v dni platia, sa zobrazia naraz. Rezervácia v stave Odhlasena izbu nerezervuje ani neobsadzuje (DEC-3, DEC-13, DEC-17).
-    owner: "ACT-Recepcny"
+    owner: "ROLE-Recepcny"
     requirements: ["R-InteraktivnyKalendarObsadenosti"]
     scenarios: ["SC-036", "SC-037", "SC-038", "SC-039", "SC-040", "SC-041"]
     status: "approved"
@@ -130,7 +130,7 @@ business_rules:
     type: "invariant"
     statement: >
       Kalendár ani detail izby a dňa nezobrazujú údaje hosťa (DO-ProfilHosta) (DEC-4, DEC-13).
-    owner: "ACT-Recepcny"
+    owner: "ROLE-Recepcny"
     requirements: ["R-InteraktivnyKalendarObsadenosti"]
     scenarios: ["SC-042", "SC-049"]
     status: "approved"
@@ -139,8 +139,8 @@ business_rules:
     title: "Check-in a check-out zapisuje iba recepčný povolenými prechodmi"
     type: "rule"
     statement: >
-      Check-in a check-out zapisuje iba ACT-Recepcny. Check-in je povolený iba pre rezerváciu v stave Rezervovana, check-out iba pre rezerváciu v stave Ubytovana. Iný prechod, opakovaný zápis aj neznáma rezervácia sa zamietnu a stav sa nezmení (DEC-10).
-    owner: "ACT-Recepcny"
+      Check-in a check-out zapisuje iba ROLE-Recepcny. Check-in je povolený iba pre rezerváciu v stave Rezervovana, check-out iba pre rezerváciu v stave Ubytovana. Iný prechod, opakovaný zápis aj neznáma rezervácia sa zamietnu a stav sa nezmení (DEC-10).
+    owner: "ROLE-Recepcny"
     requirements: ["R-InteraktivnyKalendarObsadenosti"]
     scenarios: ["SC-052", "SC-055", "SC-056", "SC-057", "SC-059", "SC-063", "SC-065", "SC-066", "SC-067", "SC-075"]
     status: "approved"
@@ -150,7 +150,7 @@ business_rules:
     type: "invariant"
     statement: >
       Check-in ani check-out stav izby (DO-StavIzby) nemení. Check-in je zamietnutý, ak má izba aktuálny stav VUdrzbe; check-out stav izby nekontroluje. DO-StavIzby mení iba AC-UdrzbaAServis (BR-006, ADR-005; DEC-11, DEC-5, DEC-15).
-    owner: "ACT-Recepcny"
+    owner: "ROLE-Recepcny"
     requirements: ["R-InteraktivnyKalendarObsadenosti"]
     scenarios: ["SC-053", "SC-054", "SC-064"]
     status: "approved"
@@ -160,7 +160,7 @@ business_rules:
     type: "rule"
     statement: >
       Pri check-ine a check-oute sa zaznamená rola actora a čas zmeny; uchováva sa iba posledná zmena, história sa nevedie (DEC-11).
-    owner: "ACT-Recepcny"
+    owner: "ROLE-Recepcny"
     requirements: ["R-InteraktivnyKalendarObsadenosti"]
     scenarios: ["SC-058", "SC-078"]
     status: "approved"
@@ -170,7 +170,7 @@ business_rules:
     type: "rule"
     statement: >
       Obdobie musí mať od <= do, bez maximálnej dĺžky. Kalendár zobrazuje izby, ktoré majú v období rezerváciu (aj v stave Odhlasena) alebo záznam stavu. Detail izby a dňa obsahuje idRezervacie, od, do a stav všetkých rezervácií tohto dňa, bez údajov hosťa (DEC-13, DEC-17).
-    owner: "ACT-Recepcny"
+    owner: "ROLE-Recepcny"
     requirements: ["R-InteraktivnyKalendarObsadenosti"]
     scenarios: ["SC-043", "SC-044", "SC-049", "SC-050", "SC-051", "SC-072"]
     status: "approved"
@@ -180,7 +180,7 @@ business_rules:
     type: "rule"
     statement: >
       Check-in a check-out sa smú zapísať v ľubovoľný deň voči od a do. Pri súbehu zápisov tej istej rezervácie uspeje prvý, ďalšie sa zamietnu podľa BR-014; zámok medzi rezerváciami sa nepoužíva (DEC-14).
-    owner: "ACT-Recepcny"
+    owner: "ROLE-Recepcny"
     requirements: ["R-InteraktivnyKalendarObsadenosti"]
     scenarios: ["SC-061", "SC-062", "SC-069"]
     status: "approved"
@@ -192,7 +192,7 @@ business_rules:
       Recepčný môže vyhľadať rezerváciu podľa idRezervacie, izby, obdobia, stavu rezervácie a mena hosťa.
       Zadané kritériá platia súčasne. Zhoda mena hosťa je čiastočná (zadaný text je obsiahnutý v mene), bez ohľadu na veľkosť písmen a diakritiku.
       Ak žiadna rezervácia nezodpovedá kritériám, výsledok je prázdny a nie je to chyba (DEC-1, DEC-2, DEC-12, DEC-16).
-    owner: "ACT-Recepcny"
+    owner: "ROLE-Recepcny"
     requirements: ["R-KomplexneVyhladavacieMoznosti"]
     scenarios: ["SC-079", "SC-080", "SC-081", "SC-083", "SC-084", "SC-085"]
     status: "approved"
@@ -202,7 +202,7 @@ business_rules:
     type: "invariant"
     statement: >
       Vyhľadávanie nemení DO-ZaznamRezervacie ani DO-ProfilHosta a nepoužíva DO-StavIzby; nezávisí od AC-UdrzbaAServis (DEC-3).
-    owner: "ACT-Recepcny"
+    owner: "ROLE-Recepcny"
     requirements: ["R-KomplexneVyhladavacieMoznosti"]
     scenarios: ["SC-090", "SC-098"]
     status: "approved"
@@ -213,7 +213,7 @@ business_rules:
     statement: >
       Zadané musí byť aspoň jedno kritérium, inak sa vyhľadávanie zamietne. Obdobie musí mať od <= do. Rezervácia zodpovedá obdobiu, ak sa s ním prekrýva:
       od rezervácie <= do obdobia a do rezervácie >= od obdobia (DEC-13, BR-017).
-    owner: "ACT-Recepcny"
+    owner: "ROLE-Recepcny"
     requirements: ["R-KomplexneVyhladavacieMoznosti"]
     scenarios: ["SC-082", "SC-086", "SC-087", "SC-088"]
     status: "approved"
@@ -224,7 +224,7 @@ business_rules:
     statement: >
       Výsledok obsahuje idRezervacie, izbu, od, do, stav rezervácie a meno hosťa. Vyhľadávajú sa rezervácie vo všetkých stavoch vrátane Odhlasena.
       Výsledok nemá limit ani stránkovanie a je zoradený podľa od vzostupne, potom podľa idRezervacie (DEC-1, DEC-14).
-    owner: "ACT-Recepcny"
+    owner: "ROLE-Recepcny"
     requirements: ["R-KomplexneVyhladavacieMoznosti"]
     scenarios: ["SC-089", "SC-091", "SC-093"]
     status: "approved"
@@ -233,8 +233,8 @@ business_rules:
     title: "Ochrana mena hosťa vo vyhľadávaní"
     type: "invariant"
     statement: >
-      Zo DO-ProfilHosta sa vo výsledku zobrazí iba meno hosťa, iba autentifikovanému ACT-Recepcny. Vyhľadávanie sa nezaznamenáva (DEC-1, DEC-10).
-    owner: "ACT-Recepcny"
+      Zo DO-ProfilHosta sa vo výsledku zobrazí iba meno hosťa, iba autentifikovanému ROLE-Recepcny. Vyhľadávanie sa nezaznamenáva (DEC-1, DEC-10).
+    owner: "ROLE-Recepcny"
     requirements: ["R-KomplexneVyhladavacieMoznosti"]
     scenarios: ["SC-092", "SC-094", "SC-095"]
     status: "approved"
@@ -245,7 +245,97 @@ business_rules:
     statement: >
       Každá rezervácia má existujúci profil hosťa (DO-ZaznamRezervacie.host je povinná referencia). Ak profil neexistuje, ide o porušenú integritu dát:
       vyhľadávanie zlyhá chybou 503 a nevráti sa meno hosťa null (DEC-17).
-    owner: "ACT-Recepcny"
+    owner: "ROLE-Recepcny"
     requirements: ["R-KomplexneVyhladavacieMoznosti"]
     scenarios: ["SC-099"]
+    status: "approved"
+
+  - id: "BR-025"
+    title: "Obsah a vytvorenie cenníka"
+    type: "rule"
+    statement: >
+      Cenník má názov, od, do a tarify (typ izby ako voľný text, cena za noc v EUR). Nový cenník je v stave Koncept. od a do sú prvý a posledný deň platnosti. Názvy sa môžu opakovať; cenníky rozlišuje idCennika (DEC-6, DEC-7, DEC-17).
+    owner: "ROLE-HotelovyManazer"
+    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+    scenarios: ["SC-100", "SC-101", "SC-125"]
+    status: "approved"
+
+  - id: "BR-026"
+    title: "Platnosť údajov cenníka"
+    type: "rule"
+    statement: >
+      V názve a type izby sa orežú medzery na okrajoch; typ izby sa porovnáva bez ohľadu na veľkosť písmen (diakritika sa rozlišuje). Zamietne sa prázdny názov, prázdny typ izby (aj po orezaní), cenník bez taríf, opakovaný typ izby, cena <= 0 alebo s viac ako 2 desatinnými miestami a od > do. Platí pri vytvorení aj úprave; pri zamietnutí sa nič nezmení (DEC-12, DEC-16, DEC-20).
+    owner: "ROLE-HotelovyManazer"
+    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+    scenarios: ["SC-102", "SC-104", "SC-124"]
+    status: "approved"
+
+  - id: "BR-027"
+    title: "Akcie povolené podľa stavu cenníka"
+    type: "rule"
+    statement: >
+      Upraviť, zmazať a aktivovať sa dá iba cenník v stave Koncept; deaktivovať iba cenník v stave Aktivny. Iná akcia je konflikt (409) (DEC-7, DEC-12).
+    owner: "ROLE-HotelovyManazer"
+    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+    scenarios: ["SC-103", "SC-105", "SC-106", "SC-107", "SC-113", "SC-114", "SC-115"]
+    status: "approved"
+
+  - id: "BR-028"
+    title: "Záznam poslednej zmeny cenníka"
+    type: "invariant"
+    statement: >
+      Pri cenníku sa uchováva rola actora a čas poslednej zmeny (aj aktivácie a deaktivácie); história sa nevedie. Nastavuje ich systém a pri čítaní sa vracajú obom rolám (DEC-9, DEC-18).
+    owner: "ROLE-HotelovyManazer"
+    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+    scenarios: ["SC-121", "SC-127"]
+    status: "approved"
+
+  - id: "BR-029"
+    title: "Aktívne cenníky sa neprekrývajú"
+    type: "invariant"
+    statement: >
+      Obdobia žiadnych dvoch aktívnych cenníkov nemajú spoločný deň, bez ohľadu na typy izieb. Platí aj pri súbežných aktiváciách (DEC-7, DEC-12).
+    owner: "ROLE-HotelovyManazer"
+    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+    scenarios: ["SC-109", "SC-110", "SC-111", "SC-112"]
+    status: "approved"
+
+  - id: "BR-030"
+    title: "Oprávnenia k cenníkom"
+    type: "rule"
+    statement: >
+      ROLE-HotelovyManazer cenníky číta a mení; ROLE-UctovnikFinancnyPracovnik ich iba číta vrátane stavu Koncept; iné roly nemajú prístup (DEC-8).
+    owner: "ROLE-HotelovyManazer"
+    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+    scenarios: ["SC-116", "SC-117"]
+    status: "approved"
+
+  - id: "BR-031"
+    title: "Súbežné úpravy cenníka"
+    type: "rule"
+    statement: >
+      Pri súbežných úpravách cenníka v stave Koncept vyhráva posledný zápis. Kontrola stavu a BR-029 platia pri každom zápise (DEC-12).
+    owner: "ROLE-HotelovyManazer"
+    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+    scenarios: ["SC-108"]
+    status: "approved"
+
+  - id: "BR-032"
+    title: "Obsah a zoradenie zoznamu cenníkov"
+    type: "rule"
+    statement: >
+      Zoznam obsahuje všetky cenníky so všetkými údajmi, bez filtra a limitu, zoradené podľa od a potom idCennika (DEC-15).
+    owner: "ROLE-HotelovyManazer"
+    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+    scenarios: ["SC-122", "SC-123"]
+    status: "approved"
+
+  - id: "BR-033"
+    title: "Poradie kontrol a neexistujúci cenník"
+    type: "rule"
+    statement: >
+      Kontroly sa vyhodnocujú v poradí 401, 403, 400, 404, 409; neexistujúci cenník je 404 (DEC-19).
+    owner: "ROLE-HotelovyManazer"
+    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+    scenarios: ["SC-126"]
     status: "approved"

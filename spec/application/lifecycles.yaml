@@ -55,3 +55,21 @@ lifecycles:
       - "Check-in a check-out stav izby nemenia (BR-015)."
       - "Odhlasena je koncový stav."
     status: "approved"
+
+  - id: "LC-DO-CennikATarify"
+    data_object: "DO-CennikATarify"
+    initial_state: "Koncept"
+    transitions:
+      - from: "Koncept"
+        to: "Aktivny"
+        trigger: "hotelový manažér aktivoval cenník"
+        guard_rules: ["BR-027", "BR-029"]
+        requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+      - from: "Aktivny"
+        to: "Koncept"
+        trigger: "hotelový manažér deaktivoval cenník"
+        guard_rules: ["BR-027"]
+        requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+    notes:
+      - "Upraviť a zmazať sa dá iba cenník v stave Koncept (BR-027)."
+    status: "approved"

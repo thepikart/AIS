@@ -1,6 +1,6 @@
 interactions:
   - id: "INT-001"
-    consumer: "ACT-Recepcny"
+    consumer: "ROLE-Recepcny"
     provider: "AC-UdrzbaAServis"
     uses_application_service: "AS-ServisneTickety"
     information: ["DO-UdrzbovaPoziadavka"]
@@ -9,7 +9,7 @@ interactions:
     decision: "ADR-002: synchronous HTTP REST; ADR-003: cez AI-RecepcneRozhranie."
 
   - id: "INT-002"
-    consumer: "ACT-PracovnikUdrzby"
+    consumer: "ROLE-PracovnikUdrzby"
     provider: "AC-UdrzbaAServis"
     uses_application_service: "AS-SpravaUlohAPoziadaviekUdrzby"
     information: ["DO-UdrzbovaPoziadavka"]
@@ -18,7 +18,7 @@ interactions:
     decision: "ADR-002: synchronous HTTP REST; ADR-003: cez AI-RecepcneRozhranie."
 
   - id: "INT-003"
-    consumer: "ACT-PracovnikUdrzby"
+    consumer: "ROLE-PracovnikUdrzby"
     provider: "AC-UdrzbaAServis"
     uses_application_service: "AS-RealTimeStavIzieb"
     information: ["DO-StavIzby"]
@@ -30,7 +30,7 @@ interactions:
     reviewed_by: "Flóra"
 
   - id: "INT-004"
-    consumer: "ACT-Recepcny"
+    consumer: "ROLE-Recepcny"
     provider: "AC-UdrzbaAServis"
     uses_application_service: "AS-RealTimeStavIzieb"
     information: ["DO-StavIzby"]
@@ -42,7 +42,7 @@ interactions:
     reviewed_by: "Flóra"
 
   - id: "INT-005"
-    consumer: "ACT-Recepcny"
+    consumer: "ROLE-Recepcny"
     provider: "AC-RecepciaARezervacie"
     uses_application_service: "AS-SpravaRezervaciiACheckIn"
     information: ["DO-ZaznamRezervacie", "DO-StavIzby"]
@@ -60,11 +60,11 @@ interactions:
     purpose: "čítanie aktuálneho stavu izieb pri skladaní kalendára a pri kontrole check-inu (iba čítanie, DEC-5, DEC-11)"
     communication_style: "synchronous"
     requirements: ["R-InteraktivnyKalendarObsadenosti"]
-    decision: "DEC-5, DEC-7, DEC-12: vnútorné volanie medzi komponentmi v AC-HotelovaAplikacia cez approved contract stav-izby (zobrazitStavyIzieb, zobrazitStavIzby) pod rolou ACT-Recepcny (ADR-006); DO-StavIzby mení iba AC-UdrzbaAServis (ADR-005)."
+    decision: "DEC-5, DEC-7, DEC-12: vnútorné volanie medzi komponentmi v AC-HotelovaAplikacia cez approved contract stav-izby (zobrazitStavyIzieb, zobrazitStavIzby) pod rolou ROLE-Recepcny (ADR-006); DO-StavIzby mení iba AC-UdrzbaAServis (ADR-005)."
     status: "approved"
 
   - id: "INT-007"
-    consumer: "ACT-Recepcny"
+    consumer: "ROLE-Recepcny"
     provider: "AC-RecepciaARezervacie"
     uses_application_service: "AS-VyhladavanieRezervacii"
     information: ["DO-ZaznamRezervacie", "DO-ProfilHosta"]
@@ -72,4 +72,26 @@ interactions:
     communication_style: "synchronous"
     requirements: ["R-KomplexneVyhladavacieMoznosti"]
     decision: "DEC-7 (A, rozhodnutie D-6): synchronous HTTP REST cez AI-RecepcneRozhranie (AU: AS-VyhladavanieRezervacii je pripojená na Recepčné rozhranie)."
+    status: "approved"
+
+  - id: "INT-008"
+    consumer: "ROLE-HotelovyManazer"
+    provider: "AC-ManazmentACenotvorba"
+    uses_application_service: "AS-SpravaCennikovAOptimalizaciaCien"
+    information: ["DO-CennikATarify"]
+    purpose: "zoznam, zobrazenie, vytvorenie, úprava, zmazanie, aktivácia a deaktivácia cenníkov (DEC-5)"
+    communication_style: "synchronous"
+    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+    decision: "DEC-3, DEC-13: synchronous HTTP REST cez AI-RecepcneRozhranie; cenníky mení iba AC-ManazmentACenotvorba."
+    status: "approved"
+
+  - id: "INT-009"
+    consumer: "ROLE-UctovnikFinancnyPracovnik"
+    provider: "AC-ManazmentACenotvorba"
+    uses_application_service: "AS-SpravaCennikovAOptimalizaciaCien"
+    information: ["DO-CennikATarify"]
+    purpose: "čítanie zoznamu a detailu cenníkov (iba čítanie, DEC-8)"
+    communication_style: "synchronous"
+    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+    decision: "DEC-3, DEC-8, DEC-13: synchronous HTTP REST cez AI-RecepcneRozhranie."
     status: "approved"
