@@ -5,16 +5,25 @@ import os
 import sys
 import threading
 import unittest
+from datetime import date, datetime, timezone
 from typing import NamedTuple
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 
+from evidencia_spotreby.sluzby import SpotrebaSluzba  # noqa: E402
+from evidencia_spotreby.uloziste import (KonzumnyListok, PametoveUlozisteSpotreby,  # noqa: E402
+                                         UlozisteSpotrebyNedostupne)
+from fakturacia_a_uctovnictvo.sluzby import FakturaciaSluzba  # noqa: E402
+from fakturacia_a_uctovnictvo.uloziste import (PametoveUlozisteFaktur,  # noqa: E402
+                                               UlozisteFakturNedostupne)
 from hotelova_aplikacia.recepcne_rozhranie import RecepcneRozhranie, vytvor_server  # noqa: E402
-from hotelova_aplikacia.vnutorne_volania import StavIzbyOdUdrzby  # noqa: E402
+from hotelova_aplikacia.vnutorne_volania import (CennikyPreFakturaciu, RezervaciaPreFakturaciu,  # noqa: E402
+                                                 SpotrebaPreFakturaciu, StavIzbyOdUdrzby)
 from manazment_a_cenotvorba.sluzby import SpravaCennikovSluzba  # noqa: E402
 from manazment_a_cenotvorba.uloziste import (PametoveUlozisteCennikov,  # noqa: E402
                                              UlozisteCennikovNedostupne)
 from recepcia_a_rezervacie.domena import Rezervacia  # noqa: E402
+from recepcia_a_rezervacie.pre_fakturaciu import RezervaciaPreFakturaciuSluzba  # noqa: E402
 from recepcia_a_rezervacie.sluzby import KalendarObsadenostiSluzba  # noqa: E402
 from recepcia_a_rezervacie.uloziste import (PametoveUlozisteProfilovHosta,  # noqa: E402
                                             PametoveUlozisteRezervacii,
@@ -32,6 +41,7 @@ ZAKLAD_IZIEB = "/stavy-izieb"
 ZAKLAD_OBSADENOSTI = "/obsadenosti-izieb"
 ZAKLAD_REZERVACII = "/rezervacie"
 ZAKLAD_CENNIKOV = "/cenniky"
+ZAKLAD_FAKTUR = "/faktury"
 MANAZER = "ROLE-HotelovyManazer"
 UCTOVNIK = "ROLE-UctovnikFinancnyPracovnik"
 
@@ -135,6 +145,41 @@ class NespolahliveUlozisteCennikov(PametoveUlozisteCennikov):
         super().zmazat(id_cennika, kontrola)
 
 
+class NespolahliveUlozisteSpotreby(PametoveUlozisteSpotreby):
+    """Simuluje dočasnú nedostupnosť zdroja spotreby (QR-017)."""
+    nedostupne = False
+
+    def pre_rezervaciu(self, id_rezervacie):
+        if self.nedostupne:
+            raise UlozisteSpotrebyNedostupne()
+        return super().pre_rezervaciu(id_rezervacie)
+
+
+class NespolahliveUlozisteFaktur(PametoveUlozisteFaktur):
+    """Simuluje dočasnú nedostupnosť fakturácie (QR-017)."""
+    nedostupne = False
+
+    def _kontrola(self):
+        if self.nedostupne:
+            raise UlozisteFakturNedostupne()
+
+    def over_ze_neexistuje(self, id_rezervacie):
+        self._kontrola()
+        super().over_ze_neexistuje(id_rezervacie)
+
+    def vystavit(self, id_rezervacie, hodiny, zostav):
+        self._kontrola()
+        return super().vystavit(id_rezervacie, hodiny, zostav)
+
+    def najst(self, cislo_faktury):
+        self._kontrola()
+        return super().najst(cislo_faktury)
+
+    def zoznam(self):
+        self._kontrola()
+        return super().zoznam()
+
+
 class Vysledok(NamedTuple):
     status: int
     typ: str
@@ -148,6 +193,16 @@ class ProstredieTestCase(unittest.TestCase):
         self.uloziste_rezervacii = NespolahliveUlozisteRezervacii()
         self.uloziste_profilov = PametoveUlozisteProfilovHosta()
         self.uloziste_cennikov = NespolahliveUlozisteCennikov()
+        self.uloziste_spotreby = NespolahliveUlozisteSpotreby()
+        self.uloziste_faktur = NespolahliveUlozisteFaktur()
+        self.teraz = datetime(2026, 12, 13, 12, 0, tzinfo=timezone.utc)
+        sprava_cennikov = SpravaCennikovSluzba(self.uloziste_cennikov)
+        fakturacia = FakturaciaSluzba(
+            self.uloziste_faktur,
+            RezervaciaPreFakturaciu(RezervaciaPreFakturaciuSluzba(self.uloziste_rezervacii, self.uloziste_profilov)),
+            CennikyPreFakturaciu(sprava_cennikov),
+            SpotrebaPreFakturaciu(SpotrebaSluzba(self.uloziste_spotreby)),
+            hodiny=lambda: self.teraz)
         stav_izieb = RealTimeStavIzbiebSluzba(self.uloziste_izieb)
         rozhranie = RecepcneRozhranie(ServisneTicketySluzba(self.uloziste),
                                       SpravaUlohAPoziadaviekUdrzbySluzba(self.uloziste),
@@ -156,7 +211,7 @@ class ProstredieTestCase(unittest.TestCase):
                                                                 StavIzbyOdUdrzby(stav_izieb)),
                                       VyhladavanieRezervaciiSluzba(self.uloziste_rezervacii,
                                                                    self.uloziste_profilov),
-                                      SpravaCennikovSluzba(self.uloziste_cennikov))
+                                      sprava_cennikov, fakturacia)
         self.server = vytvor_server(rozhranie)
         self.port = self.server.server_address[1]
         self.vlakno = threading.Thread(target=self.server.serve_forever, daemon=True)
@@ -283,8 +338,40 @@ class CennikTestCase(ProstredieTestCase):
         return self.volaj("POST", f"{ZAKLAD_CENNIKOV}/{id_cennika}/deaktivacie", rola)
 
 
+class FakturaTestCase(CennikTestCase):
+    """Pomocníci pre fakturáciu (R-AutomatickeVystavovanieFaktur). Čas vystavenia určuje self.teraz."""
+
+    def odhlasena(self, id_rezervacie="R1", od=date(2026, 6, 10), do=date(2026, 6, 12), typ="dvojlôžková",
+                  stav="Odhlasena", meno="Jana Nováková"):
+        id_hosta = f"PROFIL-{id_rezervacie}"
+        if meno is not None:
+            self.uloziste_profilov.pridat(id_hosta, meno)
+        self.uloziste_rezervacii.pridat(Rezervacia(id_rezervacie, "101", od, do, id_hosta, stav, typ_izby=typ))
+        return id_rezervacie
+
+    def aktivny_cennik(self, od="2026-01-01", do="2026-12-31", cena=80, typ="dvojlôžková"):
+        return self.novy_cennik(aktivny=True, od=od, do=do, polozky=[{"typIzby": typ, "cenaZaNoc": cena}])
+
+    def spotreba(self, id_rezervacie="R1", nazov="Obed", mnozstvo=2, cena=12.5):
+        self.uloziste_spotreby.pridat(KonzumnyListok(id_rezervacie, nazov, mnozstvo, cena))
+
+    def vystav(self, id_rezervacie="R1", rola=UCTOVNIK, telo=None):
+        return self.volaj("POST", ZAKLAD_FAKTUR, rola,
+                          {"idRezervacie": id_rezervacie} if telo is None else telo)
+
+    def vystavena(self, id_rezervacie="R1"):
+        v = self.vystav(id_rezervacie)
+        self.assertEqual(v.status, 201, v.telo)
+        return v.telo
+
+    def faktury(self, rola=UCTOVNIK):
+        return self.volaj("GET", ZAKLAD_FAKTUR, rola)
+
+    def faktura(self, cislo, rola=UCTOVNIK):
+        return self.volaj("GET", f"{ZAKLAD_FAKTUR}/{cislo}", rola)
+
+
 def den(cislo):
-    from datetime import date
     return date(2026, 12, cislo)
 
 

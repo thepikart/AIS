@@ -8,7 +8,8 @@ import unittest
 import podpora  # noqa: F401
 
 SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src")
-LOKALNE = {"udrzba_a_servis", "hotelova_aplikacia", "recepcia_a_rezervacie", "manazment_a_cenotvorba"}
+LOKALNE = {"udrzba_a_servis", "hotelova_aplikacia", "recepcia_a_rezervacie", "manazment_a_cenotvorba",
+           "fakturacia_a_uctovnictvo", "evidencia_spotreby"}
 
 
 def importy(balik):
@@ -46,6 +47,25 @@ class HraniceTest(unittest.TestCase):
             for subor, modul, uroven in importy(balik):
                 with self.subTest(subor=subor, modul=modul):
                     self.assertNotEqual(modul, "manazment_a_cenotvorba")
+
+    def test_fakturacia_cita_iba_cez_porty(self):
+        # ADR-007: porty sú vo fakturácii, adaptéry v AC-HotelovaAplikacia.
+        for subor, modul, uroven in importy("fakturacia_a_uctovnictvo"):
+            if uroven == 0:
+                with self.subTest(subor=subor, modul=modul):
+                    self.assertNotIn(modul, LOKALNE)
+
+    def test_evidencia_spotreby_nema_zavislosti(self):
+        for subor, modul, uroven in importy("evidencia_spotreby"):
+            if uroven == 0:
+                with self.subTest(subor=subor, modul=modul):
+                    self.assertNotIn(modul, LOKALNE)
+
+    def test_nove_komponenty_pouziva_iba_hotelova_aplikacia(self):
+        for balik in ("udrzba_a_servis", "recepcia_a_rezervacie", "manazment_a_cenotvorba"):
+            for subor, modul, uroven in importy(balik):
+                with self.subTest(subor=subor, modul=modul):
+                    self.assertNotIn(modul, {"fakturacia_a_uctovnictvo", "evidencia_spotreby"})
 
     def test_iba_standardna_kniznica(self):
         for balik in LOKALNE:
