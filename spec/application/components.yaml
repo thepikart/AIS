@@ -110,7 +110,7 @@ application_components:
       - "AS-SpravaSpotreby"
     owns_data_objects:
       - "DO-UctovnyDoklad"   # DEC-9; AST zobrazuje iba Access
-    allowed_dependencies:    # iba čítanie; čakajú na prijatie ADR-007
+    allowed_dependencies:    # iba čítanie; ADR-007 (Accepted)
       - "AC-ManazmentACenotvorba"
       - "AC-RecepciaARezervacie"
       - "AC-EvidenciaSpotreby"
@@ -121,7 +121,7 @@ application_components:
       - "TU: je vnorený v AC-HotelovaAplikacia."
       - "ACO: AC-HotelovaAplikacia má k nemu Flow; skladá sa z neho AC-PlatobnyTerminal."
       - "AST: pristupuje k DO-UctovnyDoklad; agreguje ho ACOL-Administrativa."
-    status: "draft"
+    status: "approved"
 
   - id: "AC-EvidenciaSpotreby"
     name: "Evidencia Spotreby"
@@ -140,4 +140,4 @@ application_components:
     model_notes:
       - "AST: pristupuje k DO-KonzumnyListok; TU: je vnorený v AC-HotelovaAplikacia."
       - "Model nezobrazuje Realization medzi AC-EvidenciaSpotreby a AS-SpravaSpotreby; priradenie služby je textové rozhodnutie (ADR-007)."
-    status: "draft"
+    status: "approved"

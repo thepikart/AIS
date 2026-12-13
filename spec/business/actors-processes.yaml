@@ -198,4 +198,4 @@ processes:
       - "BPC01: proces číta BO-Rezervacia, číta a zapisuje BO-Faktura a realizuje aj BS-SynchronizaciaSExternymiSystemami (mimo rozsahu)."
       - "BPC04: samostatný element s rovnakým názvom číta BO-Spotreba a zapisuje BO-Faktura; spotreba rezervácie je súčasťou jednej faktúry (DEC-3)."
       - "SR, AU: proces obsluhuje aj AS-ParovaniePlatieb; mimo rozsahu tohto Requirementu."
-    status: "draft"
+    status: "approved"

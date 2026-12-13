@@ -4,7 +4,7 @@ architecture_context:
   prepared_from:
     - "spec/architecture/views/B-01-application-cooperation.png"
     - "spec/architecture/views/B-01-application-structure.png"
-    - "spec/architecture/views/B-01-application-usage.png"
+    - "spec/architecture/views/B-02-application-usage.png"
     - "spec/architecture/views/B-02-business-process-cooperation-01.png"
     - "spec/architecture/views/B-02-business-process-cooperation-02.png"
     - "spec/architecture/views/B-02-business-process-cooperation-03.png"
@@ -28,7 +28,7 @@ views:
   - { code: "BPC02", viewpoint: "Business Process Cooperation - BPC02 Servis a údržba izby", image_path: "spec/architecture/views/B-02-business-process-cooperation-02.png" }
   - { code: "BPC03", viewpoint: "Business Process Cooperation - BPC03 Správa cien", image_path: "spec/architecture/views/B-02-business-process-cooperation-03.png" }
   - { code: "BPC04", viewpoint: "Business Process Cooperation - BPC04 Správa reštauračných služieb", image_path: "spec/architecture/views/B-02-business-process-cooperation-04.png" }
-  - { code: "AU", viewpoint: "Application Usage", image_path: "spec/architecture/views/B-01-application-usage.png" }
+  - { code: "AU", viewpoint: "Application Usage", image_path: "spec/architecture/views/B-02-application-usage.png" }
   - { code: "AST", viewpoint: "Application Structure", image_path: "spec/architecture/views/B-01-application-structure.png" }
   - { code: "ACO", viewpoint: "Application Cooperation", image_path: "spec/architecture/views/B-01-application-cooperation.png" }
   - { code: "SR", viewpoint: "Service Realization", image_path: "spec/architecture/views/B-02-service-realization.png" }
@@ -144,7 +144,7 @@ elements:
   - { id: "BP-CheckOut", name: "Check-out", type: "Business Process", views: [BPC01, SR] }
   - { id: "BP-PrijatieRezervacie", name: "Prijatie rezervácie", type: "Business Process", views: [BPC01, SR] }
   - { id: "BP-SpravaPobytuHosta", name: "Správa pobytu hosťa", type: "Business Process", views: [BPC01, SR, AU] }
-  - { id: "BP-VyuctovanieAFakturacia", name: "Vyúčtovanie a fakturácia", type: "Business Process", views: [BPC01, BPC04, AU, SR], note: "V SR obrázku sa zobrazuje dvakrát (riadok reštaurácie aj riadok pobytu); potvrdiť, že ide o ten istý element." }
+  - { id: "BP-VyuctovanieAFakturacia", name: "Vyúčtovanie a fakturácia", type: "Business Process", views: [BPC01, BPC04, AU, SR] }
   - { id: "BP-AktualizaciaStavuIzby", name: "Aktualizácia stavu izby", type: "Business Process", views: [BPC02, AU, SR] }
   - { id: "BP-RieseniePoziadavky", name: "Riešenie požiadavky", type: "Business Process", views: [BPC02, SR, AU] }
   - { id: "BP-VykonanieUdrzby", name: "Vykonanie údržby", type: "Business Process", views: [BPC02, AU, SR] }
@@ -419,8 +419,8 @@ relationship_notes:
   - { source: "ROLE-Recepcny", type: "Assignment", target: "BP-SpravaPobytuHosta", views: [BPC01, SR] }
   - { source: "BS-SynchronizaciaSExternymiSystemami", type: "Serving", target: "ACT-OTA", views: [BPC01, BPC03, SR] }
   - { source: "BS-SynchronizaciaSExternymiSystemami", type: "Serving", target: "ACT-StatnaSpravaActor", views: [BPC01, SR] }
-  - { source: "BP-VyuctovanieAFakturacia", type: "Access", access: "readwrite", target: "BO-Faktura", views: [BPC01, BPC04, AU] }
-  - { source: "BP-VyuctovanieAFakturacia", type: "Access", access: "read", target: "BO-Rezervacia", views: [BPC01, BPC04, AU] }
+  - { source: "BP-VyuctovanieAFakturacia", type: "Access", access: "readwrite", target: "BO-Faktura", views: [BPC01, AU] }
+  - { source: "BP-VyuctovanieAFakturacia", type: "Access", access: "read", target: "BO-Rezervacia", views: [BPC01] }
   - { source: "BP-VyuctovanieAFakturacia", type: "Realization", target: "BS-FakturaciaAZuctovanie", views: [BPC01, BPC04, SR] }
   - { source: "BP-VyuctovanieAFakturacia", type: "Realization", target: "BS-SynchronizaciaSExternymiSystemami", views: [BPC01, SR] }
   - { source: "BP-VyuctovanieAFakturacia", type: "Triggering", target: "BE-PobytUzavretyAVyuctovany", views: [BPC01, SR] }
@@ -456,15 +456,15 @@ relationship_notes:
   - { source: "BP-ZverejnenieCien", type: "Triggering", target: "BE-NoveCeny", views: [BPC03, SR] }
 
   # ===== BPC04 / SR =====
-  - { source: "BP-EvidenciaSpotreby", type: "Access", acess: "write", target: "BO-Spotreba", views: [BPC04, AU] }
+  - { source: "BP-EvidenciaSpotreby", type: "Access", access: "write", target: "BO-Spotreba", views: [BPC04, AU] }
   - { source: "BP-EvidenciaSpotreby", type: "Realization", target: "BS-SpravaRestauracnychSluzieb", views: [BPC04, SR] }
   - { source: "BP-EvidenciaSpotreby", type: "Triggering", target: "BP-VyuctovanieAFakturacia", views: [BPC04, SR] }
   - { source: "BE-Objednavka", type: "Triggering", target: "BP-EvidenciaSpotreby", views: [BPC04, SR] }
   - { source: "ROLE-ObsluhaRestauracie", type: "Assignment", target: "BP-EvidenciaSpotreby", views: [BPC04, SR] }
   - { source: "ROLE-UctovnikFinancnyPracovnik", type: "Assignment", target: "BP-VyuctovanieAFakturacia", views: [BPC04, SR] }
   - { source: "BP-VyuctovanieAFakturacia", type: "Triggering", target: "BE-SpotrebaVyuctovana", views: [BPC04, SR] }
-  - { source: "BP-VyuctovanieAFakturacia", type: "Access", access: "read", target: "BO-Spotreba", views: [BPC04, AU] }
-  - { source: "BP-VyuctovanieAFakturacia", type: "Access", access: "write", target: "BO-Faktura", views: [BPC04, AU] }
+  - { source: "BP-VyuctovanieAFakturacia", type: "Access", access: "read", target: "BO-Spotreba", views: [BPC04] }
+  - { source: "BP-VyuctovanieAFakturacia", type: "Access", access: "write", target: "BO-Faktura", views: [BPC04] }
 
   # ===== SR only =====
   - { source: "AS-AutomatickaFakturacia", type: "Serving", target: "BP-VyuctovanieAFakturacia", views: [SR] }
@@ -490,12 +490,12 @@ relationship_notes:
   - { source: "GRP-JednotnySystem", type: "Specialization", target: "AS-SpravaCennikovAOptimalizaciaCien", views: [AU], question: "Specialization medzi Grouping a Application Service je nezvyčajná - potvrdiť, či nejde o chybu modelu." }
   - { source: "AC-PlatobnyTerminal", type: "Realization", target: "AI-RozhranieTerminalu", views: [AU] }
   - { source: "AS-ParovaniePlatieb", type: "Association", target: "AI-RozhranieTerminalu", views: [AU] }
-  - { source: "BP-RieseniePoziadavky", type: "Access", target: "BO-ServisnyTicket", views: [AU] }
-  - { source: "BP-RieseniePoziadavky", type: "Access", target: "BO-StavIzby", views: [AU] }
+  - { source: "BP-RieseniePoziadavky", type: "Access", access: "readwrite", target: "BO-ServisnyTicket", views: [AU] }
+  - { source: "BP-RieseniePoziadavky", type: "Access", access: "readwrite", target: "BO-StavIzby", views: [AU] }
   - { source: "BP-RieseniePoziadavky", type: "Triggering", target: "BP-AktualizaciaStavuIzby", views: [AU] }
   - { source: "BP-RieseniePoziadavky", type: "Triggering", target: "BP-VykonanieUdrzby", views: [AU] }
-  - { source: "BP-SpravaPobytuHosta", type: "Access", target: "BO-Rezervacia", views: [AU] }
-  - { source: "BP-SpravaPobytuHosta", type: "Access", target: "BO-StavIzby", views: [AU] }
+  - { source: "BP-SpravaPobytuHosta", type: "Access", access: "readwrite", target: "BO-Rezervacia", views: [AU] }
+  - { source: "BP-SpravaPobytuHosta", type: "Access", access: "read", target: "BO-StavIzby", views: [AU] }
   - { source: "BP-SpravaPobytuHosta", type: "Aggregation", target: "BP-VyuctovanieAFakturacia", views: [AU] }
   - { source: "BP-SpravaPobytuHosta", type: "Triggering", target: "BP-AktualizaciaStavuIzby", views: [AU] }
   - { source: "AS-SpravaRezervaciiACheckIn", type: "Association", target: "AI-RecepcneRozhranie", views: [AU] }
@@ -503,7 +503,7 @@ relationship_notes:
   - { source: "AS-SpravaSpotreby", type: "Association", target: "AI-RozhranieRestauracnehoSystemu", views: [AU] }
   - { source: "AS-SpravaUlohAPoziadaviekUdrzby", type: "Association", target: "AI-RecepcneRozhranie", views: [AU] }
   - { source: "AS-SpravaCennikovAOptimalizaciaCien", type: "Serving", target: "BP-TvorbaCennika", views: [AU] }
-  - { source: "BP-TvorbaCennika", type: "Access", target: "BO-Cennik", views: [AU] }
+  - { source: "BP-TvorbaCennika", type: "Access", access: "readwrite", target: "BO-Cennik", views: [AU] }
   - { source: "AS-VyhladavanieRezervacii", type: "Association", target: "AI-RecepcneRozhranie", views: [AU] }
   - { source: "AS-VyhladavanieRezervacii", type: "Serving", target: "BP-SpravaPobytuHosta", views: [AU] }
 

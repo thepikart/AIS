@@ -198,3 +198,13 @@ Reštauračná spotreba priradená k rezervácii, ktorá sa účtuje na faktúre
 Záznam o jednej položke spotreby: názov, množstvo a jednotková cena pre rezerváciu.
 - IDs: DO-KonzumnyListok
 - Nepoužívať ako synonymum: faktúra
+
+## Noc
+Každý deň od prvého po posledný deň rezervácie vrátane; účtuje sa ako jedna noc.
+- IDs: DO-ZaznamRezervacie, BR-035
+- Nepoužívať ako synonymum: skutočný počet dní od check-inu po check-out
+
+## Položka faktúry
+Riadok ubytovania alebo spotreby so sumou na faktúre.
+- IDs: DO-UctovnyDoklad, BR-042
+- Nepoužívať ako synonymum: tarifa, konzumný lístok

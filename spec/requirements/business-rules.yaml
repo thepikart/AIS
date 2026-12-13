@@ -339,3 +339,113 @@ business_rules:
     requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
     scenarios: ["SC-126"]
     status: "approved"
+
+  - id: "BR-034"
+    title: "Kedy vzniká faktúra"
+    type: "invariant"
+    statement: >
+      Faktúra vzniká iba na vyžiadanie účtovníka pre existujúcu rezerváciu v stave Odhlasena. Na rezerváciu je najviac jedna faktúra, aj pri súbežných pokusoch. Check-out faktúru nevystavuje (DEC-2, DEC-7).
+    owner: "ROLE-UctovnikFinancnyPracovnik"
+    requirements: ["R-AutomatickeVystavovanieFaktur"]
+    scenarios: ["SC-137", "SC-138", "SC-139", "SC-140", "SC-142"]
+    status: "approved"
+
+  - id: "BR-035"
+    title: "Ocenenie nocí"
+    type: "rule"
+    statement: >
+      Noci sú všetky dni od od po do vrátane. Každá noc sa ocení tarifou pre typ izby rezervácie z cenníka v stave Aktivny v čase vystavenia, ktorý ju pokrýva; typ izby sa porovnáva ako v BR-026 (DEC-5).
+    owner: "ROLE-UctovnikFinancnyPracovnik"
+    requirements: ["R-AutomatickeVystavovanieFaktur"]
+    scenarios: ["SC-128", "SC-130", "SC-131", "SC-132", "SC-134"]
+    status: "approved"
+
+  - id: "BR-036"
+    title: "Chýbajúci údaj"
+    type: "rule"
+    statement: >
+      Ak chýba cena pre niektorú noc, typ izby alebo iný potrebný údaj, faktúra nevznikne ani sčasti a actor dostane informáciu, čo chýba (DEC-6).
+    owner: "ROLE-UctovnikFinancnyPracovnik"
+    requirements: ["R-AutomatickeVystavovanieFaktur"]
+    scenarios: ["SC-133", "SC-134", "SC-135", "SC-136"]
+    status: "approved"
+
+  - id: "BR-037"
+    title: "Obsah faktúry"
+    type: "rule"
+    statement: >
+      Faktúra obsahuje číslo, čas vystavenia, idRezervacie, meno hosťa, izbu, od, do, položky ubytovania, všetky položky spotreby rezervácie s cenami z konzumných lístkov a sumu spolu v EUR bez rozpisu DPH. Chýbajúca spotreba nie je chyba (DEC-3, DEC-4, DEC-5).
+    owner: "ROLE-UctovnikFinancnyPracovnik"
+    requirements: ["R-AutomatickeVystavovanieFaktur"]
+    scenarios: ["SC-128", "SC-129"]
+    status: "approved"
+
+  - id: "BR-038"
+    title: "Nemennosť faktúry"
+    type: "invariant"
+    statement: >
+      Vystavená faktúra sa nemení, nemaže ani nestornuje; neskoršie zmeny cenníka, rezervácie alebo spotreby ju neovplyvnia. Vystavenie nemení žiadne zdrojové údaje (DEC-7).
+    owner: "ROLE-UctovnikFinancnyPracovnik"
+    requirements: ["R-AutomatickeVystavovanieFaktur"]
+    scenarios: ["SC-141"]
+    status: "approved"
+
+  - id: "BR-039"
+    title: "Oprávnenia k faktúram"
+    type: "rule"
+    statement: >
+      Faktúry vystavuje a číta iba ROLE-UctovnikFinancnyPracovnik. Pri faktúre sa uchováva rola actora a čas vystavenia (DEC-8).
+    owner: "ROLE-UctovnikFinancnyPracovnik"
+    requirements: ["R-AutomatickeVystavovanieFaktur"]
+    scenarios: ["SC-145"]
+    status: "approved"
+
+  - id: "BR-040"
+    title: "Číslo faktúry"
+    type: "invariant"
+    statement: >
+      Číslo faktúry je RRRR-NNNN: rok podľa vystavene_kedy v UTC a poradie v rámci roka od 0001; je jedinečné. Rad nemá medzery; neúspešný pokus číslo nespotrebuje (DEC-13, DEC-18).
+    owner: "ROLE-UctovnikFinancnyPracovnik"
+    requirements: ["R-AutomatickeVystavovanieFaktur"]
+    scenarios: ["SC-148", "SC-149"]
+    status: "approved"
+
+  - id: "BR-041"
+    title: "Platnosť konzumného lístka"
+    type: "rule"
+    statement: >
+      Konzumný lístok je platný, ak má neprázdny názov, množstvo ako celé číslo > 0 a jednotkovú cenu > 0 s najviac 2 desatinnými miestami. Neplatný lístok zabráni vystaveniu faktúry (DEC-14).
+    owner: "ROLE-UctovnikFinancnyPracovnik"
+    requirements: ["R-AutomatickeVystavovanieFaktur"]
+    scenarios: ["SC-150"]
+    status: "approved"
+
+  - id: "BR-042"
+    title: "Položky faktúry"
+    type: "rule"
+    statement: >
+      Noci s rovnakou cenou za noc tvoria jednu položku ubytovania. Každý konzumný lístok tvorí samostatnú položku spotreby (DEC-14).
+    owner: "ROLE-UctovnikFinancnyPracovnik"
+    requirements: ["R-AutomatickeVystavovanieFaktur"]
+    scenarios: ["SC-151"]
+    status: "approved"
+
+  - id: "BR-043"
+    title: "Čítanie faktúr"
+    type: "rule"
+    statement: >
+      Čítanie faktúr je zoznam všetkých faktúr so všetkými údajmi, bez filtra a limitu, zoradený podľa času vystavenia a potom čísla, a detail podľa čísla faktúry (DEC-12).
+    owner: "ROLE-UctovnikFinancnyPracovnik"
+    requirements: ["R-AutomatickeVystavovanieFaktur"]
+    scenarios: ["SC-152", "SC-153"]
+    status: "approved"
+
+  - id: "BR-044"
+    title: "Poradie kontrol a chyby fakturácie"
+    type: "rule"
+    statement: >
+      Kontroly sa vyhodnocujú v poradí 401, 403, 400, 404 (neznáma rezervácia alebo faktúra), 409 (rezervácia nie je Odhlasena, faktúra existuje, údaj chýba alebo je neplatný; s rozlíšeným dôvodom); nedostupnosť služby alebo zdroja je 503 (DEC-15).
+    owner: "ROLE-UctovnikFinancnyPracovnik"
+    requirements: ["R-AutomatickeVystavovanieFaktur"]
+    scenarios: ["SC-154", "SC-155"]
+    status: "approved"

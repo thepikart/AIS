@@ -148,3 +148,33 @@ quality_requirements:
     owner: "AC-ManazmentACenotvorba"
     requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
     status: "approved"
+
+  - id: "QR-015"
+    category: "security"
+    statement: >
+      Iba autentifikovaný používateľ AC-HotelovaAplikacia s rolou ROLE-UctovnikFinancnyPracovnik (contract-design-profile.yaml: X-Role, chýbajúca rola 401, rola bez oprávnenia 403).
+    measure: "Akcia bez prihlásenia alebo bez oprávnenia sa nevykoná a actor dostane informáciu."
+    scenarios: ["SC-146", "SC-147"]
+    owner: "AC-FakturaciaAUctovnictvo"
+    requirements: ["R-AutomatickeVystavovanieFaktur"]
+    status: "approved"
+
+  - id: "QR-016"
+    category: "privacy"
+    statement: >
+      Z DO-ProfilHosta sa na faktúre uchováva a poskytuje iba meno hosťa, iba oprávnenej role. Čítanie faktúr sa nezaznamenáva; doba uchovávania je mimo rozsahu (DEC-17).
+    measure: "Faktúra obsahuje meno hosťa a žiadny ďalší údaj z profilu hosťa."
+    scenarios: ["SC-145", "SC-146"]
+    owner: "AC-FakturaciaAUctovnictvo"
+    requirements: ["R-AutomatickeVystavovanieFaktur"]
+    status: "approved"
+
+  - id: "QR-017"
+    category: "reliability"
+    statement: >
+      Pri nedostupnosti služby alebo zdroja údajov faktúra nevznikne, zobrazí sa chyba a actor akciu zopakuje ručne; bez automatického retry, push a idempotency key (QR-001).
+    measure: "Pri zlyhaní volania INT-010 až INT-013 sa zobrazí chybová hláška a faktúra nevznikne."
+    scenarios: ["SC-143", "SC-144"]
+    owner: "AC-FakturaciaAUctovnictvo"
+    requirements: ["R-AutomatickeVystavovanieFaktur"]
+    status: "approved"

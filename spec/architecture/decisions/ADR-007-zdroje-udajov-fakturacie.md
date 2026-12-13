@@ -1,7 +1,7 @@
 # ADR-007 Zdroje údajov pre fakturáciu a modul Evidencia Spotreby
 
 ## Status
-Proposed
+Accepted
 
 ## Context
 R-AutomatickeVystavovanieFaktur (DEC-3, DEC-5, DEC-9) vyžaduje, aby AC-FakturaciaAUctovnictvo pri vystavení faktúry čítal cenníky, rezerváciu s menom hosťa a reštauračnú spotrebu. Tieto údaje vlastnia tri iné komponenty. Application Cooperation ani Application Structure view tieto závislosti nezobrazujú.

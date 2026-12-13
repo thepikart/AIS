@@ -105,7 +105,7 @@ interactions:
     communication_style: "synchronous"
     requirements: ["R-AutomatickeVystavovanieFaktur"]
     decision: "DEC-10: synchronous HTTP REST cez AI-RecepcneRozhranie."
-    status: "draft"
+    status: "approved"
 
   - id: "INT-011"
     consumer: "AC-FakturaciaAUctovnictvo"
@@ -115,8 +115,8 @@ interactions:
     purpose: "čítanie aktívnych cenníkov cez existujúci approved contract sprava-cennikov pod rolou ROLE-UctovnikFinancnyPracovnik"
     communication_style: "synchronous"
     requirements: ["R-AutomatickeVystavovanieFaktur"]
-    decision: "DEC-9, ADR-007 (Proposed): vnútorné volanie medzi komponentmi v AC-HotelovaAplikacia, iba čítanie."
-    status: "draft"
+    decision: "DEC-9, ADR-007 (Accepted): vnútorné volanie medzi komponentmi v AC-HotelovaAplikacia, iba čítanie."
+    status: "approved"
 
   - id: "INT-012"
     consumer: "AC-FakturaciaAUctovnictvo"
@@ -126,8 +126,8 @@ interactions:
     purpose: "čítanie jednej rezervácie a mena hosťa"
     communication_style: "synchronous"
     requirements: ["R-AutomatickeVystavovanieFaktur"]
-    decision: "DEC-9, ADR-007 (Proposed): vnútorné volanie medzi komponentmi v AC-HotelovaAplikacia, iba čítanie."
-    status: "draft"
+    decision: "DEC-9, ADR-007 (Accepted): vnútorné volanie medzi komponentmi v AC-HotelovaAplikacia, iba čítanie."
+    status: "approved"
 
   - id: "INT-013"
     consumer: "AC-FakturaciaAUctovnictvo"
@@ -137,5 +137,5 @@ interactions:
     purpose: "čítanie konzumných lístkov jednej rezervácie"
     communication_style: "synchronous"
     requirements: ["R-AutomatickeVystavovanieFaktur"]
-    decision: "DEC-9, ADR-007 (Proposed): vnútorné volanie medzi komponentmi v AC-HotelovaAplikacia, iba čítanie."
-    status: "draft"
+    decision: "DEC-9, ADR-007 (Accepted): vnútorné volanie medzi komponentmi v AC-HotelovaAplikacia, iba čítanie."
+    status: "approved"
