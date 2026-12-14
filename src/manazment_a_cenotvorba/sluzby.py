@@ -6,8 +6,13 @@ import uuid
 from dataclasses import replace
 from datetime import datetime, timezone
 
+from .uloziste import UlozisteCennikovNedostupne
 from .domena import (AKTIVNY, KONCEPT, ROLA_MANAZER, ROLA_UCTOVNIK, Cennik, NeopravnenyPristup, over_udaje,
                      vyzaduj_bez_prekrytia, vyzaduj_stav)
+
+
+class ZdrojNedostupny(Exception):
+    """Cenníky sa nedajú prečítať (ota-zdroje, INT-018, 503)."""
 
 
 class SpravaCennikovSluzba:
@@ -32,7 +37,11 @@ class SpravaCennikovSluzba:
     def aktivne_cenniky(self):
         """precitatAktivneCenniky (INT-018): iba čítanie bez roly; volá ho iba AC-IntegracnaBrana (BR-059).
         Vracia iba názov, obdobie a tarify; aktívne cenníky sa neprekrývajú, preto stačí poradie podľa od."""
-        return sorted((c.udaje for c in self._uloziste.zoznam() if c.stav == AKTIVNY), key=lambda u: u.od)
+        try:
+            cenniky = self._uloziste.zoznam()
+        except UlozisteCennikovNedostupne as e:
+            raise ZdrojNedostupny() from e
+        return sorted((c.udaje for c in cenniky if c.stav == AKTIVNY), key=lambda u: u.od)
 
     def zobrazit(self, rola, id_cennika):
         self._smie_citat(rola)

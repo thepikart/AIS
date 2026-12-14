@@ -311,7 +311,7 @@ requirements:
     priority: "must"
     status: "approved"
     realized_by: ["AS-RESTAPISluzba"]
-    acceptance_scenarios: ["SC-180", "SC-181", "SC-182", "SC-183", "SC-184", "SC-185", "SC-186", "SC-187", "SC-188", "SC-189", "SC-190", "SC-191", "SC-192", "SC-193", "SC-194", "SC-195", "SC-196", "SC-197", "SC-198", "SC-199", "SC-200", "SC-201", "SC-202", "SC-203", "SC-204", "SC-205", "SC-206", "SC-207", "SC-208", "SC-209", "SC-210", "SC-211", "SC-212", "SC-213"]
+    acceptance_scenarios: ["SC-180", "SC-181", "SC-182", "SC-183", "SC-184", "SC-185", "SC-186", "SC-187", "SC-188", "SC-189", "SC-190", "SC-191", "SC-192", "SC-193", "SC-194", "SC-195", "SC-196", "SC-197", "SC-198", "SC-199", "SC-200", "SC-201", "SC-202", "SC-203", "SC-204", "SC-205", "SC-206", "SC-207", "SC-208", "SC-209", "SC-210", "SC-211", "SC-212", "SC-213", "SC-214", "SC-215", "SC-216", "SC-217", "SC-218"]
     decisions:
       - "DEC-1 (model): AS-RESTAPISluzba realizuje Requirement (REQ) a poskytuje ju AC-IntegracnaBrana (REQ, SC); v SR obsluhuje BP-PrijatieRezervacie."
       - "DEC-2: Owner je ROLE-Recepcny, priorita must."
@@ -338,6 +338,8 @@ requirements:
       - "DEC-23: Deň prijatia sa určuje v UTC."
       - "DEC-24: Rezervácie vytvárajú OTA kanály cez REST API a recepčný cez recepčné rozhranie; hosť do systému prístup nemá. Zadanie rezervácie recepčným je samostatná zmena v rámci R-InteraktivnyKalendarObsadenosti (AS-SpravaRezervaciiACheckIn); pravidlo o neprekrývaní (BR-056) má platiť pre oba zdroje."
       - "DEC-25: API kľúče sa nastavujú konfiguráciou pri spustení a neukladajú sa do repozitára; správa kľúčov nie je funkciou systému."
+      - "DEC-26: API kľúč sa overí pred čítaním tela požiadavky; telo väčšie ako 16 KB (16 384 bajtov) sa zamietne (400); požiadavka, ktorá sa nedokončí do 10 sekúnd, sa ukončí (QR-021)."
+      - "DEC-27: Pobyt z objednávky OTA má najviac 90 dní vrátane prvého aj posledného; dlhší sa zamietne (400) (BR-055). Zmena contractu na 0.2.0."
     scope_notes:
       - "Zadanie rezervácie recepčným nie je súčasťou tejto zmeny (DEC-24)."
       - "E-faktúry a štátny portál (R-PrepojenieSoStatnymPortalomEFaktur), bankové výpisy (R-IntegraciaBankovychVypisov) a monitoring (R-CentralizovanyMonitorovaciATicketSystem) sú mimo rozsahu."

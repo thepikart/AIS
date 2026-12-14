@@ -554,10 +554,10 @@ business_rules:
     title: "Vznik rezervácie z OTA objednávky"
     type: "rule"
     statement: >
-      Z objednávky s číslom objednávky, izbou, typom izby, dátumami od a do (do nie je skorší ako od) a menom hosťa vznikne rezervácia v stave Rezervovana. Číslo objednávky a typ izby majú najviac 100 znakov, meno hosťa najviac 200 a izba najviac 10; od nie je skorší ako deň prijatia. Ak údaj chýba alebo je neplatný, rezervácia nevznikne (400). Pred kontrolami sa orežú medzery na okrajoch všetkých textov; údaj prázdny po orezaní je neplatný a dĺžky sa merajú po orezaní. Deň prijatia sa určuje v UTC. Každá nová rezervácia vytvorí nový profil hosťa. Existencia izby ani typ izby voči cenníkom sa neoverujú. Stav izby VUdrzbe vzniku nebráni (DEC-5, DEC-16 až DEC-19, DEC-21 až DEC-23).
+      Z objednávky s číslom objednávky, izbou, typom izby, dátumami od a do (do nie je skorší ako od) a menom hosťa vznikne rezervácia v stave Rezervovana. Číslo objednávky a typ izby majú najviac 100 znakov, meno hosťa najviac 200 a izba najviac 10; od nie je skorší ako deň prijatia. Ak údaj chýba alebo je neplatný, rezervácia nevznikne (400). Pred kontrolami sa orežú medzery na okrajoch všetkých textov; údaj prázdny po orezaní je neplatný a dĺžky sa merajú po orezaní. Deň prijatia sa určuje v UTC. Pobyt má najviac 90 dní vrátane prvého aj posledného (DEC-27). Každá nová rezervácia vytvorí nový profil hosťa. Existencia izby ani typ izby voči cenníkom sa neoverujú. Stav izby VUdrzbe vzniku nebráni (DEC-5, DEC-16 až DEC-19, DEC-21 až DEC-23).
     owner: "ROLE-Recepcny"
     requirements: ["R-RESTAPIRozhranie"]
-    scenarios: ["SC-180", "SC-181", "SC-183", "SC-184", "SC-188", "SC-207", "SC-208", "SC-211", "SC-212", "SC-213"]
+    scenarios: ["SC-180", "SC-181", "SC-183", "SC-184", "SC-188", "SC-207", "SC-208", "SC-211", "SC-212", "SC-213", "SC-214", "SC-215"]
     status: "approved"
 
   - id: "BR-056"
@@ -587,7 +587,7 @@ business_rules:
       Kontroly sa vyhodnocujú v poradí 401, 400, 409; kontrola začiatku v minulosti sa vykoná až po rozpoznaní opakovaného doručenia (BR-057); pri nedostupnosti je odpoveď 503 a nič sa neuloží (DEC-7, DEC-19).
     owner: "ROLE-Recepcny"
     requirements: ["R-RESTAPIRozhranie"]
-    scenarios: ["SC-190", "SC-191", "SC-195", "SC-196"]
+    scenarios: ["SC-190", "SC-191", "SC-195", "SC-196", "SC-217"]
     status: "approved"
 
   - id: "BR-059"

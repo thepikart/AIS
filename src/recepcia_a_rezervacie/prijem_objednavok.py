@@ -15,11 +15,16 @@ from .uloziste import UlozisteRezervaciiNedostupne
 # Polia DO-ExternaObjednavka; pri textoch najväčšia dĺžka po orezaní (DEC-16).
 LIMITY = {"cisloObjednavky": 100, "izba": 10, "typIzby": 100, "menoHosta": 200}
 POLIA = tuple(LIMITY) + ("od", "do")
+MAX_DNI_POBYTU = 90     # vrátane prvého aj posledného dňa (DEC-27)
 _DATUM = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 
 
 class NeplatnaObjednavka(Exception):
     pass
+
+
+class ZdrojNedostupny(Exception):
+    """Úložisko rezervácií alebo profilov je nedostupné (ota-zdroje, 503)."""
 
 
 class KonfliktObjednavky(Exception):
@@ -76,6 +81,8 @@ def _over(data) -> _Objednavka:
                     _datum(data, "od"), _datum(data, "do"), _text(data, "menoHosta"))
     if o.do < o.od:
         raise NeplatnaObjednavka("Dátum do nesmie byť skorší ako od.")
+    if (o.do - o.od).days + 1 > MAX_DNI_POBYTU:
+        raise NeplatnaObjednavka(f"Pobyt môže mať najviac {MAX_DNI_POBYTU} dní.")
     return o
 
 
@@ -108,11 +115,14 @@ class PrijemObjednavokSluzba:
             try:
                 self._profily.pridat(id_hosta, o.meno)   # nový profil pre každú rezerváciu (DEC-22)
             except Exception as e:                       # bez profilu nevznikne ani rezervácia
-                raise UlozisteRezervaciiNedostupne() from e
+                raise ZdrojNedostupny() from e
             nova.append(r)
             return r
 
-        r = self._uloziste.prijat(rozhodni)
+        try:
+            r = self._uloziste.prijat(rozhodni)
+        except UlozisteRezervaciiNedostupne as e:
+            raise ZdrojNedostupny() from e
         return PrijataObjednavka(r.id_rezervacie, r.stav, bool(nova))
 
     def _rovnaky_obsah(self, r, o) -> bool:
@@ -120,8 +130,8 @@ class PrijemObjednavokSluzba:
         try:
             meno = self._profily.meno(r.host)
         except Exception as e:
-            raise UlozisteRezervaciiNedostupne() from e
+            raise ZdrojNedostupny() from e
         if meno is None:
-            raise UlozisteRezervaciiNedostupne()
+            raise ZdrojNedostupny()
         return ((r.cislo_izby, r.od, r.do, meno) == (o.izba, o.od, o.do, o.meno)
                 and r.typ_izby.casefold() == o.typ_izby.casefold())

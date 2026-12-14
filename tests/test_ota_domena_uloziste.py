@@ -32,7 +32,7 @@ class OtaHraniceTest(OtaTestCase):
 
     def test_konflikt_obsahu_predchadza_kontrole_minulosti(self):
         self.odosli()
-        v = self.odosli(self.objednavka(od="2020-01-01"))
+        v = self.odosli(self.objednavka(od="2026-12-01", do="2026-12-03"))
         self.assertEqual((v.status, v.telo["dovod"]), (409, "RozdielnyObsahObjednavky"))
 
     def test_nedostupny_profil_nic_neulozi(self):

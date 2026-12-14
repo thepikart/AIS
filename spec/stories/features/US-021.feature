@@ -144,3 +144,33 @@ Feature: Odoslanie rezervácie (US-021)
     Given je 10. júna 00:30 UTC
     When OTA kanál odošle objednávku so začiatkom 9. júna
     Then objednávka sa zamietne ako neplatná
+
+  @SC-214 @BR-055
+  Scenario: Pobyt na 90 dní sa prijme
+    When OTA kanál odošle objednávku od 1. januára do 31. marca 2027
+    Then vznikne rezervácia v stave "Rezervovana"
+
+  @SC-215 @BR-055
+  Scenario: Pobyt dlhší ako 90 dní sa zamietne
+    When OTA kanál odošle objednávku od 1. januára do 1. apríla 2027
+    Then objednávka sa zamietne ako neplatná
+    And žiadna rezervácia nevznikne
+
+  @SC-216 @QR-021
+  Scenario: Priveľká objednávka
+    When OTA kanál s platným kľúčom odošle požiadavku väčšiu ako 16 KB
+    Then objednávka sa zamietne ako neplatná
+    And žiadna rezervácia nevznikne
+
+  @SC-217 @QR-021 @BR-058
+  Scenario: Obsah požiadavky bez platného kľúča sa nespracúva
+    Given volajúci nepredloží platný kľúč
+    When začne posielať veľkú požiadavku
+    Then je hneď zamietnutý ako neoprávnený
+
+  @SC-218 @QR-021
+  Scenario: Nedokončená požiadavka
+    Given OTA kanál začal posielať objednávku a nedokončil ju
+    When uplynie 10 sekúnd
+    Then spojenie sa ukončí
+    And žiadna rezervácia nevznikne

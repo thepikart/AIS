@@ -139,7 +139,7 @@ application_components:
     responsibility: >
       Pre R-IntegraciaBankovychVypisov číta bankové transakcie z bankového systému a odovzdáva
       ich fakturácii cez jej port (INT-015). Dáta nevlastní ani neukladá. Ostatné zodpovednosti
-      brány z modelu (e-faktúry, OTA) táto zmena nešpecifikuje.
+      brány: e-faktúry zatiaľ nie sú špecifikované, OTA opisuje R-RESTAPIRozhranie nižšie.
       R-RESTAPIRozhranie: poskytuje AS-RESTAPISluzba pre externé rozhrania;
       prijíma objednávky OTA kanálov a odovzdáva ich AC-RecepciaARezervacie a sprístupňuje im
       aktívne cenníky z AC-ManazmentACenotvorba. Overuje API kľúč. Nič neukladá.

@@ -1,13 +1,13 @@
 contract_mapping:
   contract: "spec/contracts/approved/ota-rozhranie.openapi.yaml"
   internal_contract: "spec/contracts/approved/ota-zdroje.interface.yaml"
-  version: "0.1.0"
+  version: "0.2.0"
   status: "approved"
   specification_baseline: "0.10.0"
   architecture_baseline: "B-02"
   requirement: "R-RESTAPIRozhranie"
   goal: "G-IntegraciaSExternymiRozhraniami"
-  decisions: ["DEC-1..DEC-25 v requirements.yaml", "ADR-004 (technológia)", "ADR-010 (Integračná brána)"]
+  decisions: ["DEC-1..DEC-27 v requirements.yaml", "ADR-004 (technológia)", "ADR-010 (Integračná brána)"]
   policy: "spec/policies/contract-design-profile.yaml"
   component: "AC-IntegracnaBrana"
   exposed_by: "Application Interface model neurčuje; Technology Interface je TI-RESTAPIHTTPS (v candidate code nerealizovaný, DEC-14)"
@@ -15,7 +15,7 @@ contract_mapping:
   business_processes: ["BP-PrijatieRezervacie", "BP-ZverejnenieCien"]
   business_service: "BS-SynchronizaciaSExternymiSystemami"
   events: []                 # DEC-6, DEC-13: synchronous HTTP REST, iba prichádzajúce volania
-  consumed_contracts: ["ota-zdroje 0.1.0"]
+  consumed_contracts: ["ota-zdroje 0.2.0"]
 
   operations:
     - operation_id: "odoslatRezervaciu"
@@ -32,8 +32,8 @@ contract_mapping:
       quality: ["QR-021", "QR-022", "QR-023"]
       data_objects: ["DO-ExternaObjednavka", "DO-ZaznamRezervacie", "DO-ProfilHosta"]
       scenarios:
-        positive: ["SC-180", "SC-181", "SC-184", "SC-186", "SC-187", "SC-188", "SC-192", "SC-194", "SC-195", "SC-197", "SC-204", "SC-206", "SC-209", "SC-211", "SC-212"]
-        negative: ["SC-182 (401)", "SC-183 (400)", "SC-185 (409)", "SC-189 (409)", "SC-190 (401)", "SC-191 (400)", "SC-193 (409)", "SC-196 (503)", "SC-205 (401)", "SC-207 (409)", "SC-208 (400)", "SC-210 (409)", "SC-213 (400)"]
+        positive: ["SC-180", "SC-181", "SC-184", "SC-186", "SC-187", "SC-188", "SC-192", "SC-194", "SC-195", "SC-197", "SC-204", "SC-206", "SC-209", "SC-211", "SC-212", "SC-214"]
+        negative: ["SC-182 (401)", "SC-183 (400)", "SC-185 (409)", "SC-189 (409)", "SC-190 (401)", "SC-191 (400)", "SC-193 (409)", "SC-196 (503)", "SC-205 (401)", "SC-207 (409)", "SC-208 (400)", "SC-210 (409)", "SC-213 (400)", "SC-215 (400)", "SC-216 (400)", "SC-217 (401)", "SC-218 (ukončené spojenie)"]
     - operation_id: "zobrazitAktivneCenniky"
       http: "GET /aktivne-cenniky"
       actors: ["ACT-OTA"]

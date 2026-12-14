@@ -1,13 +1,13 @@
 # Mode: DESIGN_CONTRACT | spec baseline 0.10.0 | architektonický baseline B-02
 # Requirement: R-RESTAPIRozhranie | INT-016 (vnútorné volania INT-017, INT-018: ota-zdroje.interface.yaml)
-# STATUS: APPROVED 0.1.0 (Adriana, 2026-12-14), ota-rozhranie.approval.yaml
+# STATUS: APPROVED 0.2.0 (Adriana, 2026-12-14), ota-rozhranie.approval.yaml
 # Policy: spec/policies/contract-design-profile.yaml (OpenAPI 3.1, kebab-case plural nouns, lowerCamelCase operationId,
 #   problem-details, bez automatického retry a bez idempotency key, autorizácia per operation,
 #   externé systémy: X-API-Key, 401 pri chýbajúcom alebo nesprávnom kľúči, X-Role sa nepoužíva).
 openapi: 3.1.0
 info:
   title: REST API pre OTA kanály
-  version: 0.1.0
+  version: 0.2.0
   description: >
     HTTP REST contract pre OTA/booking kanály: odoslanie rezervácie a čítanie aktívnych cenníkov (DEC-4).
     Poskytuje AC-IntegracnaBrana (AS-RESTAPISluzba). Iba prichádzajúce volania, systém OTA nevolá (DEC-13).
@@ -17,7 +17,9 @@ info:
     Kontroly sa vyhodnocujú v poradí 401, 400, 409; nedostupnosť je 503 (BR-058). Bez automatického retry a
     idempotency key; opakuje OTA kanál a duplicitu rozpozná kanál a číslo objednávky (BR-057, QR-022).
     Odpovede vrátane chybových neobsahujú osobné údaje (QR-023). HTTPS a NGINX sa v candidate code nerealizujú
-    (DEC-14). Servery (base URL) nie sú určené, preto nie sú uvedené.
+    (DEC-14).
+    Kľúč sa overí pred čítaním tela; telo je najviac 16 384 bajtov (inak 400); požiadavka nedokončená do 10 sekúnd
+    sa ukončí bez zmeny dát (DEC-26). Servery (base URL) nie sú určené, preto nie sú uvedené.
   x-status: approved
   x-requirements: [R-RESTAPIRozhranie]
   x-component: AC-IntegracnaBrana
@@ -38,7 +40,7 @@ paths:
         Poradie spracovania:
         (1) chýbajúci alebo nesprávny kľúč: 401;
         (2) telo nie je JSON objekt, chýba údaj, je neznámy údaj, nesprávny typ, neplatný dátum, prekročený limit
-        alebo do je skorší ako od: 400;
+        alebo do je skorší ako od, pobyt dlhší ako 90 dní alebo telo väčšie ako 16 384 bajtov: 400;
         (3) rovnaký kanál a číslo objednávky: s rovnakým obsahom 200 s existujúcou rezerváciou a jej aktuálnym
         stavom, s iným obsahom 409 (BR-057);
         (4) od je skorší ako deň prijatia v UTC: 400 (DEC-19, DEC-23);
@@ -55,7 +57,7 @@ paths:
       x-quality-requirements: [QR-021, QR-022, QR-023]
       x-data-objects: [DO-ExternaObjednavka, DO-ZaznamRezervacie, DO-ProfilHosta]
       x-lifecycle: LC-DO-ZaznamRezervacie
-      x-scenarios: [SC-180, SC-181, SC-182, SC-183, SC-184, SC-185, SC-186, SC-187, SC-188, SC-189, SC-190, SC-191, SC-192, SC-193, SC-194, SC-195, SC-196, SC-197, SC-204, SC-205, SC-206, SC-207, SC-208, SC-209, SC-210, SC-211, SC-212, SC-213]
+      x-scenarios: [SC-180, SC-181, SC-182, SC-183, SC-184, SC-185, SC-186, SC-187, SC-188, SC-189, SC-190, SC-191, SC-192, SC-193, SC-194, SC-195, SC-196, SC-197, SC-204, SC-205, SC-206, SC-207, SC-208, SC-209, SC-210, SC-211, SC-212, SC-213, SC-214, SC-215, SC-216, SC-217, SC-218]
       requestBody:
         required: true
         content:
@@ -146,7 +148,7 @@ components:
         do:
           type: string
           format: date
-          description: Posledný deň obsadenia, nie deň odchodu; nie je skorší ako od.
+          description: Posledný deň obsadenia, nie deň odchodu; nie je skorší ako od; pobyt má najviac 90 dní (od aj do vrátane).
         menoHosta:
           type: string
           pattern: '\S'

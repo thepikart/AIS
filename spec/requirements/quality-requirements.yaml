@@ -212,9 +212,9 @@ quality_requirements:
   - id: "QR-021"
     category: "security"
     statement: >
-      Prístup majú iba OTA/booking kanály s platným API kľúčom; kľúč sa neposkytuje v odpovediach (BR-054).
+      Prístup majú iba OTA/booking kanály s platným API kľúčom; kľúč sa neposkytuje v odpovediach (BR-054). Kľúč sa overí pred čítaním tela; telo najviac 16 384 bajtov; nedokončená požiadavka sa ukončí po 10 sekundách (DEC-26).
     measure: "Volanie bez platného kľúča dostane 401 a nič sa nezmení."
-    scenarios: ["SC-182", "SC-202", "SC-204"]
+    scenarios: ["SC-182", "SC-202", "SC-204", "SC-216", "SC-217", "SC-218"]
     owner: "AC-IntegracnaBrana"
     requirements: ["R-RESTAPIRozhranie"]
     status: "approved"

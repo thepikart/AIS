@@ -1,9 +1,12 @@
 """Akceptačné testy US-021 až US-023 (SC-180 až SC-213), R-RESTAPIRozhranie."""
+import socket
 import threading
 import unittest
 from datetime import date, datetime, timezone
 
 from podpora import KLUC, KLUC_2, MANAZER, OtaTestCase, RECEPCNY, ZAKLAD_CENNIKOV
+from integracna_brana.rest_api import CAS_POZIADAVKY, OtaRozhranie, vytvor_server
+from recepcia_a_rezervacie.prijem_objednavok import PrijemObjednavokSluzba
 
 
 class OdoslanieRezervacieTest(OtaTestCase):
@@ -130,6 +133,44 @@ class OdoslanieRezervacieTest(OtaTestCase):
     def test_sc_213_zaciatok_pred_dnom_prijatia(self):
         self.teraz = datetime(2027, 6, 10, 0, 30, tzinfo=timezone.utc)
         self.zamietnuta(self.odosli(self.objednavka(od="2027-06-09")), 400)
+
+
+class LimityTest(OtaTestCase):
+    def otvor(self, hlavicky, port=None):
+        """Pošle iba hlavičky (telo nedokončí) a vráti otvorené spojenie."""
+        s = socket.create_connection(("127.0.0.1", port or self.port_ota), timeout=8)
+        self.addCleanup(s.close)
+        s.sendall(("POST /externe-objednavky HTTP/1.1\r\nHost: x\r\n" + hlavicky + "\r\n").encode())
+        return s
+
+    def test_sc_214_pobyt_90_dni(self):
+        v = self.odosli(self.objednavka(od="2027-01-01", do="2027-03-31"))
+        self.assertEqual(v.status, 201, v.telo)
+
+    def test_sc_215_pobyt_dlhsi_ako_90_dni(self):
+        v = self.odosli(self.objednavka(od="2027-01-01", do="2027-04-01"))
+        self.assertEqual((v.status, len(self.rezervacie())), (400, 0))
+
+    def test_sc_216_privelka_objednavka(self):
+        v = self.odosli(surove=b" " * (16 * 1024 + 1))
+        self.assertEqual((v.status, len(self.rezervacie())), (400, 0))
+
+    def test_sc_217_bez_kluca_sa_telo_necaka(self):
+        s = self.otvor("Content-Length: 1000000000\r\n")
+        self.assertIn(b" 401 ", s.recv(4096))
+
+    def test_sc_218_nedokoncena_poziadavka(self):
+        ota = OtaRozhranie({KLUC: "kanal-1"}, PrijemObjednavokSluzba(self.uloziste_rezervacii,
+                                                                  self.uloziste_profilov), self.sprava_cennikov)
+        port = self._spusti(ota, lambda r: vytvor_server(r, cas_poziadavky=0.5))
+        s = self.otvor(f"X-API-Key: {KLUC}\r\nContent-Length: 500\r\n", port)
+        try:
+            odpoved = s.recv(4096)
+        except ConnectionError:
+            odpoved = b""
+        self.assertNotIn(b" 201 ", odpoved)
+        self.assertEqual(len(self.rezervacie()), 0)
+        self.assertEqual(CAS_POZIADAVKY, 10)
 
 
 class OpakovaneDorucenieTest(OtaTestCase):

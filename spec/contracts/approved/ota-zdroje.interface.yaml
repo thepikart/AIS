@@ -1,10 +1,10 @@
 # Mode: DESIGN_CONTRACT | spec baseline 0.10.0 | architektonický baseline B-02
 # Requirement: R-RESTAPIRozhranie | INT-017, INT-018
-# STATUS: APPROVED 0.1.0 (Adriana, 2026-12-14), ota-rozhranie.approval.yaml
+# STATUS: APPROVED 0.2.0 (Adriana, 2026-12-14), ota-rozhranie.approval.yaml
 # Vnútorné synchrónne volania AC-IntegracnaBrana -> komponenty v AC-HotelovaAplikacia (ADR-010): nie sú to HTTP operácie.
 interface_contract:
   id: "ota-zdroje"
-  version: "0.1.0"
+  version: "0.2.0"
   status: "approved"
   style: "synchronous, in-process"
   consumer: "AC-IntegracnaBrana"
@@ -21,7 +21,7 @@ interface_contract:
       data_objects: ["DO-ExternaObjednavka", "DO-ZaznamRezervacie", "DO-ProfilHosta"]
       rules: ["BR-055", "BR-056", "BR-057", "BR-058"]
       quality: ["QR-022", "QR-023"]
-      scenarios: ["SC-180", "SC-181", "SC-183", "SC-184", "SC-185", "SC-186", "SC-187", "SC-188", "SC-189", "SC-191", "SC-192", "SC-193", "SC-194", "SC-195", "SC-196", "SC-197", "SC-207", "SC-208", "SC-209", "SC-210", "SC-211", "SC-212", "SC-213"]
+      scenarios: ["SC-180", "SC-181", "SC-183", "SC-184", "SC-185", "SC-186", "SC-187", "SC-188", "SC-189", "SC-191", "SC-192", "SC-193", "SC-194", "SC-195", "SC-196", "SC-197", "SC-207", "SC-208", "SC-209", "SC-210", "SC-211", "SC-212", "SC-213", "SC-214", "SC-215"]
       # kanal dodáva brána z overeného kľúča. Ostatné údaje brána odovzdá tak, ako prišli; orezanie a platnosť,
       # duplicitu, deň prijatia a prekrytie vyhodnocuje komponent, ktorý rezervácie vlastní.
       input:

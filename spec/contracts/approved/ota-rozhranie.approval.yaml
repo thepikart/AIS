@@ -1,6 +1,6 @@
 approval:
   contract_id: "ota-rozhranie"
-  version: "0.1.0"
+  version: "0.2.0"
   status: "approved"
   includes: ["ota-rozhranie.openapi.yaml", "ota-zdroje.interface.yaml", "ota-rozhranie.mapping.yaml"]
   specification_version: "0.10.0"
@@ -16,3 +16,4 @@ approval:
     - "N4: Neznámy údaj v tele, nesprávny typ hodnoty alebo telo, ktoré nie je JSON objekt, je 400."
     - "N5: Zoznam cenníkov je objekt s poľom cenniky, zoradený podľa od; obsahuje aj aktívne cenníky s uplynutým obdobím."
     - "N6: Brána overí kľúč a tvar tela; obchodné kontroly vykoná AC-RecepciaARezervacie, ktorá rezervácie vlastní."
+    - "0.2.0: pobyt najviac 90 dní (DEC-27) a limity požiadavky (DEC-26). Sprísnenie vstupu je breaking change, schválené človekom; nasadený konzument neexistuje (deployable Artifact nevzniká). Operácie, polia a stavové kódy sa nemenia."
