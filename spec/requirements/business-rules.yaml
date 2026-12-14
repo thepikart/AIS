@@ -539,3 +539,63 @@ business_rules:
     requirements: ["R-IntegraciaBankovychVypisov"]
     scenarios: ["SC-176"]
     status: "approved"
+
+  - id: "BR-054"
+    title: "Prístup k REST API"
+    type: "rule"
+    statement: >
+      Operácie REST API smie volať iba OTA/booking kanál s platným vlastným API kľúčom v hlavičke X-API-Key; inak sa volanie zamietne (401) a nič sa nezmení (DEC-6).
+    owner: "ROLE-Recepcny"
+    requirements: ["R-RESTAPIRozhranie"]
+    scenarios: []
+    status: "approved"
+
+  - id: "BR-055"
+    title: "Vznik rezervácie z OTA objednávky"
+    type: "rule"
+    statement: >
+      Z objednávky s číslom objednávky, izbou, typom izby, dátumami od a do (do nie je skorší ako od) a menom hosťa vznikne rezervácia v stave Rezervovana. Číslo objednávky a typ izby majú najviac 100 znakov, meno hosťa najviac 200 a izba najviac 10; od nie je skorší ako deň prijatia. Ak údaj chýba alebo je neplatný, rezervácia nevznikne (400). Existencia izby ani typ izby voči cenníkom sa neoverujú. Stav izby VUdrzbe vzniku nebráni (DEC-5, DEC-16 až DEC-19).
+    owner: "ROLE-Recepcny"
+    requirements: ["R-RESTAPIRozhranie"]
+    scenarios: []
+    status: "approved"
+
+  - id: "BR-056"
+    title: "Rezervácie jednej izby sa pri príjme neprekrývajú"
+    type: "rule"
+    statement: >
+      Objednávka sa zamietne (409), ak pre tú istú izbu existuje rezervácia v stave Rezervovana alebo Ubytovana, ktorej obdobie od-do (vrátane) sa s ňou prekrýva; platí aj pre súbežné objednávky, uspeje prvá (DEC-5, DEC-7).
+    owner: "ROLE-Recepcny"
+    requirements: ["R-RESTAPIRozhranie"]
+    scenarios: []
+    status: "approved"
+
+  - id: "BR-057"
+    title: "Opakované doručenie objednávky"
+    type: "rule"
+    statement: >
+      Objednávka s rovnakým kanálom a číslom objednávky a rovnakým obsahom nevytvorí ďalšiu rezerváciu a vráti existujúcu; s iným obsahom sa zamietne (409). Táto kontrola predchádza kontrole prekrytia a kontrole začiatku v minulosti (DEC-7, DEC-19).
+    owner: "ROLE-Recepcny"
+    requirements: ["R-RESTAPIRozhranie"]
+    scenarios: []
+    status: "approved"
+
+  - id: "BR-058"
+    title: "Poradie kontrol a nedostupnosť"
+    type: "rule"
+    statement: >
+      Kontroly sa vyhodnocujú v poradí 401, 400, 409; kontrola začiatku v minulosti sa vykoná až po rozpoznaní opakovaného doručenia (BR-057); pri nedostupnosti je odpoveď 503 a nič sa neuloží (DEC-7, DEC-19).
+    owner: "ROLE-Recepcny"
+    requirements: ["R-RESTAPIRozhranie"]
+    scenarios: []
+    status: "approved"
+
+  - id: "BR-059"
+    title: "Zverejnenie cien"
+    type: "rule"
+    statement: >
+      OTA/booking kanál číta iba cenníky v stave Aktivny (názov, obdobie a tarify); cenník v stave Koncept ani údaje o poslednej zmene sa neposkytujú a čítanie nič nemení (DEC-15).
+    owner: "ROLE-Recepcny"
+    requirements: ["R-RESTAPIRozhranie"]
+    scenarios: []
+    status: "approved"

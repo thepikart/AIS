@@ -161,3 +161,36 @@ interactions:
     requirements: ["R-IntegraciaBankovychVypisov"]
     decision: "DEC-2: synchrónne volanie iniciované komponentom; konkrétny protokol a banka sa neurčujú, v testoch náhrada bankového systému za bránou (ADR-009, Accepted)."
     status: "approved"
+
+  - id: "INT-016"
+    consumer: "AC-OTABookingKanaly"
+    provider: "AC-IntegracnaBrana"
+    uses_application_service: "AS-RESTAPISluzba"
+    information: ["DO-ExternaObjednavka", "DO-CennikATarify"]
+    purpose: "odoslanie rezervácie a čítanie aktívnych cenníkov (DEC-4, DEC-15)"
+    communication_style: "synchronous"
+    requirements: ["R-RESTAPIRozhranie"]
+    decision: "DEC-6, DEC-13, DEC-14: HTTP REST, iba volania od OTA, API kľúč v X-API-Key."
+    status: "approved"
+
+  - id: "INT-017"
+    consumer: "AC-IntegracnaBrana"
+    provider: "AC-RecepciaARezervacie"
+    uses_application_service: "AS-SpravaRezervaciiACheckIn"
+    information: ["DO-ExternaObjednavka", "DO-ZaznamRezervacie", "DO-ProfilHosta"]
+    purpose: "vytvorenie rezervácie z objednávky OTA (SC: OTA synchronizácia)"
+    communication_style: "synchronous"
+    requirements: ["R-RESTAPIRozhranie"]
+    decision: "DEC-11: vnútorné synchrónne volanie (ADR-010, Proposed)."
+    status: "approved"
+
+  - id: "INT-018"
+    consumer: "AC-IntegracnaBrana"
+    provider: "AC-ManazmentACenotvorba"
+    uses_application_service: "AS-SpravaCennikovAOptimalizaciaCien"
+    information: ["DO-CennikATarify"]
+    purpose: "čítanie aktívnych cenníkov pre OTA (iba čítanie)"
+    communication_style: "synchronous"
+    requirements: ["R-RESTAPIRozhranie"]
+    decision: "DEC-15: vnútorné synchrónne volanie (ADR-010, Proposed)."
+    status: "approved"

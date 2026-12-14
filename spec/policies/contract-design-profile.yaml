@@ -16,5 +16,8 @@ contract_design_profile:
     missing_role: "401"
     role_without_permission: "403"
     tests: "testy posielajú hlavičku X-Role"
+    external_systems:   # R-RESTAPIRozhranie DEC-6
+      authentication: "API kľúč pre každý OTA/booking kanál v hlavičke X-API-Key; X-Role sa nepoužíva"
+      missing_or_invalid_key: "401"
   compatibility:
     breaking_change: "human decision required"

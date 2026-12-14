@@ -111,3 +111,21 @@ service_realization:
       - "AU: AS-ParovaniePlatieb je spojená s AI-RozhranieTerminalu; pre tento Requirement sa používa toto rozhranie (DEC-6, ADR-009)."
       - "Model (.qea) má aj Realization BS-FakturaciaAZuctovanie -> Integrácia bankových výpisov; REQ view ju nezobrazuje."
     status: "approved"
+
+  - business_service: "BS-SynchronizaciaSExternymiSystemami"
+    used_by_roles: ["ACT-OTA"]   # externý Business Actor, nie rola
+    realized_by_business_processes:
+      - "BP-PrijatieRezervacie"
+      - "BP-ZverejnenieCien"
+    supported_by_application_services:
+      - "AS-RESTAPISluzba"
+    provided_by_components:
+      - "AC-IntegracnaBrana"   # AS-RESTAPISluzba
+    requirements: ["R-RESTAPIRozhranie"]
+    model_notes:
+      - "SR: AS-RESTAPISluzba obsluhuje BP-PrijatieRezervacie; ten realizuje BS-SpravaRezervacii aj BS-SynchronizaciaSExternymiSystemami."
+      - "BP-ZverejnenieCien používa AS-RESTAPISluzba podľa DEC-15; SR view túto väzbu nezobrazuje."
+      - "BPC01, BPC03, SR: službu realizujú aj BP-CheckIn, BP-CheckOut a BP-VyuctovanieAFakturacia; AS-RESTAPISluzba ich neobsluhuje."
+      - "SR: BS-SynchronizaciaSExternymiSystemami obsluhuje ACT-OTA aj ACT-StatnaSpravaActor; štátna správa patrí k e-faktúram."
+      - "AU: AS-RESTAPISluzba nie je zobrazená; väzbu na Application Interface model nezobrazuje."
+    status: "approved"

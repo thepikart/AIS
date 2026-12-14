@@ -140,12 +140,12 @@ Cena za noc v EUR pre jeden typ izby v cenníku.
 - Nepoužívať ako synonymum: cenník
 
 ## Aktivácia cenníka
-Zmena cenníka zo stavu Koncept do stavu Aktivny; ceny sa tým nezverejňujú.
+Zmena cenníka zo stavu Koncept do stavu Aktivny; aktívny cenník môžu OTA kanály čítať cez REST API.
 - IDs: R-NastrojNaFlexibilnuSpravuCennikov, DO-CennikATarify
 - Nepoužívať ako synonymum: zverejnenie cien
 
 ## Zverejnenie cien
-Proces, ktorý nasleduje po nastavení cenníka a sprístupňuje ceny externým systémom.
+Proces, ktorý nasleduje po nastavení cenníka a sprístupňuje aktívne cenníky OTA kanálom cez REST API.
 - IDs: BP-ZverejnenieCien, BE-NoveCeny
 - Nepoužívať ako synonymum: nastavenie cenníka
 
@@ -155,7 +155,7 @@ Stav cenníka, v ktorom sa dá upraviť, zmazať a aktivovať.
 - Nepoužívať ako synonymum: aktívny cenník
 
 ## Aktívny cenník
-Cenník v stave Aktivny; neznamená zverejnené ceny.
+Cenník v stave Aktivny; iba taký cenník čítajú OTA kanály.
 - IDs: DO-CennikATarify, BR-029
 - Nepoužívať ako synonymum: zverejnený cenník
 
@@ -243,3 +243,23 @@ Odstránenie priradenia medzi transakciou a faktúrou; transakcia ostáva evidov
 Faktúra, ku ktorej je spárovaná banková transakcia; faktúra sa tým nemení.
 - IDs: DO-UctovnyDoklad, DO-BankovaTransakcia
 - Nepoužívať ako synonymum: vystavená faktúra
+
+## REST API rozhranie
+Rozhranie, cez ktoré externé systémy komunikujú s hotelovým systémom pomocou HTTP.
+- IDs: R-RESTAPIRozhranie, AS-RESTAPISluzba, TI-RESTAPIHTTPS
+- Nepoužívať ako synonymum: recepčné rozhranie, rozhranie terminálu
+
+## Integračná brána
+Komponent, cez ktorý hotelový systém komunikuje s externými systémami.
+- IDs: AC-IntegracnaBrana
+- Nepoužívať ako synonymum: NGINX (technológia), Hotelová aplikácia
+
+## OTA / booking kanál
+Externý rezervačný kanál, s ktorým sa hotelový systém integruje.
+- IDs: ACT-OTA, AC-OTABookingKanaly
+- Nepoužívať ako synonymum: Booking aplikácia (AC-BookingAplikacia), recepčný
+
+## Externá objednávka
+Objednávka, ktorá pochádza z OTA / booking kanála; obsahuje číslo objednávky, izbu, typ izby, obdobie a meno hosťa.
+- IDs: DO-ExternaObjednavka
+- Nepoužívať ako synonymum: rezervácia (DO-ZaznamRezervacie), objednávka v reštaurácii

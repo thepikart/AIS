@@ -208,3 +208,33 @@ quality_requirements:
     owner: "AC-FakturaciaAUctovnictvo"
     requirements: ["R-IntegraciaBankovychVypisov"]
     status: "approved"
+
+  - id: "QR-021"
+    category: "security"
+    statement: >
+      Prístup majú iba OTA/booking kanály s platným API kľúčom; kľúč sa neposkytuje v odpovediach (BR-054).
+    measure: "Volanie bez platného kľúča dostane 401 a nič sa nezmení."
+    scenarios: []
+    owner: "AC-IntegracnaBrana"
+    requirements: ["R-RESTAPIRozhranie"]
+    status: "approved"
+
+  - id: "QR-022"
+    category: "reliability"
+    statement: >
+      Pri nedostupnosti služby sa vráti 503 a nič sa neuloží; opakuje OTA kanál. Systém nerobí automatický retry; duplicitu rozpozná podľa kanála a čísla objednávky (BR-057, BR-058).
+    measure: "Opakované doručenie tej istej objednávky vytvorí najviac jednu rezerváciu."
+    scenarios: []
+    owner: "AC-IntegracnaBrana"
+    requirements: ["R-RESTAPIRozhranie"]
+    status: "approved"
+
+  - id: "QR-023"
+    category: "privacy"
+    statement: >
+      Z osobných údajov vstupuje iba meno hosťa; odpovede REST API osobné údaje neobsahujú. Pri rezervácii sa uchováva kanál, číslo objednávky a čas prijatia (DEC-9).
+    measure: "Odpoveď neobsahuje meno hosťa; rezervácia z OTA nesie kanál, číslo objednávky a čas prijatia."
+    scenarios: []
+    owner: "AC-RecepciaARezervacie"
+    requirements: ["R-RESTAPIRozhranie"]
+    status: "approved"

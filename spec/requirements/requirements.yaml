@@ -297,4 +297,42 @@ requirements:
     scope_notes:
       - "Mimo rozsahu: platobný terminál a kartové platby (AC-PlatobnyTerminal), odosielanie platieb, čiastočné platby, upomienky, e-faktúry (R-PrepojenieSoStatnymPortalomEFaktur), skutočné napojenie na konkrétnu banku."
 
+  - id: "R-RESTAPIRozhranie"
+    title: "REST API rozhranie"
+    statement: >
+      Systém musí poskytovať REST API rozhranie na integráciu s externými
+      rozhraniami: OTA/booking kanál cez neho odošle rezerváciu a číta aktívne
+      cenníky.
+    rationale: >
+      Chýbajú OTA rozhrania (ASM-ChybajuceOTARozhrania, DRV-Synchronizacia,
+      STK-ApiIntegracie); požiadavka realizuje Goal G-IntegraciaSExternymiRozhraniami.
+    source_goals: ["G-IntegraciaSExternymiRozhraniami"]
+    owner: ["ROLE-Recepcny"]
+    priority: "must"
+    status: "approved"
+    realized_by: ["AS-RESTAPISluzba"]
+    acceptance_scenarios: []
+    decisions:
+      - "DEC-1 (model): AS-RESTAPISluzba realizuje Requirement (REQ) a poskytuje ju AC-IntegracnaBrana (REQ, SC); v SR obsluhuje BP-PrijatieRezervacie."
+      - "DEC-2: Owner je ROLE-Recepcny, priorita must."
+      - "DEC-3: Rozhranie volajú iba OTA/booking kanály (AC-OTABookingKanaly)."
+      - "DEC-4: Operácie sú dve: odoslanie rezervácie (BP-PrijatieRezervacie) a čítanie aktívnych cenníkov (BP-ZverejnenieCien, DEC-15). Zmena, zrušenie a dostupnosť izieb sa neposkytujú."
+      - "DEC-5: Rezervácia vzniká iba cez toto rozhranie, v stave Rezervovana, z údajov izba, typ izby, od, do a meno hosťa. Zamietne sa pri prekrytí s rezerváciou tej istej izby v stave Rezervovana alebo Ubytovana; stav izby VUdrzbe ju neblokuje (BR-055, BR-056)."
+      - "DEC-6: Každý kanál má vlastný API kľúč v hlavičke X-API-Key; chýbajúci alebo nesprávny kľúč dostane 401 (BR-054; zmena contract-design-profile.yaml)."
+      - "DEC-7: Pri nedostupnosti 503 a nič sa neuloží, opakuje OTA. Rovnaký kanál a číslo objednávky s rovnakým obsahom vráti existujúcu rezerváciu, s iným obsahom 409. Zo súbežných rezervácií uspeje prvá, druhá dostane 409 (BR-057, BR-058)."
+      - "DEC-8: Contract začína verziou 0.1.0 bez verzie v URL; breaking change vyžaduje rozhodnutie človeka."
+      - "DEC-9: Ukladá sa kanál, externé číslo objednávky a čas prijatia; z osobných údajov vstupuje iba meno hosťa a odpoveď osobné údaje neobsahuje (QR-023)."
+      - "DEC-10: Quality requirements sa týkajú iba bezpečnosti a spoľahlivosti; limit volaní, dostupnosť ani odozva sa neurčujú."
+      - "DEC-11: AC-IntegracnaBrana volá synchrónne AS-SpravaRezervaciiACheckIn v AC-RecepciaARezervacie (ADR-010)."
+      - "DEC-12: DO-ExternaObjednavka je prichádzajúca správa OTA kanála; brána nič neukladá a AC-RecepciaARezervacie ukladá údaje z DEC-9 pri rezervácii."
+      - "DEC-13: Iba prichádzajúce volania; systém OTA nevolá."
+      - "DEC-14: Technológia ako ADR-004; bez reálneho NGINX a HTTPS, OTA v testoch simuluje náhrada."
+      - "DEC-15: BP-ZverejnenieCien používa REST API službu: OTA číta aktívne cenníky cez AS-RESTAPISluzba. SR view túto väzbu nezobrazuje, je to rozhodnutie používateľa."
+      - "DEC-16: Dĺžkové limity objednávky: číslo objednávky a typ izby najviac 100 znakov, meno hosťa najviac 200, izba najviac 10."
+      - "DEC-17: Existencia izby sa neoveruje, lebo register izieb neexistuje; známe obmedzenie."
+      - "DEC-18: Typ izby sa pri príjme neporovnáva s cenníkmi; chýbajúcu cenu zachytí fakturácia."
+      - "DEC-19: Objednávka so začiatkom ubytovania v minulosti sa zamietne (400); opakované doručenie už prijatej objednávky sa vyhodnotí skôr (BR-057)."
+    scope_notes:
+      - "E-faktúry a štátny portál (R-PrepojenieSoStatnymPortalomEFaktur), bankové výpisy (R-IntegraciaBankovychVypisov) a monitoring (R-CentralizovanyMonitorovaciATicketSystem) sú mimo rozsahu."
+
 constraints: []

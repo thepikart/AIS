@@ -46,8 +46,11 @@ data_objects:
       - { name: "stav", type: "text", values: ["Rezervovana", "Ubytovana", "Odhlasena"], required: true, note: "pri vzniku rezervácie Rezervovana (DEC-10)" }
       - { name: "zmenil", type: "reference", ref: "ROLE-Recepcny", required: false, note: "rola actora poslednej zmeny pobytu; prázdne pre rezerváciu bez check-inu (DEC-11)" }
       - { name: "zmenene_kedy", type: "datetime", required: false, note: "čas poslednej zmeny pobytu; prázdne pre rezerváciu bez check-inu (DEC-11)" }
+      - { name: "kanal", type: "text", required: false, note: "OTA kanál; iba pri rezervácii z OTA (R-RESTAPIRozhranie DEC-9)" }
+      - { name: "cisloObjednavky", type: "text", required: false, note: "externé číslo objednávky, jedinečné v rámci kanála (BR-057)" }
+      - { name: "prijata_kedy", type: "datetime", required: false, note: "čas prijatia objednávky" }
     lifecycle: "LC-DO-ZaznamRezervacie"
-    requirements: ["R-InteraktivnyKalendarObsadenosti", "R-KomplexneVyhladavacieMoznosti", "R-AutomatickeVystavovanieFaktur"]
+    requirements: ["R-InteraktivnyKalendarObsadenosti", "R-KomplexneVyhladavacieMoznosti", "R-AutomatickeVystavovanieFaktur", "R-RESTAPIRozhranie"]
     model_notes:
       - "IS: DO-ZaznamRezervacie agreguje DO-ProfilHosta a je spojený s ART-HotelDb; vznik rezervácie je mimo rozsahu (DEC-9)."
       - "R-KomplexneVyhladavacieMoznosti: vyhľadávanie podľa idRezervacie, izby, obdobia, stavu a mena hosťa, iba čítanie; údaj host sa využíva na priradenie mena hosťa (DO-ProfilHosta, DEC-1)."
@@ -62,7 +65,7 @@ data_objects:
     fields:
       - { name: "meno", type: "text", required: true, note: "meno hosťa; kritérium a súčasť výsledku vyhľadávania (R-KomplexneVyhladavacieMoznosti DEC-1); osobný údaj" }
     open_fields: "Ďalšie polia DO-ProfilHosta nie sú určené; do rozsahu vyhľadávania nepatria (DEC-11)."
-    requirements: ["R-KomplexneVyhladavacieMoznosti", "R-AutomatickeVystavovanieFaktur"]
+    requirements: ["R-KomplexneVyhladavacieMoznosti", "R-AutomatickeVystavovanieFaktur", "R-RESTAPIRozhranie"]
     model_notes:
       - "IS: DO-ZaznamRezervacie agreguje DO-ProfilHosta; DO-ProfilHosta je spojený s ART-GuestsDb (nie ART-HotelDb)."
       - "AST: AC-RecepciaARezervacie pristupuje k DO-ProfilHosta."
@@ -84,7 +87,7 @@ data_objects:
       - { name: "zmenil", type: "reference", ref: "ROLE-HotelovyManazer", required: true, note: "rola actora poslednej zmeny (DEC-9)" }
       - { name: "zmenene_kedy", type: "datetime", required: true, note: "čas poslednej zmeny (DEC-9)" }
     lifecycle: "LC-DO-CennikATarify"
-    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov", "R-AutomatickeVystavovanieFaktur"]
+    requirements: ["R-NastrojNaFlexibilnuSpravuCennikov", "R-AutomatickeVystavovanieFaktur", "R-RESTAPIRozhranie"]
     model_notes:
       - "IS: DO-CennikATarify realizuje BO-Cennik a je spojený s ART-FinancialDb."
       - "IS: BO-Cennik je spojený s BO-Faktura a s MEAN-FinancnePohladavky."
@@ -155,4 +158,22 @@ data_objects:
     requirements: ["R-IntegraciaBankovychVypisov"]
     model_notes:
       - "IS ani AST Data Object pre bankový výpis alebo platbu nezobrazujú; celý objekt je textový návrh."
+    status: "approved"
+
+  - id: "DO-ExternaObjednavka"
+    name: "Externá objednávka"
+    meaning: "Prichádzajúca objednávka ubytovania z OTA/booking kanála, z ktorej vzniká záznam rezervácie (DEC-12)."
+    owner_component: "AC-OTABookingKanaly"   # AST zobrazuje iba Access; v systéme sa správa neukladá (DEC-12)
+    related_business_object: null   # IS tento Data Object nezobrazuje
+    sensitive_data: true
+    fields:
+      - { name: "cisloObjednavky", type: "text", required: true, note: "najviac 100 znakov" }
+      - { name: "izba", type: "text", required: true, note: "najviac 10 znakov; existencia sa neoveruje" }
+      - { name: "typIzby", type: "text", required: true, note: "najviac 100 znakov; voči cenníkom sa neoveruje" }
+      - { name: "od", type: "date", required: true, note: "nie je skorší ako deň prijatia (BR-055)" }
+      - { name: "do", type: "date", required: true, note: "nie je skorší ako od" }
+      - { name: "menoHosta", type: "text", required: true, note: "osobný údaj; najviac 200 znakov" }
+    requirements: ["R-RESTAPIRozhranie"]
+    model_notes:
+      - "AST: AC-OTABookingKanaly pristupuje k DO-ExternaObjednavka; iný view ho nezobrazuje."
     status: "approved"
