@@ -258,3 +258,23 @@ quality_requirements:
     owner: "AC-FakturaciaAUctovnictvo"
     requirements: ["R-PrepojenieSoStatnymPortalomEFaktur"]
     status: "approved"
+
+  - id: "QR-026"
+    category: "security"
+    statement: >
+      S IT ticketmi pracuje iba prihlásený DevOps / Cloud inžinier; rola v hlavičke X-Role, chýbajúca rola 401, rola bez oprávnenia 403.
+    measure: "Akcia bez prihlásenia alebo bez oprávnenia sa nevykoná."
+    scenarios: ["SC-244", "SC-245"]
+    owner: "SSW-MonitorovaciSystem"
+    requirements: ["R-CentralizovanyMonitorovaciATicketSystem"]
+    status: "approved"
+
+  - id: "QR-027"
+    category: "reliability"
+    statement: >
+      Pri nedostupnosti služby IT ticketov sa zobrazí chyba, nič sa neuloží a akcia sa zopakuje ručne; bez automatického retry a idempotency key.
+    measure: "Pri zlyhaní sa stav ticketov nezmení."
+    scenarios: ["SC-246"]
+    owner: "SSW-MonitorovaciSystem"
+    requirements: ["R-CentralizovanyMonitorovaciATicketSystem"]
+    status: "approved"

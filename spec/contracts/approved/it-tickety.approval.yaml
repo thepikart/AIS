@@ -1,0 +1,19 @@
+approval:
+  contract_id: "it-tickety"
+  version: "0.1.0"
+  status: "approved"
+  includes: ["it-tickety.openapi.yaml", "monitorovanie.interface.yaml", "it-tickety.mapping.yaml"]
+  specification_version: "0.12.0"
+  requirement: "R-CentralizovanyMonitorovaciATicketSystem"
+  approved_by_role: "Adriana"
+  approved_on: "2026-12-14"
+  approved_in_pull_request: null
+  unresolved_decisions: []
+  accepted_notes:
+    - "N1: Kontrola dostupnosti nie je HTTP operácia a nemá rolu; kto a kedy ju spúšťa, sa neurčuje."
+    - "N2: GET a POST /it-tickety a POST /it-tickety/{idTicketu}/vyriesenia; čítanie jedného ticketu nie je."
+    - "N3: 'Kto' v zázname je rola z X-Role alebo 'monitoring', nie konkrétna osoba."
+    - "N4: Popis iba z medzier je prázdny (400). Dĺžka popisu nie je obmedzená."
+    - "N5: Vyriešenie je bez tela; neprázdne telo je 400. Poradie 401, 403, 400, 404, 409; potom 503."
+    - "N6: Zoznam bez filtra, poradia a stránkovania."
+    - "N7: Text popisu automatického ticketu contract neurčuje."

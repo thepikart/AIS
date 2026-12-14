@@ -172,6 +172,7 @@ application_components:
       - "ACO: Flow k AC-HotelovaAplikacia. TU: nie je vnorená v AC-HotelovaAplikacia; obsluhuje ju TS-APIKomunikacia."
       - "Brána závisí od AC-RecepciaARezervacie (DEC-11) a od AC-ManazmentACenotvorba (DEC-15); priamu väzbu na AC-ManazmentACenotvorba žiadny view nezobrazuje (ADR-010)."
       - "REQ: realizuje R-PrepojenieSoStatnymPortalomEFaktur; SC: realizuje G-EvidenciaFakturSFS a obsluhuje AC-StatnyPortalEFaktur."
+      - "TU: obsluhuje ju TS-MonitoringSystemu (R-CentralizovanyMonitorovaciATicketSystem); brána tým Requirement nerealizuje."
     status: "approved"
 
   - id: "AC-EvidenciaSpotreby"
@@ -230,3 +231,6 @@ application_components:
       - "AST: agreguje ho ACOL-Administrativa (obsahuje AI-RozhranieTerminalu); pristupuje k DO-DanovyVykaz."
       - "TECH: NODE-ServerPortaluEFaktur na NET-Internet."
     status: "approved"
+
+# R-CentralizovanyMonitorovaciATicketSystem: Application Component je not applicable (DEC-4).
+# Candidate code zastupuje SSW-MonitorovaciSystem (DEC-3); TU: TS-MonitoringSystemu obsluhuje AC-HotelovaAplikacia a AC-IntegracnaBrana.

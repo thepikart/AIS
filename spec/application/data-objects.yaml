@@ -197,3 +197,21 @@ data_objects:
       - "IS: DO-VynosovyReport skladá DO-DanovyVykaz (Composition) a DO-UctovnyDoklad agreguje DO-VynosovyReport; výnosový report je mimo rozsahu."
       - "DEC-6: e-faktúra sa odvodzuje priamo z jedného DO-UctovnyDoklad; väzby cez výnosový report sú informačná štruktúra, report nevzniká."
     status: "approved"
+
+  - id: "DO-ITTicket"
+    name: "IT ticket"
+    meaning: "Záznam o výpadku alebo probléme systému (R-CentralizovanyMonitorovaciATicketSystem). Iba v specification, model ho nezobrazuje."
+    owner_component: null   # not applicable (DEC-4)
+    owner_system_software: "SSW-MonitorovaciSystem"
+    related_business_object: null
+    sensitive_data: false
+    fields:
+      - { name: "idTicketu", type: "identifier", required: true, note: "generuje systém" }
+      - { name: "ciel", type: "enum", values: ["HotelovaAplikacia", "IntegracnaBrana"], required: true }
+      - { name: "popis", type: "text", required: true, note: "bez osobných údajov; pri automatickom tickete ho vytvorí systém" }
+      - { name: "zdroj", type: "enum", values: ["automaticky", "rucne"], required: true }
+      - { name: "stav", type: "enum", values: ["Otvoreny", "Vyrieseny"], required: true }
+      - { name: "vytvorene", type: "kto a kedy", required: true }
+      - { name: "vyriesene", type: "kto a kedy", required: false }
+    requirements: ["R-CentralizovanyMonitorovaciATicketSystem"]
+    status: "approved"

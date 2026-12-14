@@ -105,3 +105,12 @@ lifecycles:
       - "Prijata je koncový stav (BR-063). Pri nedostupnosti a neznámom výsledku sa stav nemení (QR-025)."
       - "Pri súbežnom odoslaní tej istej faktúry uspeje iba prvý pokus (BR-065)."
     status: "approved"
+
+  - id: "LC-DO-ITTicket"
+    data_object: "DO-ITTicket"
+    initial_state: "Otvoreny"
+    transitions:
+      - { from: "Otvoreny", to: "Vyrieseny", trigger: "DevOps / Cloud inžinier ticket vyrieši" }
+    notes:
+      - "Vyrieseny je koncový stav (BR-070). Obnovenie dostupnosti stav nemení (BR-069)."
+    status: "approved"

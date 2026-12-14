@@ -659,3 +659,83 @@ business_rules:
     requirements: ["R-PrepojenieSoStatnymPortalomEFaktur"]
     scenarios: ["SC-231"]
     status: "approved"
+
+  - id: "BR-066"
+    title: "Práca s IT ticketmi"
+    type: "rule"
+    statement: >
+      IT tickety zakladá ručne, zobrazuje a rieši iba DevOps / Cloud inžinier (DEC-5).
+    owner: "ROLE-DevOpsCloudInzinier"
+    requirements: ["R-CentralizovanyMonitorovaciATicketSystem"]
+    scenarios: ["SC-240", "SC-245"]
+    status: "approved"
+
+  - id: "BR-067"
+    title: "Kontrola dostupnosti"
+    type: "rule"
+    statement: >
+      Kontroluje sa, či Hotelová aplikácia a Integračná brána odpovedajú; cieľ, ktorý na kontrolu neodpovie, je nedostupný (DEC-6).
+    owner: "ROLE-DevOpsCloudInzinier"
+    requirements: ["R-CentralizovanyMonitorovaciATicketSystem"]
+    scenarios: ["SC-232", "SC-233"]
+    status: "approved"
+
+  - id: "BR-068"
+    title: "Automatický IT ticket"
+    type: "invariant"
+    statement: >
+      Pri nedostupnosti cieľa vznikne IT ticket, ak preň neexistuje otvorený automaticky vytvorený ticket; taký je pre jeden cieľ najviac jeden (DEC-6, DEC-7).
+    owner: "ROLE-DevOpsCloudInzinier"
+    requirements: ["R-CentralizovanyMonitorovaciATicketSystem"]
+    scenarios: ["SC-232", "SC-234", "SC-235", "SC-237"]
+    status: "approved"
+
+  - id: "BR-069"
+    title: "Obnovenie dostupnosti"
+    type: "rule"
+    statement: >
+      Obnovenie dostupnosti IT ticket neuzavrie (DEC-7).
+    owner: "ROLE-DevOpsCloudInzinier"
+    requirements: ["R-CentralizovanyMonitorovaciATicketSystem"]
+    scenarios: ["SC-236"]
+    status: "approved"
+
+  - id: "BR-070"
+    title: "Stavy IT ticketu"
+    type: "invariant"
+    statement: >
+      IT ticket vzniká v stave Otvoreny a môže prejsť iba do stavu Vyrieseny (DEC-7).
+    owner: "ROLE-DevOpsCloudInzinier"
+    requirements: ["R-CentralizovanyMonitorovaciATicketSystem"]
+    scenarios: ["SC-241", "SC-242"]
+    status: "approved"
+
+  - id: "BR-071"
+    title: "Záznam o vzniku a vyriešení"
+    type: "rule"
+    statement: >
+      IT ticket eviduje, kto a kedy ho vytvoril (pri automatickom vzniku monitoring) a kto a kedy ho vyriešil.
+    owner: "ROLE-DevOpsCloudInzinier"
+    requirements: ["R-CentralizovanyMonitorovaciATicketSystem"]
+    scenarios: ["SC-238", "SC-241"]
+    status: "approved"
+
+  - id: "BR-072"
+    title: "Povinné údaje ručného ticketu"
+    type: "rule"
+    statement: >
+      Ručne založený IT ticket má cieľ (Hotelová aplikácia alebo Integračná brána) a neprázdny popis.
+    owner: "ROLE-DevOpsCloudInzinier"
+    requirements: ["R-CentralizovanyMonitorovaciATicketSystem"]
+    scenarios: ["SC-238", "SC-239"]
+    status: "approved"
+
+  - id: "BR-073"
+    title: "Súbežné vyriešenie"
+    type: "invariant"
+    statement: >
+      Ak ten istý IT ticket rieši viacero inžinierov súčasne, uspeje iba prvý.
+    owner: "ROLE-DevOpsCloudInzinier"
+    requirements: ["R-CentralizovanyMonitorovaciATicketSystem"]
+    scenarios: ["SC-243"]
+    status: "approved"

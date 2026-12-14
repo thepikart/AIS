@@ -335,7 +335,7 @@ relationship_notes:
   - { source: "AS-AutomatickaFakturacia", type: "Realization", target: "R-AutomatickeVystavovanieFaktur", views: [REQ] }
   - { source: "AC-IntegracnaBrana", type: "Realization", target: "R-PrepojenieSoStatnymPortalomEFaktur", views: [REQ] }
   - { source: "AC-IntegracnaBrana", type: "Realization", target: "AS-RESTAPISluzba", views: [REQ, SC] }
-  - { source: "TS-MonitoringSystemu", type: "Realization", target: "R-CentralizovanyMonitorovaciATicketSystem", views: [REQ], question: "Technology Service realizuje Requirement priamo - potvrdiť (vrstvový presah)." }
+  - { source: "TS-MonitoringSystemu", type: "Realization", target: "R-CentralizovanyMonitorovaciATicketSystem", views: [REQ], note: "Priama realizácia technologickou službou potvrdená (R-CentralizovanyMonitorovaciATicketSystem DEC-4)." }
   - { source: "AS-ParovaniePlatieb", type: "Realization", target: "R-IntegraciaBankovychVypisov", views: [REQ] }
   - { source: "AS-RealTimeStavIzieb", type: "Realization", target: "R-AutomatickaAktualizaciaStavuIzby", views: [REQ] }
   - { source: "AS-RealTimeStavIzieb", type: "Realization", target: "R-InteraktivnyKalendarObsadenosti", views: [REQ] }

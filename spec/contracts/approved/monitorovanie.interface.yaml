@@ -1,0 +1,49 @@
+# Mode: DESIGN_CONTRACT | spec baseline 0.12.0 | architektonický baseline B-02
+# Requirement: R-CentralizovanyMonitorovaciATicketSystem | ADR-012
+# STATUS: APPROVED 0.1.0 (Adriana, 2026-12-14), it-tickety.approval.yaml
+# Rozhrania bez HTTP. Protokol kontroly a interval sa neurčujú (ADR-012); v testoch ciele nahrádza náhrada.
+interface_contract:
+  id: "monitorovanie"
+  version: "0.1.0"
+  status: "approved"
+  requirement: "R-CentralizovanyMonitorovaciATicketSystem"
+  technology_service: "TS-MonitoringSystemu"
+  system_software: "SSW-MonitorovaciSystem"
+  application_services: []      # not applicable (DEC-4)
+  component: null               # not applicable (DEC-4)
+  exposed_over_http: false
+
+  operations:
+    - operation_id: "skontrolovatDostupnost"
+      consumer: "spúšťač kontroly (neurčený; v testoch test)"
+      provider: "SSW-MonitorovaciSystem"
+      data_objects: ["DO-ITTicket"]
+      rules: ["BR-067", "BR-068", "BR-069", "BR-071"]
+      quality: ["QR-027"]
+      scenarios: ["SC-232", "SC-233", "SC-234", "SC-235", "SC-236", "SC-237"]
+      input: null               # skontrolujú sa oba ciele
+      output:
+        type: array
+        description: "IT tickety vytvorené touto kontrolou (schéma ItTicket z it-tickety); môže byť prázdne."
+      behaviour:
+        - "Pre každý cieľ sa zavolá zistitDostupnost."
+        - "Nedostupný cieľ bez otvoreného automatického ticketu dostane ticket: zdroj automaticky, stav Otvoreny, vytvorene.kto monitoring, neprázdny popis."
+        - "Súbežné kontroly nevytvoria dva otvorené automatické tickety pre jeden cieľ (BR-068)."
+        - "Dostupný cieľ nič nemení (BR-069)."
+      errors:
+        - { name: "ULozenieNedostupne", consumer_result: "chyba; nič sa neuloží, bez automatického retry (QR-027)" }
+
+    - operation_id: "zistitDostupnost"
+      consumer: "SSW-MonitorovaciSystem"
+      provider: "AC-HotelovaAplikacia alebo AC-IntegracnaBrana (Serving z TU); v testoch náhrada"
+      data_objects: []
+      rules: ["BR-067"]
+      scenarios: ["SC-232", "SC-233"]
+      input:
+        type: string
+        enum: ["HotelovaAplikacia", "IntegracnaBrana"]
+      output:
+        type: boolean
+        description: "true, ak cieľ odpovie; bez odpovede false (BR-067)."
+      behaviour:
+        - "Approved contracts cieľov sa nemenia (ADR-012)."

@@ -67,6 +67,15 @@ technology_context:
     owner, verzia a maturity sú UNKNOWN. ADR-05 v modeli je iba Navrhnuté.
     Náhrada portálu v testoch je rozhodnutá v DEC-8. Deployable Artifact je not applicable (DEC-12). Technológia implementácie je ako v ADR-004
     (Python, štandardná knižnica, in-memory úložisko; DEC-13).
+    Pre R-CentralizovanyMonitorovaciATicketSystem: Requirements Realization view zobrazuje, že ho
+    realizuje priamo TS-MonitoringSystemu. Technology Usage view: službu realizuje
+    SSW-MonitorovaciSystem a obsluhuje AC-HotelovaAplikacia a AC-IntegracnaBrana; Technology
+    view: SSW-MonitorovaciSystem je na NODE-AplikacnyServer. Produkt, rozhranie, protokol a
+    ticketovacia časť nie sú určené. EC: TS-MonitoringSystemu (ABB-04) je "Nový ABB" a
+    SSW-MonitorovaciSystem (SBB-09) "Produkt UNKNOWN → ADR-09"; owner, verzia a maturity sú
+    UNKNOWN. ADR-09 v modeli je iba Navrhnuté. Podľa gap analýzy patrí monitoring ku Gap G1
+    (WP-CloudovaInfrastruktura). Candidate code zastupuje SSW-MonitorovaciSystem (DEC-3); Python, štandardná knižnica, in-memory
+    úložisko; deployable Artifact je not applicable (DEC-8).
 reviewed_by: "Flóra"
 confirmed_by_role: "Adriana"
 nodes:
@@ -89,6 +98,11 @@ system_software:
     provides_services: ["TS-APIKomunikacia"]
     interfaces: ["TI-RESTAPIHTTPS"]
 
+  - id: "SSW-MonitorovaciSystem"   # produkt UNKNOWN (ADR-09 Navrhnuté)
+    name: "Monitorovací systém"
+    host_node: "NODE-AplikacnyServer"
+    provides_services: ["TS-MonitoringSystemu"]
+
 technology_services:
   - id: "TS-HostingAplikacie"
     used_by: ["AC-HotelovaAplikacia"]
@@ -96,3 +110,5 @@ technology_services:
     used_by: ["AC-HotelovaAplikacia"]
   - id: "TS-APIKomunikacia"
     used_by: ["AC-IntegracnaBrana"]
+  - id: "TS-MonitoringSystemu"
+    used_by: ["AC-HotelovaAplikacia", "AC-IntegracnaBrana"]

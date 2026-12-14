@@ -24,6 +24,10 @@ actors_roles:
     type: "Business Actor (externý)"
     responsibility: "Externý aktér, ktorého obsluhuje BS-SynchronizaciaSExternymiSystemami (BPC01, SR); prijíma e-faktúry cez štátny portál e-faktúr."
 
+  - id: "ROLE-DevOpsCloudInzinier"
+    name: "DevOps / Cloud inžinier"
+    responsibility: "Pracuje s IT ticketmi o výpadkoch a problémoch systému (R-CentralizovanyMonitorovaciATicketSystem DEC-5). Rola z Organization view."
+
 processes:
   - id: "BP-ZaevidovaniePoziadavky"
     name: "Zaevidovanie požiadavky"
@@ -239,3 +243,5 @@ processes:
       - "BPC03, SR: proces číta BO-Cennik, realizuje BS-SynchronizaciaSExternymiSystemami a je súčasťou BP-TvorbaCennika."
       - "SR view nezobrazuje, že AS-RESTAPISluzba proces obsluhuje; väzba je rozhodnutie používateľa (DEC-15)."
     status: "approved"
+
+# R-CentralizovanyMonitorovaciATicketSystem: Business Process a Business Service sú not applicable (DEC-4). Actorom je ROLE-DevOpsCloudInzinier (DEC-5).
