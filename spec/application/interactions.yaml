@@ -139,3 +139,25 @@ interactions:
     requirements: ["R-AutomatickeVystavovanieFaktur"]
     decision: "DEC-9, ADR-007 (Accepted): vnútorné volanie medzi komponentmi v AC-HotelovaAplikacia, iba čítanie."
     status: "approved"
+
+  - id: "INT-014"
+    consumer: "ROLE-UctovnikFinancnyPracovnik"
+    provider: "AC-FakturaciaAUctovnictvo"
+    uses_application_service: "AS-ParovaniePlatieb"
+    information: ["DO-BankovaTransakcia", "DO-UctovnyDoklad"]
+    purpose: "vyžiadanie načítania transakcií, ich čítanie, ručné spárovanie a zrušenie párovania (DEC-2, DEC-4, DEC-5)"
+    communication_style: "synchronous"
+    requirements: ["R-IntegraciaBankovychVypisov"]
+    decision: "DEC-6: synchronous HTTP REST cez AI-RecepcneRozhranie."
+    status: "draft"
+
+  - id: "INT-015"
+    consumer: "AC-FakturaciaAUctovnictvo"
+    provider: "NODE-BankovySystem"   # externý systém; v modeli technologický uzol, nie Application Component
+    uses_application_service: null   # model nezobrazuje službu bankového systému
+    information: ["DO-BankovaTransakcia"]
+    purpose: "načítanie transakcií bankového výpisu na vyžiadanie účtovníka (DEC-2)"
+    communication_style: "synchronous"
+    requirements: ["R-IntegraciaBankovychVypisov"]
+    decision: "DEC-2: synchrónne volanie iniciované komponentom; konkrétny protokol a banka sa neurčujú, v testoch náhrada (ADR-008, Accepted)."
+    status: "draft"

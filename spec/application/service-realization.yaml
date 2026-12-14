@@ -95,3 +95,19 @@ service_realization:
       - "AU: AS-AutomatickaFakturacia nie je zobrazená; rozhranie je AI-RecepcneRozhranie (DEC-10)."
       - "Údaje číta od AC-ManazmentACenotvorba, AC-RecepciaARezervacie a AC-EvidenciaSpotreby (DEC-9, ADR-007)."
     status: "approved"
+
+  - business_service: "BS-FakturaciaAZuctovanie"
+    used_by_roles: ["ROLE-UctovnikFinancnyPracovnik"]
+    realized_by_business_processes:
+      - "BP-VyuctovanieAFakturacia"
+    supported_by_application_services:
+      - "AS-ParovaniePlatieb"
+    provided_by_components:
+      - "AC-FakturaciaAUctovnictvo"   # AS-ParovaniePlatieb
+    requirements: ["R-IntegraciaBankovychVypisov"]
+    model_notes:
+      - "SR: AS-ParovaniePlatieb obsluhuje BP-VyuctovanieAFakturacia z BPC01, ktorý realizuje BS-FakturaciaAZuctovanie."
+      - "REQ: AS-ParovaniePlatieb realizuje Requirement; SC: AC-FakturaciaAUctovnictvo realizuje túto službu."
+      - "AU: AS-ParovaniePlatieb je spojená s AI-RozhranieTerminalu; pre tento Requirement sa používa AI-RecepcneRozhranie (DEC-6)."
+      - "Model (.qea) má aj Realization BS-FakturaciaAZuctovanie -> Integrácia bankových výpisov; REQ view ju nezobrazuje."
+    status: "draft"

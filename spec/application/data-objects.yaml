@@ -134,3 +134,25 @@ data_objects:
       - "IS: DO-KonzumnyListok realizuje BO-Spotreba a je spojený s ART-HotelDb."
       - "Polia sú textové rozhodnutie; model ich neurčuje. Záznamy vznikajú mimo tohto Requirementu (DEC-9)."
     status: "approved"
+
+  - id: "DO-BankovaTransakcia"   # nové ID (návrh); v modeli taký element nie je
+    name: "Banková transakcia"
+    meaning: "Informácia o jednej platbe z bankového výpisu a o jej spárovaní s faktúrou."
+    owner_component: "AC-FakturaciaAUctovnictvo"
+    related_business_object: null   # model Business Object pre platbu nezobrazuje
+    sensitive_data: true
+    fields:
+      - { name: "idTransakcie", type: "text", required: true, note: "jedinečný identifikátor z bankového systému, najviac 100 znakov (DEC-10, DEC-13)" }
+      - { name: "datum", type: "date", required: true, note: "dátum platby" }
+      - { name: "suma", type: "number", required: true, note: "EUR, prichádzajúca platba, najviac 1 000 000 000, najviac 2 desatinné miesta (DEC-11, DEC-13)" }
+      - { name: "variabilnySymbol", type: "text", required: false, note: "najviac 10 znakov; môže chýbať, potom sa dá spárovať iba ručne (DEC-13)" }
+      - { name: "platitel", type: "text", required: false, note: "najviac 200 znakov; osobný údaj (DEC-13, DEC-18)" }
+      - { name: "stav", type: "text", values: ["Nesparovana", "Sparovana"], required: true }
+      - { name: "cisloFaktury", type: "reference", ref: "DO-UctovnyDoklad", required: false, note: "vyplnené iba v stave Sparovana; faktúra má najviac jednu transakciu" }
+      - { name: "sposobParovania", type: "text", values: ["Automaticke", "Rucne"], required: false, note: "vyplnené iba v stave Sparovana" }
+      - { name: "zmenil", type: "reference", ref: "ROLE-UctovnikFinancnyPracovnik", required: true, note: "rola actora poslednej zmeny (DEC-15)" }
+      - { name: "zmenene_kedy", type: "datetime", required: true, note: "čas poslednej zmeny (DEC-15)" }
+    requirements: ["R-IntegraciaBankovychVypisov"]
+    model_notes:
+      - "IS ani AST Data Object pre bankový výpis alebo platbu nezobrazujú; celý objekt je textový návrh."
+    status: "draft"

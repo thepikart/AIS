@@ -130,7 +130,7 @@ Zamestnanec, ktorý riadi tvorbu cenníka.
 - Nepoužívať ako synonymum: finančný manažér
 
 ## Účtovník / finančný pracovník
-Zamestnanec, ktorý číta cenníky pri vyhodnotení obsadenosti a výnosov (nemení ich) a podieľa sa na vyúčtovaní a fakturácii.
+Zamestnanec, ktorý číta cenníky pri vyhodnotení obsadenosti a výnosov (nemení ich) podieľa sa na vyúčtovaní a fakturácii a páruje bankové platby s faktúrami.
 - IDs: ROLE-UctovnikFinancnyPracovnik
 - Nepoužívať ako synonymum: hotelový manažér
 
@@ -208,3 +208,38 @@ Každý deň od prvého po posledný deň rezervácie vrátane; účtuje sa ako 
 Riadok ubytovania alebo spotreby so sumou na faktúre.
 - IDs: DO-UctovnyDoklad, BR-042
 - Nepoužívať ako synonymum: tarifa, konzumný lístok
+
+## Bankový výpis
+Zoznam platieb, ktoré eviduje bankový systém a z ktorých systém načítava bankové transakcie.
+- IDs: R-IntegraciaBankovychVypisov, NODE-BankovySystem
+- Nepoužívať ako synonymum: faktúra, výnosový report
+
+## Banková transakcia
+Jedna platba z bankového výpisu, ktorá je buď nespárovaná, alebo spárovaná s jednou faktúrou.
+- IDs: DO-BankovaTransakcia
+- Nepoužívať ako synonymum: kartová platba na platobnom termináli, faktúra
+
+## Párovanie platieb
+Priradenie bankovej transakcie k faktúre, ktorú uhrádza, automaticky alebo ručne.
+- IDs: AS-ParovaniePlatieb, G-AutomatickeParovaniePlatieb, INT-014
+- Nepoužívať ako synonymum: automatická fakturácia, spracovanie kartových platieb
+
+## Variabilný symbol
+Číselný údaj platby; pri automatickom párovaní sa rovná číslu faktúry bez pomlčky.
+- IDs: DO-BankovaTransakcia
+- Nepoužívať ako synonymum: číslo faktúry (má pomlčku), identifikátor transakcie
+
+## Nespárovaná transakcia
+Banková transakcia, ktorá nie je priradená k žiadnej faktúre.
+- IDs: DO-BankovaTransakcia
+- Nepoužívať ako synonymum: neuhradená faktúra
+
+## Zrušenie párovania
+Odstránenie priradenia medzi transakciou a faktúrou; transakcia ostáva evidovaná.
+- IDs: DO-BankovaTransakcia, AS-ParovaniePlatieb
+- Nepoužívať ako synonymum: storno faktúry, zmazanie transakcie
+
+## Uhradená faktúra
+Faktúra, ku ktorej je spárovaná banková transakcia; faktúra sa tým nemení.
+- IDs: DO-UctovnyDoklad, DO-BankovaTransakcia
+- Nepoužívať ako synonymum: vystavená faktúra
