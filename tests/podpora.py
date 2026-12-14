@@ -13,12 +13,16 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from evidencia_spotreby.sluzby import SpotrebaSluzba  # noqa: E402
 from evidencia_spotreby.uloziste import (KonzumnyListok, PametoveUlozisteSpotreby,  # noqa: E402
                                          UlozisteSpotrebyNedostupne)
+from fakturacia_a_uctovnictvo.parovanie import ParovanieSluzba  # noqa: E402
+from fakturacia_a_uctovnictvo.porty import PlatbaZBanky  # noqa: E402
+from fakturacia_a_uctovnictvo.rozhranie_terminalu import RozhranieTerminalu  # noqa: E402
 from fakturacia_a_uctovnictvo.sluzby import FakturaciaSluzba  # noqa: E402
 from fakturacia_a_uctovnictvo.uloziste import (PametoveUlozisteFaktur,  # noqa: E402
-                                               UlozisteFakturNedostupne)
+                                               PametoveUlozisteTransakcii, UlozisteFakturNedostupne)
 from hotelova_aplikacia.recepcne_rozhranie import RecepcneRozhranie, vytvor_server  # noqa: E402
 from hotelova_aplikacia.vnutorne_volania import (CennikyPreFakturaciu, RezervaciaPreFakturaciu,  # noqa: E402
                                                  SpotrebaPreFakturaciu, StavIzbyOdUdrzby)
+from integracna_brana.bankove_vypisy import BankoveVypisyCezBranu  # noqa: E402
 from manazment_a_cenotvorba.sluzby import SpravaCennikovSluzba  # noqa: E402
 from manazment_a_cenotvorba.uloziste import (PametoveUlozisteCennikov,  # noqa: E402
                                              UlozisteCennikovNedostupne)
@@ -180,6 +184,19 @@ class NespolahliveUlozisteFaktur(PametoveUlozisteFaktur):
         return super().zoznam()
 
 
+class NahradaBanky:
+    """Náhrada bankového systému, z ktorého číta Integračná brána (ADR-009)."""
+    nedostupne = False
+
+    def __init__(self):
+        self.platby = []
+
+    def nacitat(self):
+        if self.nedostupne:
+            raise ConnectionError("banka neodpovedá")
+        return list(self.platby)
+
+
 class Vysledok(NamedTuple):
     status: int
     typ: str
@@ -204,6 +221,10 @@ class ProstredieTestCase(unittest.TestCase):
             SpotrebaPreFakturaciu(SpotrebaSluzba(self.uloziste_spotreby)),
             hodiny=lambda: self.teraz)
         stav_izieb = RealTimeStavIzbiebSluzba(self.uloziste_izieb)
+        self.banka = NahradaBanky()
+        self.uloziste_transakcii = PametoveUlozisteTransakcii()
+        parovanie = ParovanieSluzba(self.uloziste_transakcii, self.uloziste_faktur,
+                                    BankoveVypisyCezBranu(self.banka), hodiny=lambda: self.teraz)
         rozhranie = RecepcneRozhranie(ServisneTicketySluzba(self.uloziste),
                                       SpravaUlohAPoziadaviekUdrzbySluzba(self.uloziste),
                                       stav_izieb,
@@ -212,17 +233,23 @@ class ProstredieTestCase(unittest.TestCase):
                                       VyhladavanieRezervaciiSluzba(self.uloziste_rezervacii,
                                                                    self.uloziste_profilov),
                                       sprava_cennikov, fakturacia)
-        self.server = vytvor_server(rozhranie)
-        self.port = self.server.server_address[1]
-        self.vlakno = threading.Thread(target=self.server.serve_forever, daemon=True)
-        self.vlakno.start()
+        self.port = self._spusti(rozhranie)                             # AI-RecepcneRozhranie
+        self.port_terminalu = self._spusti(RozhranieTerminalu(parovanie))   # AI-RozhranieTerminalu
 
-    def tearDown(self):
-        self.server.shutdown()
-        self.server.server_close()
-        self.vlakno.join(5)
+    def _spusti(self, rozhranie):
+        server = vytvor_server(rozhranie)
+        vlakno = threading.Thread(target=server.serve_forever, daemon=True)
+        vlakno.start()
 
-    def volaj(self, metoda, cesta, rola=None, telo=None, surove=None):
+        def zastav():
+            server.shutdown()
+            server.server_close()
+            vlakno.join(5)
+
+        self.addCleanup(zastav)
+        return server.server_address[1]
+
+    def volaj(self, metoda, cesta, rola=None, telo=None, surove=None, port=None):
         hlavicky = {}
         if rola is not None:
             hlavicky["X-Role"] = rola
@@ -230,7 +257,10 @@ class ProstredieTestCase(unittest.TestCase):
         if telo is not None:
             obsah = json.dumps(telo).encode("utf-8")
             hlavicky["Content-Type"] = "application/json"
-        spojenie = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        if port is None:
+            terminal = cesta.startswith(("/bankove-transakcie", "/nacitania-transakcii"))
+            port = self.port_terminalu if terminal else self.port
+        spojenie = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
         try:
             spojenie.request(metoda, cesta, body=obsah, headers=hlavicky)
             odpoved = spojenie.getresponse()
@@ -369,6 +399,44 @@ class FakturaTestCase(CennikTestCase):
 
     def faktura(self, cislo, rola=UCTOVNIK):
         return self.volaj("GET", f"{ZAKLAD_FAKTUR}/{cislo}", rola)
+
+
+class ParovanieTestCase(FakturaTestCase):
+    """Pomocníci pre párovanie platieb (R-IntegraciaBankovychVypisov)."""
+
+    def faktura_265(self, id_rezervacie="R1"):
+        """Vystaví faktúru so sumou 265 EUR (3 noci po 80 a obed 25) a vráti jej číslo."""
+        if not self.faktury().telo["faktury"]:
+            self.aktivny_cennik()
+        self.odhlasena(id_rezervacie)
+        self.spotreba(id_rezervacie)
+        return self.vystavena(id_rezervacie)["cisloFaktury"]
+
+    def platba(self, id_transakcie="TX-1", suma=265, vs="20260001", datum="2026-12-01", mena="EUR",
+               platitel="Jana Nováková"):
+        self.banka.platby.append(PlatbaZBanky(id_transakcie, datum, suma, mena, vs, platitel))
+
+    def nacitaj_banku(self, rola=UCTOVNIK, surove=None):
+        return self.volaj("POST", "/nacitania-transakcii", rola, surove=surove)
+
+    def nacitane(self):
+        v = self.nacitaj_banku()
+        self.assertEqual(v.status, 200, v.telo)
+        return v.telo["pocetNovych"], v.telo["pocetSparovanych"], v.telo["pocetPreskocenych"]
+
+    def transakcie(self, rola=UCTOVNIK):
+        return self.volaj("GET", "/bankove-transakcie", rola)
+
+    def transakcia(self, id_transakcie="TX-1", rola=UCTOVNIK):
+        return self.volaj("GET", f"/bankove-transakcie/{id_transakcie}", rola)
+
+    def sparuj(self, id_transakcie="TX-1", cislo="2026-0001", rola=UCTOVNIK, telo=None, surove=None):
+        if telo is None and surove is None:
+            telo = {"cisloFaktury": cislo}
+        return self.volaj("POST", f"/bankove-transakcie/{id_transakcie}/parovania", rola, telo, surove)
+
+    def zrus(self, id_transakcie="TX-1", rola=UCTOVNIK, surove=None):
+        return self.volaj("POST", f"/bankove-transakcie/{id_transakcie}/zrusenia-parovania", rola, surove=surove)
 
 
 def den(cislo):

@@ -1,7 +1,7 @@
 ## DESIGN_CONTRACT
 Mode: DESIGN_CONTRACT
-Change: R-AutomatickeVystavovanieFaktur
-Specification baseline: 0.8.0
+Change: R-IntegraciaBankovychVypisov
+Specification baseline: 0.9.0
 
 Navrhni contract podľa approved architecture a contract design profile.
 Použi registrované a človekom overené obrázky a textové podklady.

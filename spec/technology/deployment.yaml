@@ -1,5 +1,5 @@
 deployment:
   status: "not applicable"
-  reason: "Zadanie nevyžaduje deployable Artifact; ADR-004 určuje iba candidate code a tests. Platí aj pre R-AutomatickaAktualizaciaStavuIzby (ADR-005). Platí aj pre R-NastrojNaFlexibilnuSpravuCennikov (DEC-4, DEC-21). Platí aj pre R-AutomatickeVystavovanieFaktur (potvrdené 2026-12-13)."
+  reason: "Zadanie nevyžaduje deployable Artifact; ADR-004 určuje iba candidate code a tests. Platí aj pre R-AutomatickaAktualizaciaStavuIzby (ADR-005). Platí aj pre R-NastrojNaFlexibilnuSpravuCennikov (DEC-4, DEC-21). Platí aj pre R-AutomatickeVystavovanieFaktur (potvrdené 2026-12-13). Platí aj pre R-IntegraciaBankovychVypisov (DEC-20)."
   reviewed_by: "Flóra"
   confirmed_by_role: "Adriana"

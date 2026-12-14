@@ -255,4 +255,46 @@ requirements:
       - "Deployable Artifact a reuse sú pre tento Requirement not applicable (potvrdené 2026-12-13)."
       - "Známy nesúlad modelu: BPC01 (check-in, check-out) a BPC02 (Zaevidovanie požiadavky) kreslia zápis Stavu izby, čo odporuje BR-015 a BR-006; fakturáciu neblokuje."
 
+  - id: "R-IntegraciaBankovychVypisov"
+    title: "Integrácia bankových výpisov"
+    statement: >
+      Systém musí umožniť účtovníkovi / finančnému pracovníkovi načítať z bankového
+      systému transakcie bankového výpisu, automaticky ich spárovať s faktúrami,
+      zvyšné spárovať ručne, zrušiť párovanie a transakcie čítať.
+    rationale: >
+      Párovanie platieb je pomalé (ASM-PomaleParovaniePlatieb, DRV-Fakturacia);
+      požiadavka realizuje Goal G-AutomatickeParovaniePlatieb.
+    source_goals: ["G-AutomatickeParovaniePlatieb"]
+    owner: ["ROLE-UctovnikFinancnyPracovnik"]
+    priority: "must"
+    status: "approved"
+    realized_by: ["AS-ParovaniePlatieb"]
+    acceptance_scenarios: ["SC-158", "SC-159", "SC-160", "SC-161", "SC-162", "SC-163", "SC-164", "SC-165", "SC-166", "SC-167", "SC-168", "SC-169", "SC-170", "SC-171", "SC-172", "SC-173", "SC-174", "SC-175", "SC-176", "SC-177", "SC-178", "SC-179"]
+    decisions:
+      - "DEC-1 (model): AS-ParovaniePlatieb realizuje Requirement (REQ) a poskytuje ju AC-FakturaciaAUctovnictvo (SC); v SR obsluhuje BP-VyuctovanieAFakturacia, ktorý realizuje BS-FakturaciaAZuctovanie."
+      - "DEC-2: Transakcie sa načítavajú z bankového systému (NODE-BankovySystem) na vyžiadanie účtovníka; plánované načítanie nie je. Po načítaní sa automaticky párujú novonačítané transakcie."
+      - "DEC-3: Automaticky sa spáruje transakcia, ktorej variabilný symbol je číslo faktúry bez pomlčky (2026-0001 -> 20260001) a suma v EUR sa rovná sumaSpolu faktúry, ktorá ešte nemá spárovanú transakciu."
+      - "DEC-4: Nespárovaná transakcia ostáva evidovaná a účtovník ju smie spárovať ručne, iba ak sa suma rovná sumaSpolu faktúry (opravuje sa chybný alebo chýbajúci variabilný symbol). Faktúra má najviac jednu transakciu a transakcia najviac jednu faktúru; čiastočné platby nie sú."
+      - "DEC-5: Účtovník smie zrušiť ručné aj automatické párovanie; transakcia sa vráti medzi nespárované."
+      - "DEC-6: Služba sa používa cez AI-RozhranieTerminalu, ktoré realizuje AC-PlatobnyTerminal, podľa Application Usage view (ADR-009)."
+      - "DEC-7: Používateľom je iba ROLE-UctovnikFinancnyPracovnik (BPC01, BPC04, SR: priradený k BP-VyuctovanieAFakturacia)."
+      - "DEC-8: Párovanie faktúru nemení (BR-038). Faktúry uhradenosť nezobrazujú a approved contract fakturacia sa nemení; číslo faktúry je vidieť na transakcii."
+      - "DEC-9: Priorita must; technológia ako ADR-004."
+      - "DEC-10: Transakcia má jedinečný identifikátor z bankového systému, dátum, sumu, voliteľný variabilný symbol a voliteľné meno platiteľa. Transakcia s už uloženým identifikátorom sa preskočí."
+      - "DEC-11: Ukladajú sa iba prichádzajúce platby v EUR; ostatné sa ignorujú. Načíta sa to, čo banka vráti, bez filtra dátumu."
+      - "DEC-12: Pri nedostupnosti bankového systému je odpoveď 503 a nič sa neuloží. Neplatná transakcia sa preskočí, platné sa uložia a výsledok uvádza počet nových, spárovaných a preskočených."
+      - "DEC-13: Suma je najviac 1 000 000 000 EUR s najviac 2 desatinnými miestami; identifikátor najviac 100 znakov, meno platiteľa najviac 200, variabilný symbol najviac 10."
+      - "DEC-14: Ak jednej faktúre zodpovedajú dve transakcie, spáruje sa skoršia (podľa dátumu, potom identifikátora) a druhá ostane nespárovaná. Pri súbežnom ručnom párovaní uspeje prvý pokus."
+      - "DEC-15: História sa nevedie; uchováva sa iba rola a čas poslednej zmeny transakcie."
+      - "DEC-16: Číta sa zoznam všetkých transakcií (bez filtra a limitu, podľa dátumu a identifikátora) a detail transakcie."
+      - "DEC-17: Poradie chýb ako pri faktúrach: 401, 403, 400, 404, 409; nedostupnosť 503."
+      - "DEC-18: Meno platiteľa je osobný údaj a vidí ho iba účtovník; čítanie sa nezaznamenáva, doba uchovávania je mimo rozsahu."
+      - "DEC-19: AC-FakturaciaAUctovnictvo má port na bankové transakcie, ktorý implementuje AC-IntegracnaBrana; brána číta z bankového systému, v testoch z náhrady (ADR-009)."
+      - "DEC-20: Žiadny building block sa nepreberá, hoci model značí AS-ParovaniePlatieb (ABB-12) a bankový systém (SBB-15) na reuse; ich owner, verzia a maturity sú UNKNOWN. Deployable Artifact je not applicable."
+      - "DEC-21 (D-2): Do počtu preskočených sa rátajú iba už uložené a neplatné transakcie; odchádzajúce platby, iná mena a suma 0 sú mimo rozsahu a nerátajú sa."
+      - "DEC-22 (D-3): Zrušenie párovania nespárovanej transakcie sa zamietne (409)."
+      - "DEC-23 (D-4): Variabilný symbol sa s číslom faktúry bez pomlčky porovnáva ako presný text; úvodné nuly ani medzery sa neignorujú."
+    scope_notes:
+      - "Mimo rozsahu: platobný terminál a kartové platby (AC-PlatobnyTerminal), odosielanie platieb, čiastočné platby, upomienky, e-faktúry (R-PrepojenieSoStatnymPortalomEFaktur), skutočné napojenie na konkrétnu banku."
+
 constraints: []

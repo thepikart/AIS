@@ -12,7 +12,7 @@ actors_roles:
 
   - id: "ROLE-UctovnikFinancnyPracovnik"
     name: "Účtovník / finančný pracovník"
-    responsibility: "Číta cenníky pri vyhodnotení obsadenosti a výnosov (nemení ich) a podieľa sa na vyúčtovaní a fakturácii."
+    responsibility: "Číta cenníky pri vyhodnotení obsadenosti a výnosov (nemení ich) podieľa sa na vyúčtovaní a fakturácii a páruje bankové platby s faktúrami."
 
 processes:
   - id: "BP-ZaevidovaniePoziadavky"
@@ -184,18 +184,22 @@ processes:
     main_flow:
       - "Účtovník / finančný pracovník vyžiada vystavenie faktúry pre rezerváciu."
       - "Systém doplní údaje z rezervácie, profilu hosťa, aktívnych cenníkov a konzumných lístkov a vystaví faktúru (DEC-4, DEC-5)."
+      - "Párovanie platieb: účtovník vyžiada načítanie transakcií z bankového systému; systém nové transakcie spáruje s faktúrami (R-IntegraciaBankovychVypisov DEC-2, DEC-3)."
+      - "Párovanie platieb: nespárovanú transakciu účtovník spáruje ručne alebo existujúce párovanie zruší (R-IntegraciaBankovychVypisov DEC-4, DEC-5)."
     exceptions:
       - "Rezervácia neexistuje alebo nie je v stave Odhlasena, faktúra nevznikne."
       - "Faktúra pre rezerváciu už existuje, pokus sa zamietne (DEC-7)."
       - "Chýba cena, typ izby alebo iný potrebný údaj, faktúra nevznikne (DEC-6)."
       - "Služba alebo zdroj údajov je nedostupný, actor akciu zopakuje (QR-001)."
+      - "Párovanie platieb: bankový systém je nedostupný, actor načítanie zopakuje (QR-001)."
+      - "Párovanie platieb: transakcia nezodpovedá žiadnej faktúre, ostane nespárovaná; ručné párovanie s inou sumou alebo s uhradenou faktúrou sa zamietne (R-IntegraciaBankovychVypisov DEC-4)."
     outcome: "Faktúra je vystavená; nastáva BE-PobytUzavretyAVyuctovany."
     provides_business_services: ["BS-FakturaciaAZuctovanie"]
     accesses_business_objects: ["BO-Faktura", "BO-Rezervacia", "BO-Spotreba"]
-    served_by_application_services: ["AS-AutomatickaFakturacia"]
-    requirements: ["R-AutomatickeVystavovanieFaktur"]
+    served_by_application_services: ["AS-AutomatickaFakturacia", "AS-ParovaniePlatieb"]
+    requirements: ["R-AutomatickeVystavovanieFaktur", "R-IntegraciaBankovychVypisov"]
     model_notes:
       - "BPC01: proces číta BO-Rezervacia, číta a zapisuje BO-Faktura a realizuje aj BS-SynchronizaciaSExternymiSystemami (mimo rozsahu)."
       - "BPC04: samostatný element s rovnakým názvom číta BO-Spotreba a zapisuje BO-Faktura; spotreba rezervácie je súčasťou jednej faktúry (DEC-3)."
-      - "SR, AU: proces obsluhuje aj AS-ParovaniePlatieb; mimo rozsahu tohto Requirementu."
+      - "SR, AU: proces obsluhuje aj AS-ParovaniePlatieb; patrí k R-IntegraciaBankovychVypisov. Trigger a preconditions tohto procesu sa týkajú iba vystavenia faktúry."
     status: "approved"

@@ -101,26 +101,51 @@ application_components:
     responsibility: >
       Poskytuje AS-AutomatickaFakturacia, ktorou účtovník / finančný pracovník
       vystavuje a číta faktúry (DO-UctovnyDoklad). Faktúry vlastní; údaje iných
-      komponentov iba číta.
+      komponentov iba číta. Poskytuje AS-ParovaniePlatieb,
+      načítava transakcie z bankového systému, vlastní ich (DO-BankovaTransakcia) a páruje
+      ich s faktúrami; faktúry pritom nemení.
     provides_services:
       - "AS-AutomatickaFakturacia"
+      - "AS-ParovaniePlatieb"
     uses_services:
       - "AS-SpravaCennikovAOptimalizaciaCien"
       - "AS-SpravaRezervaciiACheckIn"
       - "AS-SpravaSpotreby"
     owns_data_objects:
       - "DO-UctovnyDoklad"   # DEC-9; AST zobrazuje iba Access
+      - "DO-BankovaTransakcia"   # model tento Data Object nemá
     allowed_dependencies:    # iba čítanie; ADR-007 (Accepted)
       - "AC-ManazmentACenotvorba"
       - "AC-RecepciaARezervacie"
       - "AC-EvidenciaSpotreby"
     requirements:
       - "R-AutomatickeVystavovanieFaktur"
+      - "R-IntegraciaBankovychVypisov"
     model_notes:
       - "SC: realizuje AS-AutomatickaFakturacia a AS-ParovaniePlatieb a obsluhuje AC-HotelovaAplikacia a AC-IntegracnaBrana."
+      - "Bankový systém je v modeli iba technologický uzol (TECH: NODE-BankovySystem na NET-Internet), nie Application Component; externá závislosť na ňom je cez port, ktorý implementuje AC-IntegracnaBrana (ADR-009)."
       - "TU: je vnorený v AC-HotelovaAplikacia."
-      - "ACO: AC-HotelovaAplikacia má k nemu Flow; skladá sa z neho AC-PlatobnyTerminal."
+      - "ACO: AC-HotelovaAplikacia má k nemu Flow; skladá sa z neho AC-PlatobnyTerminal, ktorý realizuje AI-RozhranieTerminalu; cez toto rozhranie sa vystavuje AS-ParovaniePlatieb (ADR-009)."
       - "AST: pristupuje k DO-UctovnyDoklad; agreguje ho ACOL-Administrativa."
+    status: "approved"
+
+  - id: "AC-IntegracnaBrana"
+    name: "Integračná brána (API Gateway)"
+    type: "Application Component"
+    responsibility: >
+      Pre R-IntegraciaBankovychVypisov číta bankové transakcie z bankového systému a odovzdáva
+      ich fakturácii cez jej port (INT-015). Dáta nevlastní ani neukladá. Ostatné zodpovednosti
+      brány z modelu (e-faktúry, OTA) táto zmena nešpecifikuje.
+    provides_services: []
+    uses_services: []
+    owns_data_objects: []
+    allowed_dependencies:    # iba port fakturácie; ADR-009 (Accepted)
+      - "AC-FakturaciaAUctovnictvo"
+    requirements:
+      - "R-IntegraciaBankovychVypisov"
+    model_notes:
+      - "SC: AC-FakturaciaAUctovnictvo ju obsluhuje (bankové výpisy, e-faktúry)."
+      - "Väzbu brána – bankový systém model nezobrazuje."
     status: "approved"
 
   - id: "AC-EvidenciaSpotreby"

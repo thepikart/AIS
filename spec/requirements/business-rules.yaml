@@ -449,3 +449,93 @@ business_rules:
     requirements: ["R-AutomatickeVystavovanieFaktur"]
     scenarios: ["SC-154", "SC-155"]
     status: "approved"
+
+  - id: "BR-045"
+    title: "Jedinečnosť transakcie"
+    type: "invariant"
+    statement: >
+      Transakcia má jedinečný identifikátor z bankového systému. Transakcia s už uloženým identifikátorom sa preskočí a uložený záznam sa nezmení (DEC-10).
+    owner: "ROLE-UctovnikFinancnyPracovnik"
+    requirements: ["R-IntegraciaBankovychVypisov"]
+    scenarios: ["SC-161"]
+    status: "approved"
+
+  - id: "BR-046"
+    title: "Platnosť a rozsah transakcie"
+    type: "rule"
+    statement: >
+      Ukladajú sa iba prichádzajúce platby v EUR. Platná transakcia má identifikátor (najviac 100 znakov), dátum a sumu (najviac 1 000 000 000, najviac 2 desatinné miesta); voliteľný variabilný symbol má najviac 10 a meno platiteľa najviac 200 znakov. Neplatná sa preskočí, platné sa uložia (DEC-10, DEC-11, DEC-12, DEC-13).
+    owner: "ROLE-UctovnikFinancnyPracovnik"
+    requirements: ["R-IntegraciaBankovychVypisov"]
+    scenarios: ["SC-162", "SC-163"]
+    status: "approved"
+
+  - id: "BR-047"
+    title: "Automatické párovanie"
+    type: "rule"
+    statement: >
+      Novonačítaná transakcia sa spáruje, ak jej variabilný symbol je číslo faktúry bez pomlčky (presná textová zhoda), suma sa rovná sumaSpolu a faktúra nemá transakciu. Pri viacerých pre jednu faktúru sa spáruje skoršia podľa dátumu, potom identifikátora (DEC-3, DEC-14, DEC-23).
+    owner: "ROLE-UctovnikFinancnyPracovnik"
+    requirements: ["R-IntegraciaBankovychVypisov"]
+    scenarios: ["SC-158", "SC-159", "SC-160", "SC-179"]
+    status: "approved"
+
+  - id: "BR-048"
+    title: "Kedy sa načítava a páruje"
+    type: "rule"
+    statement: >
+      Transakcie sa načítavajú iba na vyžiadanie účtovníka. Automaticky sa párujú iba novonačítané (DEC-2).
+    owner: "ROLE-UctovnikFinancnyPracovnik"
+    requirements: ["R-IntegraciaBankovychVypisov"]
+    scenarios: ["SC-164"]
+    status: "approved"
+
+  - id: "BR-049"
+    title: "Výsledok načítania"
+    type: "rule"
+    statement: >
+      Pri nedostupnosti bankového systému sa nič neuloží. Výsledok úspešného načítania uvádza počet nových, spárovaných a preskočených. Preskočené sú iba už uložené a neplatné; odchádzajúce, v inej mene a so sumou 0 sú mimo rozsahu a nerátajú sa (DEC-12, DEC-21).
+    owner: "ROLE-UctovnikFinancnyPracovnik"
+    requirements: ["R-IntegraciaBankovychVypisov"]
+    scenarios: ["SC-165", "SC-177"]
+    status: "approved"
+
+  - id: "BR-050"
+    title: "Kardinalita a ručné párovanie"
+    type: "invariant"
+    statement: >
+      Transakcia má najviac jednu faktúru a faktúra najviac jednu transakciu, aj pri súbežných pokusoch. Ručne sa páruje iba nespárovaná transakcia so sumou rovnou sumaSpolu faktúry bez transakcie; čiastočné platby nie sú (DEC-4, DEC-14).
+    owner: "ROLE-UctovnikFinancnyPracovnik"
+    requirements: ["R-IntegraciaBankovychVypisov"]
+    scenarios: ["SC-166", "SC-167", "SC-168", "SC-169"]
+    status: "approved"
+
+  - id: "BR-051"
+    title: "Zrušenie párovania"
+    type: "rule"
+    statement: >
+      Účtovník smie zrušiť ručné aj automatické párovanie; transakcia sa vráti medzi nespárované. Zrušenie na nespárovanej transakcii sa zamietne (409). Párovanie ani jeho zrušenie nemení faktúru (DEC-5, DEC-8, DEC-22).
+    owner: "ROLE-UctovnikFinancnyPracovnik"
+    requirements: ["R-IntegraciaBankovychVypisov"]
+    scenarios: ["SC-170", "SC-178"]
+    status: "approved"
+
+  - id: "BR-052"
+    title: "Čítanie transakcií"
+    type: "rule"
+    statement: >
+      Číta sa zoznam všetkých transakcií bez filtra a limitu, podľa dátumu a identifikátora, a detail transakcie (DEC-16).
+    owner: "ROLE-UctovnikFinancnyPracovnik"
+    requirements: ["R-IntegraciaBankovychVypisov"]
+    scenarios: ["SC-171", "SC-172", "SC-173"]
+    status: "approved"
+
+  - id: "BR-053"
+    title: "Poradie kontrol a chyby párovania"
+    type: "rule"
+    statement: >
+      Kontroly sa vyhodnocujú v poradí 401, 403, 400, 404 (neznáma transakcia alebo faktúra), 409 (porušenie BR-050 alebo zrušenie nespárovanej transakcie, s rozlíšeným dôvodom); nedostupnosť je 503 (DEC-12, DEC-17).
+    owner: "ROLE-UctovnikFinancnyPracovnik"
+    requirements: ["R-IntegraciaBankovychVypisov"]
+    scenarios: ["SC-176"]
+    status: "approved"

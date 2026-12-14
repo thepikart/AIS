@@ -413,14 +413,38 @@ class RecepcneRozhranie:
                        "application/json")
 
 
-def vytvor_server(rozhranie: RecepcneRozhranie, host="127.0.0.1", port=0) -> ThreadingHTTPServer:
+def vytvor_server(rozhranie, host="127.0.0.1", port=0) -> ThreadingHTTPServer:
+    """HTTP server aplikácie nad rozhraním s metódou spracuj(metoda, cesta, rola, telo_bajty)."""
     class Handler(BaseHTTPRequestHandler):
-        def _obsluz(self):
+        def _telo_po_castiach(self):
+            """Telo s Transfer-Encoding: chunked. Nečitateľné telo sa berie ako neprázdne neplatné."""
+            casti = []
+            while True:
+                try:
+                    dlzka = int(self.rfile.readline(65537).split(b";")[0].strip(), 16)
+                except ValueError:
+                    return b"\x00"
+                if dlzka < 0:
+                    return b"\x00"
+                if dlzka == 0:
+                    break
+                casti.append(self.rfile.read(dlzka))
+                self.rfile.readline(3)
+            while self.rfile.readline(65537) not in (b"\r\n", b"\n", b""):
+                pass
+            return b"".join(casti)
+
+        def _telo(self):
+            if "chunked" in (self.headers.get("Transfer-Encoding") or "").lower():
+                return self._telo_po_castiach()
             try:
                 dlzka = int(self.headers.get("Content-Length") or 0)
             except ValueError:
                 dlzka = 0
-            telo = self.rfile.read(dlzka) if dlzka > 0 else b""
+            return self.rfile.read(dlzka) if dlzka > 0 else b""
+
+        def _obsluz(self):
+            telo = self._telo()
             odpoved = rozhranie.spracuj(self.command, self.path, self.headers.get("X-Role"), telo)
             obsah = b"" if odpoved.status == 204 else _do_json(odpoved.telo).encode("utf-8")
             self.send_response(odpoved.status)

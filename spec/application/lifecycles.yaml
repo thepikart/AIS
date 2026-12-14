@@ -81,3 +81,13 @@ lifecycles:
     notes:
       - "Jediný stav; faktúra sa neupravuje, nemaže ani nestornuje (BR-038)."
     status: "approved"
+
+  - id: "LC-DO-BankovaTransakcia"
+    data_object: "DO-BankovaTransakcia"
+    initial_state: "Nesparovana"
+    transitions:
+      - { from: "Nesparovana", to: "Sparovana", trigger: "automatické párovanie pri načítaní (BR-047) alebo ručné párovanie (BR-050)" }
+      - { from: "Sparovana", to: "Nesparovana", trigger: "zrušenie párovania (BR-051)" }
+    notes:
+      - "Automatické spárovanie môže nasledovať v tom istom načítaní. Transakcia sa nemaže; zrušenie v stave Nesparovana sa zamietne (BR-051)."
+    status: "approved"
