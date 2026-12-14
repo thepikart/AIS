@@ -14,7 +14,7 @@ architecture_context:
     - "spec/architecture/views/B-01-organization.png"
     - "spec/architecture/views/B-01-requirements-realization.png"
     - "spec/architecture/views/B-02-service-realization.png"
-    - "spec/architecture/views/B-01-solution-concept.png"
+    - "spec/architecture/views/B-02-solution-concept.png"
     - "spec/architecture/views/B-01-technology-usage.png"
     - "spec/architecture/views/B-01-technology.png"
   reviewed_by: "Adriana"
@@ -23,7 +23,7 @@ views:
   - { code: "MOT", viewpoint: "Motivation", image_path: "spec/architecture/views/B-01-motivation.png" }
   - { code: "REQ", viewpoint: "Requirements Realization", image_path: "spec/architecture/views/B-01-requirements-realization.png" }
   - { code: "ORG", viewpoint: "Organization", image_path: "spec/architecture/views/B-01-organization.png" }
-  - { code: "SC", viewpoint: "Solution Concept", image_path: "spec/architecture/views/B-01-solution-concept.png" }
+  - { code: "SC", viewpoint: "Solution Concept", image_path: "spec/architecture/views/B-02-solution-concept.png" }
   - { code: "BPC01", viewpoint: "Business Process Cooperation - BPC01 Správa pobytu hosťa", image_path: "spec/architecture/views/B-02-business-process-cooperation-01.png" }
   - { code: "BPC02", viewpoint: "Business Process Cooperation - BPC02 Servis a údržba izby", image_path: "spec/architecture/views/B-02-business-process-cooperation-02.png" }
   - { code: "BPC03", viewpoint: "Business Process Cooperation - BPC03 Správa cien", image_path: "spec/architecture/views/B-02-business-process-cooperation-03.png" }
@@ -378,16 +378,17 @@ relationship_notes:
   - { source: "AC-FakturaciaAUctovnictvo", type: "Serving", target: "AC-IntegracnaBrana", views: [SC] }
   - { source: "AC-HotelovaAplikacia", type: "Realization", target: "G-CentralizaciaUdajovAUloh", views: [SC] }
   - { source: "AC-HotelovaAplikacia", type: "Realization", target: "G-DigitalnyZoznamUloh", views: [SC] }
-  - { source: "AC-HotelovaAplikacia", type: "Serving", target: "ROLE-HotelovyManazer", views: [SC] }
-  - { source: "AC-HotelovaAplikacia", type: "Serving", target: "ROLE-PracovnikUdrzby", views: [SC] }
-  - { source: "AC-HotelovaAplikacia", type: "Serving", target: "ROLE-Recepcny", views: [SC] }
-  - { source: "AC-HotelovaAplikacia", type: "Serving", target: "ROLE-UctovnikFinancnyPracovnik", views: [SC] }
+  - { source: "AC-HotelovaAplikacia", type: "Serving", target: "ACT-ManazmentHotela", views: [SC] }
+  - { source: "AC-HotelovaAplikacia", type: "Serving", target: "ACT-Udrzba", views: [SC] }
+  - { source: "AC-HotelovaAplikacia", type: "Serving", target: "ACT-Recepcia", views: [SC] }
+  - { source: "AC-HotelovaAplikacia", type: "Serving", target: "ACT-FinnancneOddelenieHotela", views: [SC] }
   - { source: "AC-IntegracnaBrana", type: "Realization", target: "G-EvidenciaFakturSFS", views: [SC] }
   - { source: "AC-IntegracnaBrana", type: "Realization", target: "G-IntegraciaSExternymiRozhraniami", views: [SC] }
   - { source: "AC-IntegracnaBrana", type: "Serving", target: "AC-OTABookingKanaly", views: [SC, ACO] }
   - { source: "AC-IntegracnaBrana", type: "Serving", target: "AC-StatnyPortalEFaktur", views: [SC] }
   - { source: "AC-ManazmentACenotvorba", type: "Realization", target: "AS-SpravaCennikovAOptimalizaciaCien", views: [SC] }
   - { source: "AC-ManazmentACenotvorba", type: "Serving", target: "AC-HotelovaAplikacia", views: [SC, TU], note: "V TU zobrazené iba vnorením komponentu do Hotelovej aplikácie, nie čiarou; v AST sa nezobrazuje." }
+  - { source: "AC-ManazmentACenotvorba", type: "Serving", target: "AC-IntegracnaBrana", views: [SC] }
   - { source: "AS-ParovaniePlatieb", type: "Realization", target: "G-AutomatickeParovaniePlatieb", views: [SC] }
   - { source: "AS-RealTimeStavIzieb", type: "Realization", target: "G-PrehladBlokovanychAObsadenychIzieb", views: [SC] }
   - { source: "AS-RealTimeStavIzieb", type: "Realization", target: "G-RealTimePrehladStavuIzieb", views: [SC] }
@@ -473,6 +474,7 @@ relationship_notes:
   - { source: "ROLE-Recepcny", type: "Assignment", target: "BP-CheckOut", views: [SR] }
   - { source: "ROLE-Recepcny", type: "Assignment", target: "BP-PrijatieRezervacie", views: [SR] }
   - { source: "AS-RESTAPISluzba", type: "Serving", target: "BP-PrijatieRezervacie", views: [SR] }
+  - { source: "AS-RESTAPISluzba", type: "Serving", target: "BP-ZverejnenieCien", views: [SR] }
   - { source: "AS-ServisneTickety", type: "Serving", target: "BP-ZaevidovaniePoziadavky", views: [SR] }
   - { source: "AS-SpravaCennikovAOptimalizaciaCien", type: "Serving", target: "BP-NastavenieCennika", views: [SR] }
   - { source: "AS-SpravaCennikovAOptimalizaciaCien", type: "Serving", target: "BP-VyhodnotenieObsadenostiAVynosov", views: [SR, AU] }

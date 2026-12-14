@@ -106,9 +106,9 @@ supporting:
       status: "approved"
       reviewed_by: "Adriana"
 
-    - path: "spec/architecture/views/B-01-solution-concept.png"
+    - path: "spec/architecture/views/B-02-solution-concept.png"
       viewpoint: "Solution Concept"
-      model_baseline: "B-01"
+      model_baseline: "B-02"
       status: "approved"
       reviewed_by: "Adriana"
 
