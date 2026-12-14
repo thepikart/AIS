@@ -1,0 +1,350 @@
+# Mode: DESIGN_CONTRACT | spec baseline 0.9.0 | architektonický baseline B-02
+# Requirement: R-IntegraciaBankovychVypisov | INT-014
+# STATUS: APPROVED 0.1.0 (Adriana, 2026-12-14), parovanie-platieb.approval.yaml
+# Policy: spec/policies/contract-design-profile.yaml (OpenAPI 3.1, kebab-case plural nouns, lowerCamelCase operationId,
+#   RFC 3339 UTC, problem-details, bez automatického retry a bez idempotency key, autorizácia per operation,
+#   X-Role: 401 pri chýbajúcej role, 403 pri role bez oprávnenia).
+openapi: 3.1.0
+info:
+  title: Párovanie platieb
+  version: 0.1.0
+  description: >
+    HTTP REST contract pre načítanie bankových transakcií, ich čítanie, ručné párovanie a zrušenie párovania.
+    Poskytuje AC-FakturaciaAUctovnictvo (AS-ParovaniePlatieb) cez AI-RecepcneRozhranie v AC-HotelovaAplikacia (DEC-6).
+    Komunikácia je synchrónna, bez push a bez brokera.
+    Všetky operácie smie iba ROLE-UctovnikFinancnyPracovnik, iná alebo neznáma rola dostane 403 (QR-018).
+    Rola sa posiela v hlavičke X-Role. Typ HTTP bezpečnostnej schémy profil neurčuje, preto nie je definovaný.
+    Kontroly sa vyhodnocujú v poradí 401, 403, 400, 404, 409; nedostupnosť je 503 (BR-053).
+    Bez automatického retry a idempotency key; pri chybe actor akciu zopakuje manuálne (QR-020).
+    Žiadna operácia nemení faktúru (BR-051); approved contract fakturacia sa nemení (DEC-8).
+    Transakcia sa neupravuje ani nemaže. Servery (base URL) nie sú v spec určené, preto nie sú uvedené.
+  x-status: approved
+  x-requirements: [R-IntegraciaBankovychVypisov]
+  x-component: AC-FakturaciaAUctovnictvo
+  x-exposed-by: AI-RecepcneRozhranie
+tags:
+  - name: bankove-transakcie
+paths:
+  /nacitania-transakcii:
+    post:
+      operationId: nacitatTransakcie
+      tags: [bankove-transakcie]
+      summary: Načítať transakcie z bankového systému a automaticky ich spárovať
+      description: >
+        Bez tela požiadavky; neprázdne telo je 400. Načíta všetko, čo bankový systém vráti, bez filtra dátumu (DEC-11).
+        Poradie spracovania každej transakcie:
+        (1) suma nie je kladná alebo mena je iná ako EUR: mimo rozsahu, neuloží sa a neráta sa (BR-046, BR-049);
+        (2) neplatná podľa BR-046: preskočí sa a ráta sa do pocetPreskocenych;
+        (3) identifikátor je už uložený: preskočí sa a ráta sa, uložený záznam sa nezmení (BR-045);
+        (4) inak sa uloží ako nová.
+        Automaticky sa párujú iba nové transakcie (BR-048): variabilný symbol sa presne rovná číslu faktúry bez
+        pomlčky, suma sa rovná sumaSpolu a faktúra nemá transakciu; pri viacerých pre jednu faktúru sa spáruje
+        skoršia podľa datum, potom idTransakcie (BR-047, BR-050).
+        Pri 503 sa neuloží nič (BR-049).
+      x-authorization-roles: [ROLE-UctovnikFinancnyPracovnik]
+      x-requirements: [R-IntegraciaBankovychVypisov]
+      x-interactions: [INT-014, INT-015]
+      x-application-services: [AS-ParovaniePlatieb]
+      x-component: AC-FakturaciaAUctovnictvo
+      x-business-rules: [BR-045, BR-046, BR-047, BR-048, BR-049, BR-050, BR-053]
+      x-quality-requirements: [QR-018, QR-020]
+      x-data-objects: [DO-BankovaTransakcia, DO-UctovnyDoklad]
+      x-lifecycle: LC-DO-BankovaTransakcia
+      x-scenarios: [SC-158, SC-159, SC-160, SC-161, SC-162, SC-163, SC-164, SC-165, SC-174, SC-177, SC-179]
+      responses:
+        '200':
+          description: Načítanie prebehlo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VysledokNacitania'
+        '400':
+          $ref: '#/components/responses/NeplatnyVstup'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/ChybajuceOpravnenie'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+  /bankove-transakcie:
+    get:
+      operationId: zobrazitZoznamTransakcii
+      tags: [bankove-transakcie]
+      summary: Zobraziť všetky transakcie
+      description: >
+        Všetky transakcie bez filtra, limitu a stránkovania, zoradené podľa datum vzostupne, potom podľa
+        idTransakcie (BR-052). Ak žiadna neexistuje, zoznam je prázdny. Čítanie sa nezaznamenáva (QR-019).
+      x-authorization-roles: [ROLE-UctovnikFinancnyPracovnik]
+      x-requirements: [R-IntegraciaBankovychVypisov]
+      x-interactions: [INT-014]
+      x-application-services: [AS-ParovaniePlatieb]
+      x-component: AC-FakturaciaAUctovnictvo
+      x-business-rules: [BR-052, BR-053]
+      x-quality-requirements: [QR-018, QR-019, QR-020]
+      x-data-objects: [DO-BankovaTransakcia]
+      x-scenarios: [SC-171, SC-173, SC-174, SC-175]
+      responses:
+        '200':
+          description: Zoznam transakcií (môže byť prázdny).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ZoznamTransakcii'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/ChybajuceOpravnenie'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+  /bankove-transakcie/{idTransakcie}:
+    parameters:
+      - $ref: '#/components/parameters/IdTransakcie'
+    get:
+      operationId: zobrazitTransakciu
+      tags: [bankove-transakcie]
+      summary: Zobraziť detail transakcie
+      description: Vráti transakciu s jej párovaním a rolou a časom poslednej zmeny (BR-052, DEC-15).
+      x-authorization-roles: [ROLE-UctovnikFinancnyPracovnik]
+      x-requirements: [R-IntegraciaBankovychVypisov]
+      x-interactions: [INT-014]
+      x-application-services: [AS-ParovaniePlatieb]
+      x-component: AC-FakturaciaAUctovnictvo
+      x-business-rules: [BR-052, BR-053]
+      x-quality-requirements: [QR-018, QR-019, QR-020]
+      x-data-objects: [DO-BankovaTransakcia]
+      x-scenarios: [SC-172, SC-174, SC-176]
+      responses:
+        '200':
+          $ref: '#/components/responses/Transakcia'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/ChybajuceOpravnenie'
+        '404':
+          $ref: '#/components/responses/Neexistuje'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+  /bankove-transakcie/{idTransakcie}/parovania:
+    parameters:
+      - $ref: '#/components/parameters/IdTransakcie'
+    post:
+      operationId: sparovatTransakciu
+      tags: [bankove-transakcie]
+      summary: Ručne spárovať nespárovanú transakciu s faktúrou
+      description: >
+        Neznáma transakcia alebo faktúra je 404. Konflikt 409 sa vyhodnocuje v poradí: transakcia je už spárovaná,
+        faktúra už má transakciu, suma sa nerovná sumaSpolu (BR-050). Pri súbežných pokusoch uspeje prvý.
+        Faktúra sa nemení.
+      x-authorization-roles: [ROLE-UctovnikFinancnyPracovnik]
+      x-requirements: [R-IntegraciaBankovychVypisov]
+      x-interactions: [INT-014]
+      x-application-services: [AS-ParovaniePlatieb]
+      x-component: AC-FakturaciaAUctovnictvo
+      x-business-rules: [BR-050, BR-053]
+      x-quality-requirements: [QR-018, QR-019, QR-020]
+      x-data-objects: [DO-BankovaTransakcia, DO-UctovnyDoklad]
+      x-lifecycle: LC-DO-BankovaTransakcia
+      x-scenarios: [SC-166, SC-167, SC-168, SC-169, SC-174]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParovanieVstup'
+      responses:
+        '200':
+          $ref: '#/components/responses/Transakcia'
+        '400':
+          $ref: '#/components/responses/NeplatnyVstup'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/ChybajuceOpravnenie'
+        '404':
+          $ref: '#/components/responses/Neexistuje'
+        '409':
+          $ref: '#/components/responses/Konflikt'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+  /bankove-transakcie/{idTransakcie}/zrusenia-parovania:
+    parameters:
+      - $ref: '#/components/parameters/IdTransakcie'
+    post:
+      operationId: zrusitParovanie
+      tags: [bankove-transakcie]
+      summary: Zrušiť párovanie transakcie
+      description: >
+        Bez tela požiadavky; neprázdne telo je 400. Ručné aj automatické párovanie sa dá zrušiť; transakcia sa vráti
+        do stavu Nesparovana. Nespárovaná transakcia je 409. Faktúra sa nemení (BR-051).
+      x-authorization-roles: [ROLE-UctovnikFinancnyPracovnik]
+      x-requirements: [R-IntegraciaBankovychVypisov]
+      x-interactions: [INT-014]
+      x-application-services: [AS-ParovaniePlatieb]
+      x-component: AC-FakturaciaAUctovnictvo
+      x-business-rules: [BR-051, BR-053]
+      x-quality-requirements: [QR-018, QR-019, QR-020]
+      x-data-objects: [DO-BankovaTransakcia]
+      x-lifecycle: LC-DO-BankovaTransakcia
+      x-scenarios: [SC-170, SC-174, SC-178]
+      responses:
+        '200':
+          $ref: '#/components/responses/Transakcia'
+        '400':
+          $ref: '#/components/responses/NeplatnyVstup'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/ChybajuceOpravnenie'
+        '404':
+          $ref: '#/components/responses/Neexistuje'
+        '409':
+          $ref: '#/components/responses/Konflikt'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+components:
+  parameters:
+    IdTransakcie:
+      name: idTransakcie
+      in: path
+      required: true
+      description: Identifikátor z bankového systému, percent-encoded. Hodnota bez zodpovedajúcej transakcie vráti 404.
+      schema:
+        type: string
+        minLength: 1
+  schemas:
+    ParovanieVstup:
+      type: object
+      additionalProperties: false
+      required: [cisloFaktury]
+      properties:
+        cisloFaktury:
+          type: string
+          pattern: '\S'
+    VysledokNacitania:
+      type: object
+      required: [pocetNovych, pocetSparovanych, pocetPreskocenych]
+      properties:
+        pocetNovych:
+          type: integer
+          minimum: 0
+        pocetSparovanych:
+          type: integer
+          minimum: 0
+          description: Koľko z nových sa spárovalo automaticky.
+        pocetPreskocenych:
+          type: integer
+          minimum: 0
+          description: Už uložené a neplatné; bez transakcií mimo rozsahu (BR-049).
+    Transakcia:
+      type: object
+      description: Reprezentácia DO-BankovaTransakcia.
+      required: [idTransakcie, datum, suma, variabilnySymbol, platitel, stav, cisloFaktury, sposobParovania, zmenil, zmeneneKedy]
+      properties:
+        idTransakcie:
+          type: string
+          maxLength: 100
+          pattern: '\S'
+        datum:
+          type: string
+          format: date
+        suma:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 1000000000
+          multipleOf: 0.01
+          description: EUR.
+        variabilnySymbol:
+          type: [string, 'null']
+          maxLength: 10
+        platitel:
+          type: [string, 'null']
+          maxLength: 200
+          description: Osobný údaj (QR-019).
+        stav:
+          type: string
+          enum: [Nesparovana, Sparovana]
+        cisloFaktury:
+          type: [string, 'null']
+          description: Vyplnené iba v stave Sparovana.
+        sposobParovania:
+          type: [string, 'null']
+          enum: [Automaticke, Rucne, null]
+          description: Vyplnené iba v stave Sparovana.
+        zmenil:
+          type: string
+          const: ROLE-UctovnikFinancnyPracovnik
+        zmeneneKedy:
+          type: string
+          format: date-time
+          description: RFC 3339 UTC.
+    ZoznamTransakcii:
+      type: object
+      required: [transakcie]
+      properties:
+        transakcie:
+          type: array
+          items:
+            $ref: '#/components/schemas/Transakcia'
+    ProblemDetails:
+      type: object
+      description: Chyba podľa problem-details (RFC 9457).
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+        dovod:
+          type: string
+          description: Rozlíšenie dôvodu pri 409 (BR-053).
+          enum: [TransakciaUzSparovana, FakturaUzSparovana, SumaNesedi, TransakciaNesparovana]
+  responses:
+    Transakcia:
+      description: Transakcia po akcii alebo jej detail.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Transakcia'
+    NeplatnyVstup:
+      description: Neplatný vstup; nič sa nezmenilo.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Neprihlaseny:
+      description: Používateľ nie je prihlásený (chýba X-Role) (QR-018).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    ChybajuceOpravnenie:
+      description: Rola na túto akciu nemá oprávnenie (QR-018); nič sa nezmenilo.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Neexistuje:
+      description: Transakcia alebo faktúra neexistuje (BR-053).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Konflikt:
+      description: Akcia sa nevykonala; dôvod je v poli dovod (BR-050, BR-051).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Nedostupne:
+      description: Služba alebo bankový systém je dočasne nedostupný; nič sa neuložilo, actor akciu zopakuje ručne (QR-020).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
