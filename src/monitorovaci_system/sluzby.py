@@ -42,6 +42,10 @@ class ItTicketySluzba:
             raise NeplatnyVstup("Neznámy cieľ.")
         if not isinstance(popis, str) or not popis.strip():
             raise NeplatnyVstup("Popis musí byť neprázdny text.")
+        try:
+            popis.encode("utf-8")   # osamotený surrogate z JSON by sa nedal zapísať do žiadnej odpovede
+        except UnicodeEncodeError:
+            raise NeplatnyVstup("Popis obsahuje neplatný znak.")
         ticket = ItTicket(_nove_id(), ciel, popis, RUCNE, Zaznam(rola, self._hodiny()))
         self._uloziste.pridat(ticket)
         return ticket

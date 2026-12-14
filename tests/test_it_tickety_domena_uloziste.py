@@ -23,6 +23,18 @@ class HranicnePripadyTest(MonitoringTestCase):
                 self.assertEqual(self.zaloz(surove=surove).status, 400)
         self.assertEqual(self.tickety(), [])
 
+    def test_popis_so_surrogate_nic_neulozi(self):      # VERIFY F-1, QR-027
+        for popis in (rb"\ud800", rb"text \udfff"):
+            with self.subTest(popis=popis):
+                v = self.zaloz(surove=b'{"ciel": "IntegracnaBrana", "popis": "' + popis + b'"}')
+                self.assertEqual(v.status, 400)
+        self.assertEqual(self.zobraz().status, 200)
+        self.assertEqual(self.tickety(), [])
+
+    def test_popis_s_parom_surrogate_je_platny(self):
+        v = self.zaloz(surove=rb'{"ciel": "IntegracnaBrana", "popis": "\ud83d\ude00"}')
+        self.assertEqual((v.status, v.telo["popis"]), (201, "\U0001F600"))
+
     def test_telo_po_castiach(self):
         telo = b'{"ciel": "IntegracnaBrana", "popis": "x"}'
         self.assertEqual(self.volaj("POST", "/it-tickety", INZINIER, surove=iter([telo[:10], telo[10:]])).status, 201)

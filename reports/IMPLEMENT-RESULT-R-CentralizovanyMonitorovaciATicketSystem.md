@@ -30,3 +30,9 @@ R-CentralizovanyMonitorovaciATicketSystem → US-026, US-027 → BR-066..073, QR
 
 ## ADR
 Nový ADR nevznikol.
+
+## Doplnenie po VERIFY_CHANGE (2026-12-14)
+- F-1: popis s osamoteným surrogate znakom sa zamietne (400) ešte pred uložením (`src/monitorovaci_system/sluzby.py`); platný pár surrogate sa prijíma. Pribudli dva testy, prvý pred opravou zlyhal.
+- Celá sada po oprave: 422 testov, 0 zlyhaní.
+- F-2 sa neopravoval (contract dialekt regexu neurčuje).
+- Approved contracts ani specification sa nemenili.
