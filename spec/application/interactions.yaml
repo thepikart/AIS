@@ -181,7 +181,7 @@ interactions:
     purpose: "vytvorenie rezervácie z objednávky OTA (SC: OTA synchronizácia)"
     communication_style: "synchronous"
     requirements: ["R-RESTAPIRozhranie"]
-    decision: "DEC-11: vnútorné synchrónne volanie (ADR-010, Proposed)."
+    decision: "DEC-11: vnútorné synchrónne volanie (ADR-010, Accepted)."
     status: "approved"
 
   - id: "INT-018"
@@ -192,5 +192,5 @@ interactions:
     purpose: "čítanie aktívnych cenníkov pre OTA (iba čítanie)"
     communication_style: "synchronous"
     requirements: ["R-RESTAPIRozhranie"]
-    decision: "DEC-15: vnútorné synchrónne volanie (ADR-010, Proposed)."
+    decision: "DEC-15: vnútorné synchrónne volanie (ADR-010, Accepted)."
     status: "approved"

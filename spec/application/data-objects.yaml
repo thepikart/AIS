@@ -162,7 +162,7 @@ data_objects:
 
   - id: "DO-ExternaObjednavka"
     name: "Externá objednávka"
-    meaning: "Prichádzajúca objednávka ubytovania z OTA/booking kanála, z ktorej vzniká záznam rezervácie (DEC-12)."
+    meaning: "Prichádzajúca objednávka ubytovania z OTA/booking kanála, z ktorej vzniká záznam rezervácie (DEC-12). Texty sa orezávajú na okrajoch (DEC-21); z mena hosťa vzniká nový DO-ProfilHosta (DEC-22)."
     owner_component: "AC-OTABookingKanaly"   # AST zobrazuje iba Access; v systéme sa správa neukladá (DEC-12)
     related_business_object: null   # IS tento Data Object nezobrazuje
     sensitive_data: true

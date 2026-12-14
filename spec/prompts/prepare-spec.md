@@ -1,7 +1,7 @@
 ## PREPARE_SPEC
 Mode: PREPARE_SPEC
-Change: R-IntegraciaBankovychVypisov
-Specification baseline: 0.9.0
+Change: R-RESTAPIRozhranie
+Specification baseline: 0.10.0
 
 Prečítaj manifest.yaml a registrované podklady v rozsahu úlohy.
 Obrázky zo Sparx EA použi podľa uvedeného baseline a stavu kontroly.

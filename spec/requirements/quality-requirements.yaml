@@ -214,7 +214,7 @@ quality_requirements:
     statement: >
       Prístup majú iba OTA/booking kanály s platným API kľúčom; kľúč sa neposkytuje v odpovediach (BR-054).
     measure: "Volanie bez platného kľúča dostane 401 a nič sa nezmení."
-    scenarios: []
+    scenarios: ["SC-182", "SC-202", "SC-204"]
     owner: "AC-IntegracnaBrana"
     requirements: ["R-RESTAPIRozhranie"]
     status: "approved"
@@ -224,7 +224,7 @@ quality_requirements:
     statement: >
       Pri nedostupnosti služby sa vráti 503 a nič sa neuloží; opakuje OTA kanál. Systém nerobí automatický retry; duplicitu rozpozná podľa kanála a čísla objednávky (BR-057, BR-058).
     measure: "Opakované doručenie tej istej objednávky vytvorí najviac jednu rezerváciu."
-    scenarios: []
+    scenarios: ["SC-192", "SC-196", "SC-197", "SC-203"]
     owner: "AC-IntegracnaBrana"
     requirements: ["R-RESTAPIRozhranie"]
     status: "approved"
@@ -234,7 +234,7 @@ quality_requirements:
     statement: >
       Z osobných údajov vstupuje iba meno hosťa; odpovede REST API osobné údaje neobsahujú. Pri rezervácii sa uchováva kanál, číslo objednávky a čas prijatia (DEC-9).
     measure: "Odpoveď neobsahuje meno hosťa; rezervácia z OTA nesie kanál, číslo objednávky a čas prijatia."
-    scenarios: []
+    scenarios: ["SC-181"]
     owner: "AC-RecepciaARezervacie"
     requirements: ["R-RESTAPIRozhranie"]
     status: "approved"

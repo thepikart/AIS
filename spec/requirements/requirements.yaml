@@ -311,13 +311,13 @@ requirements:
     priority: "must"
     status: "approved"
     realized_by: ["AS-RESTAPISluzba"]
-    acceptance_scenarios: []
+    acceptance_scenarios: ["SC-180", "SC-181", "SC-182", "SC-183", "SC-184", "SC-185", "SC-186", "SC-187", "SC-188", "SC-189", "SC-190", "SC-191", "SC-192", "SC-193", "SC-194", "SC-195", "SC-196", "SC-197", "SC-198", "SC-199", "SC-200", "SC-201", "SC-202", "SC-203", "SC-204", "SC-205", "SC-206", "SC-207", "SC-208", "SC-209", "SC-210", "SC-211", "SC-212", "SC-213"]
     decisions:
       - "DEC-1 (model): AS-RESTAPISluzba realizuje Requirement (REQ) a poskytuje ju AC-IntegracnaBrana (REQ, SC); v SR obsluhuje BP-PrijatieRezervacie."
       - "DEC-2: Owner je ROLE-Recepcny, priorita must."
       - "DEC-3: Rozhranie volajú iba OTA/booking kanály (AC-OTABookingKanaly)."
       - "DEC-4: Operácie sú dve: odoslanie rezervácie (BP-PrijatieRezervacie) a čítanie aktívnych cenníkov (BP-ZverejnenieCien, DEC-15). Zmena, zrušenie a dostupnosť izieb sa neposkytujú."
-      - "DEC-5: Rezervácia vzniká iba cez toto rozhranie, v stave Rezervovana, z údajov izba, typ izby, od, do a meno hosťa. Zamietne sa pri prekrytí s rezerváciou tej istej izby v stave Rezervovana alebo Ubytovana; stav izby VUdrzbe ju neblokuje (BR-055, BR-056)."
+      - "DEC-5: Cez toto rozhranie vzniká rezervácia z objednávky OTA, v stave Rezervovana, z údajov izba, typ izby, od, do a meno hosťa. Zamietne sa pri prekrytí s rezerváciou tej istej izby v stave Rezervovana alebo Ubytovana; stav izby VUdrzbe ju neblokuje (BR-055, BR-056)."
       - "DEC-6: Každý kanál má vlastný API kľúč v hlavičke X-API-Key; chýbajúci alebo nesprávny kľúč dostane 401 (BR-054; zmena contract-design-profile.yaml)."
       - "DEC-7: Pri nedostupnosti 503 a nič sa neuloží, opakuje OTA. Rovnaký kanál a číslo objednávky s rovnakým obsahom vráti existujúcu rezerváciu, s iným obsahom 409. Zo súbežných rezervácií uspeje prvá, druhá dostane 409 (BR-057, BR-058)."
       - "DEC-8: Contract začína verziou 0.1.0 bez verzie v URL; breaking change vyžaduje rozhodnutie človeka."
@@ -332,7 +332,14 @@ requirements:
       - "DEC-17: Existencia izby sa neoveruje, lebo register izieb neexistuje; známe obmedzenie."
       - "DEC-18: Typ izby sa pri príjme neporovnáva s cenníkmi; chýbajúcu cenu zachytí fakturácia."
       - "DEC-19: Objednávka so začiatkom ubytovania v minulosti sa zamietne (400); opakované doručenie už prijatej objednávky sa vyhodnotí skôr (BR-057)."
+      - "DEC-20: Odpoveď na odoslanie rezervácie obsahuje iba idRezervacie a stav rezervácie."
+      - "DEC-21: Texty objednávky sa orežú na okrajoch; prázdny po orezaní je neplatný; limity sa merajú po orezaní. Typ izby sa porovnáva bez ohľadu na veľkosť písmen, ostatné údaje presne."
+      - "DEC-22: Každá nová rezervácia z OTA vytvorí nový profil hosťa; existujúce profily sa podľa mena nepriraďujú."
+      - "DEC-23: Deň prijatia sa určuje v UTC."
+      - "DEC-24: Rezervácie vytvárajú OTA kanály cez REST API a recepčný cez recepčné rozhranie; hosť do systému prístup nemá. Zadanie rezervácie recepčným je samostatná zmena v rámci R-InteraktivnyKalendarObsadenosti (AS-SpravaRezervaciiACheckIn); pravidlo o neprekrývaní (BR-056) má platiť pre oba zdroje."
+      - "DEC-25: API kľúče sa nastavujú konfiguráciou pri spustení a neukladajú sa do repozitára; správa kľúčov nie je funkciou systému."
     scope_notes:
+      - "Zadanie rezervácie recepčným nie je súčasťou tejto zmeny (DEC-24)."
       - "E-faktúry a štátny portál (R-PrepojenieSoStatnymPortalomEFaktur), bankové výpisy (R-IntegraciaBankovychVypisov) a monitoring (R-CentralizovanyMonitorovaciATicketSystem) sú mimo rozsahu."
 
 constraints: []

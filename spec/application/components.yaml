@@ -29,8 +29,9 @@ application_components:
       AC-UdrzbaAServis) kalendár obsadenosti. Poskytuje AS-VyhladavanieRezervacii: vyhľadáva
       rezervácie podľa idRezervacie, izby, obdobia, stavu rezervácie a mena hosťa
       (R-KomplexneVyhladavacieMoznosti, iba čítanie, bez závislosti na AC-UdrzbaAServis).
-      Rezervácie vytvára iba z objednávok OTA prijatých cez Integračnú bránu
-      (R-RESTAPIRozhranie); stav izby nemení (ADR-005).
+      Vytvára rezervácie z objednávok OTA prijatých cez Integračnú bránu
+      (R-RESTAPIRozhranie); zadanie rezervácie recepčným je samostatná zmena
+      (DEC-24). Stav izby nemení (ADR-005).
     provides_services:
       - "AS-SpravaRezervaciiACheckIn"
       - "AS-VyhladavanieRezervacii"
