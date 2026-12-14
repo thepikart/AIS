@@ -1,6 +1,7 @@
 """AI-RecepcneRozhranie: HTTP REST podľa approved contractov servisne-tickety (INT-001, INT-002),
 stav-izby 0.1.0 (INT-003, INT-004), kalendar-obsadenosti 0.1.0 (INT-005) a
-vyhladavanie-rezervacii 0.1.0 (INT-007), sprava-cennikov 0.2.0 (INT-008, INT-009) a fakturacia 0.1.0 (INT-010).
+vyhladavanie-rezervacii 0.1.0 (INT-007), sprava-cennikov 0.2.0 (INT-008, INT-009) fakturacia 0.1.0 (INT-010)
+a parovanie-platieb 0.1.0 (INT-014).
 
 Autentifikácia: AC-HotelovaAplikacia po prihlásení pošle rolu v hlavičke X-Role (profil).
 Chýbajúca rola -> 401; rola bez oprávnenia (aj neznáma hodnota) -> 403 (ADR-004).
@@ -15,8 +16,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import NamedTuple
 
 from fakturacia_a_uctovnictvo import domena as faktura
+from fakturacia_a_uctovnictvo.parovanie import TransakciaNenajdena
 from fakturacia_a_uctovnictvo.porty import ZdrojNedostupny
-from fakturacia_a_uctovnictvo.uloziste import UlozisteFakturNedostupne
+from fakturacia_a_uctovnictvo.uloziste import UlozisteFakturNedostupne, UlozisteTransakciiNedostupne
 from manazment_a_cenotvorba import domena as cennik
 from manazment_a_cenotvorba.uloziste import UlozisteCennikovNedostupne
 from recepcia_a_rezervacie import sluzby as rezervacie
@@ -34,6 +36,8 @@ ZAKLAD_OBSADENOSTI = "obsadenosti-izieb"
 ZAKLAD_REZERVACII = "rezervacie"
 ZAKLAD_CENNIKOV = "cenniky"
 ZAKLAD_FAKTUR = "faktury"
+ZAKLAD_TRANSAKCII = "bankove-transakcie"
+ZAKLAD_NACITANI = "nacitania-transakcii"
 PRECHODY_CENNIKA = {"aktivacie": "aktivovat", "deaktivacie": "deaktivovat"}
 ZAPISY = {"zapisy-check-inu": "check_in", "zapisy-check-outu": "check_out"}
 
@@ -137,6 +141,13 @@ def faktura_na_json(f):
             "sumaSpolu": f.suma_spolu, "stav": f.stav}
 
 
+def transakcia_na_json(t):
+    return {"idTransakcie": t.id_transakcie, "datum": _datum(t.datum), "suma": t.suma,
+            "variabilnySymbol": t.variabilny_symbol, "platitel": t.platitel, "stav": t.stav,
+            "cisloFaktury": t.cislo_faktury, "sposobParovania": t.sposob_parovania, "zmenil": t.zmenil,
+            "zmeneneKedy": _cas(t.zmenene_kedy)}
+
+
 def _do_json(telo):
     """json.dumps, ktorý ceny (Decimal) zapíše presne ako JSON čísla."""
     znacka = uuid.uuid4().hex
@@ -183,7 +194,7 @@ def _jeden_alebo_none(parametre, nazov):
 
 class RecepcneRozhranie:
     def __init__(self, servisne_tickety, sprava_uloh, stav_izieb, kalendar=None, vyhladavanie=None, cenniky=None,
-                 faktury=None):
+                 faktury=None, parovanie=None):
         self._servisne = servisne_tickety   # AS-ServisneTickety (INT-001)
         self._sprava = sprava_uloh          # AS-SpravaUlohAPoziadaviekUdrzby (INT-002)
         self._izby = stav_izieb             # AS-RealTimeStavIzieb (INT-003, INT-004)
@@ -191,6 +202,7 @@ class RecepcneRozhranie:
         self._vyhladavanie = vyhladavanie   # AS-VyhladavanieRezervacii (INT-007)
         self._cenniky = cenniky             # AS-SpravaCennikovAOptimalizaciaCien (INT-008, INT-009)
         self._faktury = faktury             # AS-AutomatickaFakturacia (INT-010)
+        self._parovanie = parovanie         # AS-ParovaniePlatieb (INT-014)
 
     def _sluzba_pre_citanie(self, rola):
         # Čítanie obsluhuje služba podľa actora; neznáma rola skončí v AS-ServisneTickety ako 403.
@@ -198,6 +210,8 @@ class RecepcneRozhranie:
 
     def spracuj(self, metoda, cesta, rola, telo_bajty) -> Odpoved:
         casti = [c for c in cesta.split("?")[0].split("/") if c]
+        if casti and casti[0] in (ZAKLAD_TRANSAKCII, ZAKLAD_NACITANI) and self._parovanie is not None:
+            return self._spracuj_parovanie(metoda, casti, rola, telo_bajty)
         if casti and casti[0] == ZAKLAD_FAKTUR and self._faktury is not None:
             return self._spracuj_faktury(metoda, casti, rola, telo_bajty)
         if casti and casti[0] == ZAKLAD_CENNIKOV and self._cenniky is not None:
@@ -378,6 +392,50 @@ class RecepcneRozhranie:
             udaje = {} if e.udaje is None else {"udaje": e.udaje}
             return _chyba(409, "Faktúra nevznikla", str(e), dovod=e.dovod, **udaje)
         except (ZdrojNedostupny, UlozisteFakturNedostupne):
+            return _chyba(503, "Služba je dočasne nedostupná", "Služba je dočasne nedostupná; zopakujte akciu.")
+
+    def _spracuj_parovanie(self, metoda, casti, rola, telo_bajty) -> Odpoved:
+        """parovanie-platieb 0.1.0: poradie kontrol 401, 403, 400, 404, 409; nedostupnosť 503."""
+        p = self._parovanie
+
+        def ok(telo):
+            return Odpoved(200, telo, "application/json")
+
+        def nacitat(r):
+            novych, sparovanych, preskocenych = p.nacitat(r, telo_bajty)
+            return ok({"pocetNovych": novych, "pocetSparovanych": sparovanych, "pocetPreskocenych": preskocenych})
+
+        operacie = None
+        if casti == [ZAKLAD_NACITANI]:
+            operacie = {"POST": nacitat}
+        elif casti == [ZAKLAD_TRANSAKCII]:
+            operacie = {"GET": lambda r: ok({"transakcie": [transakcia_na_json(t) for t in p.zoznam(r)]})}
+        elif casti[0] == ZAKLAD_TRANSAKCII and len(casti) == 2:
+            operacie = {"GET": lambda r: ok(transakcia_na_json(p.zobrazit(r, unquote(casti[1]))))}
+        elif casti[0] == ZAKLAD_TRANSAKCII and len(casti) == 3 and casti[2] == "parovania":
+            operacie = {"POST": lambda r: ok(transakcia_na_json(
+                p.sparovat(r, unquote(casti[1]), self._json(telo_bajty))))}
+        elif casti[0] == ZAKLAD_TRANSAKCII and len(casti) == 3 and casti[2] == "zrusenia-parovania":
+            operacie = {"POST": lambda r: ok(transakcia_na_json(p.zrusit(r, unquote(casti[1]), telo_bajty)))}
+        if operacie is None:
+            return _chyba(404, "Cesta neexistuje", "Neznáma cesta.")
+        if metoda not in operacie:
+            return _chyba(405, "Metóda nie je povolená", "Metóda nie je pre túto cestu podporovaná.")
+        if rola is None or not rola.strip():
+            return _chyba(401, "Neprihlásený používateľ", "Chýba rola; používateľ sa musí prihlásiť.")
+        try:
+            return operacie[metoda](rola.strip())
+        except faktura.NeopravnenyPristup as e:
+            return _chyba(403, "Chýbajúce oprávnenie", str(e))
+        except faktura.NeplatnyVstup as e:
+            return _chyba(400, "Neplatný vstup", str(e))
+        except TransakciaNenajdena as e:
+            return _chyba(404, "Transakcia neexistuje", str(e))
+        except faktura.FakturaNenajdena as e:
+            return _chyba(404, "Faktúra neexistuje", str(e))
+        except faktura.Konflikt as e:
+            return _chyba(409, "Konflikt stavu", str(e), dovod=e.dovod)
+        except (ZdrojNedostupny, UlozisteFakturNedostupne, UlozisteTransakciiNedostupne):
             return _chyba(503, "Služba je dočasne nedostupná", "Služba je dočasne nedostupná; zopakujte akciu.")
 
     @staticmethod

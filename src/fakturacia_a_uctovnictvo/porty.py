@@ -35,3 +35,23 @@ class CitanieSpotreby(ABC):
     @abstractmethod
     def listky(self, id_rezervacie):
         """Konzumné lístky (nazov_polozky, mnozstvo, jednotkova_cena); prázdny zoznam nie je chyba."""
+
+
+class BankovySystemNedostupny(ZdrojNedostupny):
+    """Bankový systém je dočasne nedostupný alebo jeho odpoveď sa nedá prečítať (QR-020, N9)."""
+
+
+class PlatbaZBanky(NamedTuple):
+    """Jedna platba tak, ako ju vrátila banka (bankovy-system 0.1.0); platnosť posudzuje komponent."""
+    id_transakcie: str
+    datum: str
+    suma: object           # kladná = prichádzajúca, záporná = odchádzajúca
+    mena: str
+    variabilny_symbol: str
+    platitel: str
+
+
+class CitanieBankovychTransakcii(ABC):
+    @abstractmethod
+    def nacitat(self):
+        """Všetky platby bankového výpisu ako zoznam PlatbaZBanky (INT-015, ADR-008)."""
