@@ -227,3 +227,7 @@ interactions:
     requirements: ["R-PrepojenieSoStatnymPortalomEFaktur"]
     decision: "DEC-8: REST cez HTTPS, odpoveď prijaté alebo odmietnuté (ADR-011, Accepted)."
     status: "approved"
+
+# R-CentralizovanyMonitorovaciATicketSystem: žiadna interakcia nie je určená. TU zobrazuje iba Serving
+# TS-MonitoringSystemu -> AC-HotelovaAplikacia a AC-IntegracnaBrana; smer volaní, protokol
+# a spôsob (synchronous / event) sú otvorené.

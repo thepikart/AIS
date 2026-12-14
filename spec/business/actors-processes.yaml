@@ -239,3 +239,6 @@ processes:
       - "BPC03, SR: proces číta BO-Cennik, realizuje BS-SynchronizaciaSExternymiSystemami a je súčasťou BP-TvorbaCennika."
       - "SR view nezobrazuje, že AS-RESTAPISluzba proces obsluhuje; väzba je rozhodnutie používateľa (DEC-15)."
     status: "approved"
+
+# R-CentralizovanyMonitorovaciATicketSystem: žiadny view nezobrazuje Business Role, Process ani Service.
+# STK-ITSupport (MOT) je Stakeholder, nie rola. Actor a proces sú otvorené.

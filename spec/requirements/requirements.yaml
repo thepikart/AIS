@@ -376,5 +376,33 @@ requirements:
       - "DEC-14 (dopĺňa DEC-8): REST cez HTTPS je zamýšľaný spôsob volania skutočného portálu. Jeho protokol zatiaľ nie je určený (ADR-011), preto candidate code končí v AC-IntegracnaBrana na rozhraní s náhradou portálu; HTTP klient ani konfigurácia prístupových údajov sa zatiaľ nevytvárajú (prijaté: Adriana, 2026-12-14)."
     scope_notes:
       - "Mimo rozsahu: vystavovanie faktúr (R-AutomatickeVystavovanieFaktur), párovanie platieb (R-IntegraciaBankovychVypisov), výnosové reporty, kartové platby a hlásenie pobytu."
+  - id: "R-CentralizovanyMonitorovaciATicketSystem"
+    title: "Centralizovaný monitorovací a ticket systém"
+    statement: >
+      Systém musí poskytovať centralizovaný monitorovací a ticket systém pre
+      hotelovú aplikáciu a integračnú bránu; ticket je IT ticket o výpadku alebo
+      probléme systému.
+    rationale: >
+      Časté výpadky (ASM-CasteVypadky, DRV-StabilitaSystemu, STK-ITSupport);
+      požiadavka realizuje Goal G-IntegrovanaNonstopPodpora.
+    source_goals: ["G-IntegrovanaNonstopPodpora"]
+    owner: []   # otvorené: žiadny view nepriraďuje Business Role
+    priority: null   # otvorené, potvrdzuje človek
+    status: "draft"
+    realized_by: ["TS-MonitoringSystemu"]   # REQ: Technology Service, bez Application Service
+    acceptance_scenarios: []
+    decisions:
+      - "DEC-1 (model): Requirement realizuje priamo TS-MonitoringSystemu (REQ); žiadny view preň nezobrazuje Application Service, Application Component, Business Process ani Data Object."
+      - "DEC-2: Ticket je IT ticket o výpadku alebo probléme systému, nie servisný ticket údržby izby (DO-UdrzbovaPoziadavka). Model pojem nedefinuje; rozhodnutie sa opiera o reťazec STK-ITSupport -> DRV-StabilitaSystemu -> ASM-CasteVypadky -> G-IntegrovanaNonstopPodpora a o samostatný Requirement R-EvidenciaServisnychTicketov (prijaté: Adriana, 2026-12-14)."
+    open_questions:
+      - "Ktorá Business Role monitoring sleduje a tickety rieši? STK-ITSupport je iba Stakeholder; DevOps / Cloud inžinier je v modeli priradený iba k Work Packages."
+      - "Čo sa monitoruje (dostupnosť, chyby, výkon), ako často a čo je výpadok?"
+      - "Vzniká ticket automaticky, ručne alebo oboma spôsobmi? Aké má údaje, stavy a prechody a kto ich smie meniť?"
+      - "Rieši sa vlastnou implementáciou, alebo hotovým nástrojom? ADR-09 Monitorovací nástroj je v modeli iba Navrhnuté, produkt je UNKNOWN."
+      - "Majú byť služby, komponent, dáta a proces doplnené do modelu (nový model baseline), alebo ostane iba technologická služba?"
+      - "Vyžadujú sa notifikácie, SLA alebo cieľová dostupnosť? \"Nonstop podpora\" ich neurčuje."
+    scope_notes:
+      - "Mimo rozsahu: evidencia servisných ticketov údržby izieb (R-EvidenciaServisnychTicketov, DEC-2); zálohovanie dát (TS-ZalohovanieDat)."
+
 
 constraints: []

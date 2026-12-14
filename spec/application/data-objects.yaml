@@ -197,3 +197,6 @@ data_objects:
       - "IS: DO-VynosovyReport skladá DO-DanovyVykaz (Composition) a DO-UctovnyDoklad agreguje DO-VynosovyReport; výnosový report je mimo rozsahu."
       - "DEC-6: e-faktúra sa odvodzuje priamo z jedného DO-UctovnyDoklad; väzby cez výnosový report sú informačná štruktúra, report nevzniká."
     status: "approved"
+
+# R-CentralizovanyMonitorovaciATicketSystem: žiadny view nezobrazuje Data Object pre monitoring ani IT ticket.
+# DO-UdrzbovaPoziadavka je ticket údržby izby a pre IT ticket sa nepoužije (DEC-2). Data Object IT ticketu je otvorený.

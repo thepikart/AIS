@@ -4,7 +4,7 @@
 Záznam o nahlásenej požiadavke na údržbu izby, s ktorým pracuje recepcia aj údržba.
 - IDs: BO-ServisnyTicket, DO-UdrzbovaPoziadavka
 - Synonymum: úloha údržby (DEC-1 pri R-RealTimeAktualizaciaUloh)
-- Nepoužívať ako synonymum: tiket, objednávka
+- Nepoužívať ako synonymum: tiket, objednávka, IT ticket
 
 ## Nahlásená požiadavka
 Oznámenie, že v izbe treba vykonať údržbu alebo opravu. Je podnetom na vytvorenie servisného ticketu.
@@ -284,3 +284,23 @@ Externý aktér, ktorému hotel odovzdáva e-faktúry.
 Odovzdanie jednej vystavenej faktúry štátnemu portálu na vyžiadanie účtovníka / finančného pracovníka.
 - IDs: R-PrepojenieSoStatnymPortalomEFaktur, INT-019, INT-020, INT-021
 - Nepoužívať ako synonymum: automatická fakturácia, vystavenie faktúry
+
+## Centralizovaný monitorovací a ticket systém
+Názov Requirementu na sledovanie prevádzky hotelového systému a evidenciu IT ticketov.
+- IDs: R-CentralizovanyMonitorovaciATicketSystem, G-IntegrovanaNonstopPodpora
+- Nepoužívať ako synonymum: evidencia servisných ticketov, Servisný ticket
+
+## IT ticket
+Záznam o výpadku alebo probléme hotelového systému (R-CentralizovanyMonitorovaciATicketSystem DEC-2).
+- IDs: R-CentralizovanyMonitorovaciATicketSystem
+- Nepoužívať ako synonymum: servisný ticket, údržbová požiadavka, nahlásená požiadavka
+
+## Monitoring systému
+Technologická služba, ktorá sleduje Hotelovú aplikáciu a Integračnú bránu.
+- IDs: TS-MonitoringSystemu, SSW-MonitorovaciSystem
+- Nepoužívať ako synonymum: zálohovanie dát, audit
+
+## IT support
+Zainteresovaná strana, ktorej záleží na stabilite systému; nie je to rola so stanovenými oprávneniami.
+- IDs: STK-ITSupport
+- Nepoužívať ako synonymum: pracovník údržby
