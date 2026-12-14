@@ -146,13 +146,13 @@ service_realization:
       - "DEC-5: AS-AutomatickaFakturacia poskytuje AC-FakturaciaAUctovnictvo a obsluhuje BP-VyuctovanieAFakturacia (SR); AC-IntegracnaBrana realizuje Requirement a odosiela na portál."
     status: "approved"
 
-  - business_service: null
-    used_by_roles: []   # otvorené
-    realized_by_business_processes: []   # žiadny view ho nezobrazuje
-    supported_by_application_services: []   # žiadny view ju nezobrazuje
+  - business_service: null   # not applicable (DEC-4)
+    used_by_roles: ["ROLE-DevOpsCloudInzinier"]
+    realized_by_business_processes: []   # not applicable (DEC-4)
+    supported_by_application_services: []   # not applicable (DEC-4)
     provided_by_components: []   # realizuje ho TS-MonitoringSystemu, nie Application Component
     requirements: ["R-CentralizovanyMonitorovaciATicketSystem"]
     model_notes:
       - "REQ: TS-MonitoringSystemu realizuje Requirement priamo (vrstvový presah)."
-      - "SR view žiadny element pre tento Requirement nezobrazuje; Service Realization a Application Usage väzba chýbajú (otvorené)."
-    status: "draft"
+      - "Service Realization a Application Usage väzba sú not applicable (DEC-4, prijaté: Adriana, 2026-12-14)."
+    status: "approved"

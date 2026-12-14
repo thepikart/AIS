@@ -386,21 +386,21 @@ requirements:
       Časté výpadky (ASM-CasteVypadky, DRV-StabilitaSystemu, STK-ITSupport);
       požiadavka realizuje Goal G-IntegrovanaNonstopPodpora.
     source_goals: ["G-IntegrovanaNonstopPodpora"]
-    owner: []   # otvorené: žiadny view nepriraďuje Business Role
+    owner: ["ROLE-DevOpsCloudInzinier"]   # DEC-5
     priority: null   # otvorené, potvrdzuje človek
-    status: "draft"
+    status: "approved"
     realized_by: ["TS-MonitoringSystemu"]   # REQ: Technology Service, bez Application Service
-    acceptance_scenarios: []
+    acceptance_scenarios: ["SC-232", "SC-233", "SC-234", "SC-235", "SC-236", "SC-237", "SC-238", "SC-239", "SC-240", "SC-241", "SC-242", "SC-243", "SC-244", "SC-245", "SC-246"]
     decisions:
       - "DEC-1 (model): Requirement realizuje priamo TS-MonitoringSystemu (REQ); žiadny view preň nezobrazuje Application Service, Application Component, Business Process ani Data Object."
       - "DEC-2: Ticket je IT ticket o výpadku alebo probléme systému, nie servisný ticket údržby izby (DO-UdrzbovaPoziadavka). Model pojem nedefinuje; rozhodnutie sa opiera o reťazec STK-ITSupport -> DRV-StabilitaSystemu -> ASM-CasteVypadky -> G-IntegrovanaNonstopPodpora a o samostatný Requirement R-EvidenciaServisnychTicketov (prijaté: Adriana, 2026-12-14)."
-    open_questions:
-      - "Ktorá Business Role monitoring sleduje a tickety rieši? STK-ITSupport je iba Stakeholder; DevOps / Cloud inžinier je v modeli priradený iba k Work Packages."
-      - "Čo sa monitoruje (dostupnosť, chyby, výkon), ako často a čo je výpadok?"
-      - "Vzniká ticket automaticky, ručne alebo oboma spôsobmi? Aké má údaje, stavy a prechody a kto ich smie meniť?"
-      - "Rieši sa vlastnou implementáciou, alebo hotovým nástrojom? ADR-09 Monitorovací nástroj je v modeli iba Navrhnuté, produkt je UNKNOWN."
-      - "Majú byť služby, komponent, dáta a proces doplnené do modelu (nový model baseline), alebo ostane iba technologická služba?"
-      - "Vyžadujú sa notifikácie, SLA alebo cieľová dostupnosť? \"Nonstop podpora\" ich neurčuje."
+      - "DEC-3: Model sa nemení. Candidate code zastupuje SSW-MonitorovaciSystem (prijaté: Adriana, 2026-12-14)."
+      - "DEC-4: Business Process, Business Service, Application Service, Application Component, Application Usage a Service Realization sú not applicable; ide o schválenú výnimku z mappingu podľa AGENTS.md kap. 9, lebo Requirement realizuje technologická služba (prijaté: Adriana, 2026-12-14)."
+      - "DEC-5: S IT ticketmi pracuje iba ROLE-DevOpsCloudInzinier (prijaté: Adriana, 2026-12-14)."
+      - "DEC-6: Kontroluje sa, či Hotelová aplikácia a Integračná brána odpovedajú; ticket vzniká automaticky alebo ručne; tickety možno zobraziť a vyriešiť (prijaté: Adriana, 2026-12-14)."
+      - "DEC-7: Stavy Otvoreny -> Vyrieseny; najviac jeden otvorený automatický ticket na cieľ; obnovenie ticket neuzavrie (prijaté: Adriana, 2026-12-14)."
+      - "DEC-8: Python, in-memory úložisko; bez notifikácií, SLA a deployable Artifactu (prijaté: Adriana, 2026-12-14)."
+      - "DEC-9: Schválené BR-071 až BR-073, QR-026, QR-027, DO-ITTicket a ADR-012 (prijaté: Adriana, 2026-12-14)."
     scope_notes:
       - "Mimo rozsahu: evidencia servisných ticketov údržby izieb (R-EvidenciaServisnychTicketov, DEC-2); zálohovanie dát (TS-ZalohovanieDat)."
 

@@ -292,7 +292,7 @@ Názov Requirementu na sledovanie prevádzky hotelového systému a evidenciu IT
 
 ## IT ticket
 Záznam o výpadku alebo probléme hotelového systému (R-CentralizovanyMonitorovaciATicketSystem DEC-2).
-- IDs: R-CentralizovanyMonitorovaciATicketSystem
+- IDs: R-CentralizovanyMonitorovaciATicketSystem, DO-ITTicket
 - Nepoužívať ako synonymum: servisný ticket, údržbová požiadavka, nahlásená požiadavka
 
 ## Monitoring systému
@@ -304,3 +304,8 @@ Technologická služba, ktorá sleduje Hotelovú aplikáciu a Integračnú brán
 Zainteresovaná strana, ktorej záleží na stabilite systému; nie je to rola so stanovenými oprávneniami.
 - IDs: STK-ITSupport
 - Nepoužívať ako synonymum: pracovník údržby
+
+## DevOps / Cloud inžinier
+Rola našej organizácie, ktorá pracuje s IT ticketmi; v scenároch aj „DevOps inžinier“.
+- IDs: ROLE-DevOpsCloudInzinier
+- Nepoužívať ako synonymum: IT support, pracovník údržby

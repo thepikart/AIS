@@ -232,6 +232,5 @@ application_components:
       - "TECH: NODE-ServerPortaluEFaktur na NET-Internet."
     status: "approved"
 
-# R-CentralizovanyMonitorovaciATicketSystem: žiadny view nepriraďuje Requirement Application Componentu.
-# TU: TS-MonitoringSystemu obsluhuje AC-HotelovaAplikacia (a v nej vnorené komponenty) a AC-IntegracnaBrana.
-# Nový komponent ani zodpovednosť sa nezavádza, kým to nerozhodne človek.
+# R-CentralizovanyMonitorovaciATicketSystem: Application Component je not applicable (DEC-4).
+# Candidate code zastupuje SSW-MonitorovaciSystem (DEC-3); TU: TS-MonitoringSystemu obsluhuje AC-HotelovaAplikacia a AC-IntegracnaBrana.

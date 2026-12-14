@@ -74,7 +74,8 @@ technology_context:
     ticketovacia časť nie sú určené. EC: TS-MonitoringSystemu (ABB-04) je "Nový ABB" a
     SSW-MonitorovaciSystem (SBB-09) "Produkt UNKNOWN → ADR-09"; owner, verzia a maturity sú
     UNKNOWN. ADR-09 v modeli je iba Navrhnuté. Podľa gap analýzy patrí monitoring ku Gap G1
-    (WP-CloudovaInfrastruktura). Technológia implementácie a deployable Artifact nie sú potvrdené.
+    (WP-CloudovaInfrastruktura). Candidate code zastupuje SSW-MonitorovaciSystem (DEC-3); Python, štandardná knižnica, in-memory
+    úložisko; deployable Artifact je not applicable (DEC-8).
 reviewed_by: "Flóra"
 confirmed_by_role: "Adriana"
 nodes:
