@@ -1,8 +1,8 @@
 """AI-RozhranieTerminalu (realizuje AC-PlatobnyTerminal, zložka AC-FakturaciaAUctovnictvo):
-HTTP REST podľa approved contractu parovanie-platieb 0.2.0 (INT-014, ADR-009).
+HTTP REST podľa approved contractov parovanie-platieb 0.2.0 (INT-014, ADR-009) a e-faktury 0.1.0 (INT-019).
 
 Rola prichádza v hlavičke X-Role. Poradie kontrol 401, 403, 400, 404, 409; nedostupnosť 503.
-Chyby: application/problem+json. Bez retry a bez idempotency key (QR-020).
+Chyby: application/problem+json. Bez retry a bez idempotency key (QR-020, QR-025).
 HTTP server poskytuje hostiteľská aplikácia; rozhranie iba spracuje požiadavku.
 """
 import json
@@ -17,6 +17,7 @@ from .uloziste import UlozisteFakturNedostupne, UlozisteTransakciiNedostupne
 
 ZAKLAD_TRANSAKCII = "bankove-transakcie"
 ZAKLAD_NACITANI = "nacitania-transakcii"
+ZAKLAD_FAKTUR = "faktury"
 
 
 class Odpoved(NamedTuple):
@@ -34,6 +35,12 @@ def transakcia_na_json(t):
             "variabilnySymbol": t.variabilny_symbol, "platitel": t.platitel, "stav": t.stav,
             "cisloFaktury": t.cislo_faktury, "sposobParovania": t.sposob_parovania, "zmenil": t.zmenil,
             "zmeneneKedy": _cas(t.zmenene_kedy)}
+
+
+def odoslanie_na_json(o):
+    return {"cisloFaktury": o.cislo_faktury, "stavOdoslania": o.stav, "odoslal": o.odoslal,
+            "odoslaneKedy": _cas(o.odoslane_kedy) if o.odoslane_kedy is not None else None,
+            "dovodOdmietnutia": o.dovod_odmietnutia}
 
 
 def _ok(telo):
@@ -54,8 +61,9 @@ def _json(telo_bajty):
 
 
 class RozhranieTerminalu:
-    def __init__(self, parovanie):
+    def __init__(self, parovanie, e_faktury):
         self._parovanie = parovanie   # AS-ParovaniePlatieb (INT-014)
+        self._e_faktury = e_faktury   # AS-AutomatickaFakturacia (INT-019)
 
     def spracuj(self, metoda, cesta, rola, telo_bajty) -> Odpoved:
         casti = [c for c in cesta.split("?")[0].split("/") if c]
@@ -92,6 +100,10 @@ class RozhranieTerminalu:
 
         if casti == [ZAKLAD_NACITANI]:
             return {"POST": nacitat}
+        if len(casti) == 3 and casti[0] == ZAKLAD_FAKTUR and casti[2] == "odoslania":
+            e, cislo = self._e_faktury, unquote(casti[1])
+            return {"GET": lambda r: _ok(odoslanie_na_json(e.stav(r, cislo))),
+                    "POST": lambda r: _ok(odoslanie_na_json(e.odoslat(r, cislo, telo_bajty)))}
         if not casti or casti[0] != ZAKLAD_TRANSAKCII:
             return None
         if len(casti) == 1:

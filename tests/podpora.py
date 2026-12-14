@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from evidencia_spotreby.sluzby import SpotrebaSluzba  # noqa: E402
 from evidencia_spotreby.uloziste import (KonzumnyListok, PametoveUlozisteSpotreby,  # noqa: E402
                                          UlozisteSpotrebyNedostupne)
+from fakturacia_a_uctovnictvo.e_faktury import EFakturaSluzba  # noqa: E402
 from fakturacia_a_uctovnictvo.parovanie import ParovanieSluzba  # noqa: E402
 from fakturacia_a_uctovnictvo.porty import PlatbaZBanky  # noqa: E402
 from fakturacia_a_uctovnictvo.rozhranie_terminalu import RozhranieTerminalu  # noqa: E402
@@ -23,6 +24,7 @@ from hotelova_aplikacia.recepcne_rozhranie import RecepcneRozhranie, vytvor_serv
 from hotelova_aplikacia.vnutorne_volania import (CennikyPreFakturaciu, RezervaciaPreFakturaciu,  # noqa: E402
                                                  SpotrebaPreFakturaciu, StavIzbyOdUdrzby)
 from integracna_brana.bankove_vypisy import BankoveVypisyCezBranu  # noqa: E402
+from integracna_brana.e_faktury import EFakturyCezBranu  # noqa: E402
 from integracna_brana.rest_api import OtaRozhranie, vytvor_server as vytvor_ota_server  # noqa: E402
 from manazment_a_cenotvorba.sluzby import SpravaCennikovSluzba  # noqa: E402
 from manazment_a_cenotvorba.uloziste import (PametoveUlozisteCennikov,  # noqa: E402
@@ -205,6 +207,29 @@ class NahradaBanky:
         return list(self.platby)
 
 
+class NahradaPortalu:
+    """Náhrada štátneho portálu e-faktúr, na ktorý odosiela Integračná brána (ADR-011)."""
+    nedostupne = False
+    neodpovie = False      # správu dostane, ale odpoveď nepríde
+    odmietne = None        # dôvod odmietnutia
+
+    def __init__(self):
+        self.dorucene = []     # všetko, čo portál dostal
+        self.prijate = set()
+
+    def odoslat(self, sprava):
+        if self.nedostupne:
+            raise ConnectionError("portál neodpovedá")
+        self.dorucene.append(sprava)
+        cislo = sprava["cisloFaktury"]
+        if cislo not in self.prijate and self.odmietne is not None:
+            return {"vysledok": "Odmietnuta", "dovod": self.odmietne}
+        self.prijate.add(cislo)                                  # N4: prijatú rozpozná
+        if self.neodpovie:
+            raise TimeoutError("bez odpovede")
+        return {"vysledok": "Prijata", "dovod": None}
+
+
 class Vysledok(NamedTuple):
     status: int
     typ: str
@@ -242,7 +267,9 @@ class ProstredieTestCase(unittest.TestCase):
                                                                    self.uloziste_profilov),
                                       sprava_cennikov, fakturacia)
         self.port = self._spusti(rozhranie)                             # AI-RecepcneRozhranie
-        self.port_terminalu = self._spusti(RozhranieTerminalu(parovanie))   # AI-RozhranieTerminalu
+        self.portal = NahradaPortalu()
+        e_faktury = EFakturaSluzba(self.uloziste_faktur, EFakturyCezBranu(self.portal), hodiny=lambda: self.teraz)
+        self.port_terminalu = self._spusti(RozhranieTerminalu(parovanie, e_faktury))   # AI-RozhranieTerminalu
 
     def _spusti(self, rozhranie, tovaren=vytvor_server):
         server = tovaren(rozhranie)
@@ -266,7 +293,8 @@ class ProstredieTestCase(unittest.TestCase):
             obsah = json.dumps(telo).encode("utf-8")
             hlavicky["Content-Type"] = "application/json"
         if port is None:
-            terminal = cesta.startswith(("/bankove-transakcie", "/nacitania-transakcii"))
+            terminal = (cesta.startswith(("/bankove-transakcie", "/nacitania-transakcii"))
+                        or cesta.endswith("/odoslania"))
             port = self.port_terminalu if terminal else self.port
         spojenie = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
         try:
@@ -445,6 +473,16 @@ class ParovanieTestCase(FakturaTestCase):
 
     def zrus(self, id_transakcie="TX-1", rola=UCTOVNIK, surove=None):
         return self.volaj("POST", f"/bankove-transakcie/{id_transakcie}/zrusenia-parovania", rola, surove=surove)
+
+
+class EFakturaTestCase(ParovanieTestCase):
+    """Pomocníci pre e-faktúry (R-PrepojenieSoStatnymPortalomEFaktur). Faktúra 2026-0001 má sumu 265 EUR."""
+
+    def odosli_fakturu(self, cislo="2026-0001", rola=UCTOVNIK, surove=None):
+        return self.volaj("POST", f"{ZAKLAD_FAKTUR}/{cislo}/odoslania", rola, surove=surove)
+
+    def stav_odoslania(self, cislo="2026-0001", rola=UCTOVNIK):
+        return self.volaj("GET", f"{ZAKLAD_FAKTUR}/{cislo}/odoslania", rola)
 
 
 class OtaTestCase(FakturaTestCase):

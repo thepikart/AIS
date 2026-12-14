@@ -7,6 +7,7 @@ from dataclasses import replace
 from datetime import timezone
 
 from .domena import FAKTURA_EXISTUJE, FakturaNenajdena, Konflikt
+from .e_faktury import PREBIEHA, PRIJATA, UZ_PRIJATA, Odoslanie
 from .parovanie import AUTOMATICKE, NESPAROVANA, RUCNE, SPAROVANA, TransakciaNenajdena
 
 
@@ -22,6 +23,8 @@ class PametoveUlozisteFaktur:
     def __init__(self):
         self._faktury = {}
         self._poradia = {}
+        self._odoslania = {}           # evidencia odoslania podľa čísla faktúry (DEC-9)
+        self._prebiehajuce = set()
         self._zamok = threading.Lock()
 
     def over_ze_neexistuje(self, id_rezervacie):
@@ -54,6 +57,31 @@ class PametoveUlozisteFaktur:
     def zoznam(self):
         with self._zamok:
             return list(self._faktury.values())
+
+    def _stav_odoslania(self, cislo_faktury):
+        return self._odoslania.get(cislo_faktury) or Odoslanie(cislo_faktury)
+
+    def stav_odoslania(self, cislo_faktury):
+        with self._zamok:
+            return self._stav_odoslania(cislo_faktury)
+
+    def zacat_odoslanie(self, cislo_faktury):
+        """Atomicky: prijatá sa neposiela znova (BR-063) a naraz beží jediné odoslanie (BR-065)."""
+        with self._zamok:
+            if self._stav_odoslania(cislo_faktury).stav == PRIJATA:
+                raise Konflikt(UZ_PRIJATA, "Faktúru už portál prijal.")
+            if cislo_faktury in self._prebiehajuce:
+                raise Konflikt(PREBIEHA, "Odoslanie tejto faktúry práve prebieha.")
+            self._prebiehajuce.add(cislo_faktury)
+
+    def zapisat_odoslanie(self, odoslanie):
+        with self._zamok:
+            self._odoslania[odoslanie.cislo_faktury] = odoslanie
+            return odoslanie
+
+    def ukoncit_odoslanie(self, cislo_faktury):
+        with self._zamok:
+            self._prebiehajuce.discard(cislo_faktury)
 
 
 class UlozisteTransakciiNedostupne(Exception):
