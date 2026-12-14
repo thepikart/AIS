@@ -344,4 +344,27 @@ requirements:
       - "Zadanie rezervácie recepčným nie je súčasťou tejto zmeny (DEC-24)."
       - "E-faktúry a štátny portál (R-PrepojenieSoStatnymPortalomEFaktur), bankové výpisy (R-IntegraciaBankovychVypisov) a monitoring (R-CentralizovanyMonitorovaciATicketSystem) sú mimo rozsahu."
 
+  - id: "R-PrepojenieSoStatnymPortalomEFaktur"
+    title: "Prepojenie so štátnym portálom e-faktúr"
+    statement: >
+      Systém musí umožniť účtovníkovi / finančnému pracovníkovi odoslať vystavenú
+      faktúru ako e-faktúru na štátny portál e-faktúr.
+    rationale: >
+      Hrozí riziko neplnenia legislatívy (ASM-RizikoNeplneniaLegislativy,
+      DRV-DanovaEvidencia, STK-StatnaSprava); požiadavka realizuje Goal
+      G-EvidenciaFakturSFS.
+    source_goals: ["G-EvidenciaFakturSFS"]
+    owner: ["ROLE-UctovnikFinancnyPracovnik"]
+    priority: null   # otvorené, potvrdzuje človek
+    status: "draft"
+    realized_by: ["AC-IntegracnaBrana"]   # REQ: priamo komponent, bez Application Service
+    acceptance_scenarios: []
+    decisions:
+      - "DEC-1 (model): Requirement realizuje priamo AC-IntegracnaBrana (REQ); žiadny view preň nezobrazuje Application Service a nová sa nezavádza."
+      - "DEC-2: Na portál sa odosiela jedna vystavená faktúra (DO-UctovnyDoklad); odosielaná správa je DO-DanovyVykaz. Súhrnný daňový výkaz z viacerých faktúr nie je v rozsahu."
+      - "DEC-3: Odoslanie vyžiada ROLE-UctovnikFinancnyPracovnik; automatické odoslanie pri vystavení faktúry nie je."
+      - "DEC-4: Actor používa AI-RozhranieTerminalu; AC-FakturaciaAUctovnictvo odosiela cez port, ktorý implementuje AC-IntegracnaBrana (ako ADR-009). Flow AC-PlatobnyTerminal -> portál v ACO sa chápe ako logický tok, nie ako priame volanie."
+    scope_notes:
+      - "Mimo rozsahu: vystavovanie faktúr (R-AutomatickeVystavovanieFaktur), párovanie platieb (R-IntegraciaBankovychVypisov), výnosové reporty, kartové platby a hlásenie pobytu."
+
 constraints: []

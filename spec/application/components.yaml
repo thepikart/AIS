@@ -108,6 +108,8 @@ application_components:
       komponentov iba číta. Poskytuje AS-ParovaniePlatieb,
       načítava transakcie z bankového systému, vlastní ich (DO-BankovaTransakcia) a páruje
       ich s faktúrami; faktúry pritom nemení.
+      R-PrepojenieSoStatnymPortalomEFaktur: na vyžiadanie účtovníka odosiela vystavenú
+      faktúru na štátny portál cez port, ktorý implementuje AC-IntegracnaBrana.
     provides_services:
       - "AS-AutomatickaFakturacia"
       - "AS-ParovaniePlatieb"
@@ -125,12 +127,14 @@ application_components:
     requirements:
       - "R-AutomatickeVystavovanieFaktur"
       - "R-IntegraciaBankovychVypisov"
+      - "R-PrepojenieSoStatnymPortalomEFaktur"
     model_notes:
       - "SC: realizuje AS-AutomatickaFakturacia a AS-ParovaniePlatieb a obsluhuje AC-HotelovaAplikacia a AC-IntegracnaBrana."
       - "Bankový systém je v modeli iba technologický uzol (TECH: NODE-BankovySystem na NET-Internet), nie Application Component; externá závislosť na ňom je cez port, ktorý implementuje AC-IntegracnaBrana (ADR-009)."
       - "TU: je vnorený v AC-HotelovaAplikacia."
       - "ACO: AC-HotelovaAplikacia má k nemu Flow; skladá sa z neho AC-PlatobnyTerminal, ktorý realizuje AI-RozhranieTerminalu; cez toto rozhranie sa vystavuje AS-ParovaniePlatieb (ADR-009)."
       - "AST: pristupuje k DO-UctovnyDoklad; agreguje ho ACOL-Administrativa."
+      - "SC: obsluhuje AC-IntegracnaBrana (bankové výpisy, e-faktúry). ACO: Flow AC-PlatobnyTerminal -> AC-StatnyPortalEFaktur je logický tok (R-PrepojenieSoStatnymPortalomEFaktur DEC-4)."
     status: "approved"
 
   - id: "AC-IntegracnaBrana"
@@ -139,7 +143,9 @@ application_components:
     responsibility: >
       Pre R-IntegraciaBankovychVypisov číta bankové transakcie z bankového systému a odovzdáva
       ich fakturácii cez jej port (INT-015). Dáta nevlastní ani neukladá. Ostatné zodpovednosti
-      brány: e-faktúry zatiaľ nie sú špecifikované, OTA opisuje R-RESTAPIRozhranie nižšie.
+      brány opisujú odseky nižšie.
+      R-PrepojenieSoStatnymPortalomEFaktur: realizuje Requirement; implementuje port fakturácie
+      na odoslanie e-faktúry a odovzdáva ju štátnemu portálu.
       R-RESTAPIRozhranie: poskytuje AS-RESTAPISluzba pre externé rozhrania;
       prijíma objednávky OTA kanálov a odovzdáva ich AC-RecepciaARezervacie a sprístupňuje im
       aktívne cenníky z AC-ManazmentACenotvorba. Overuje API kľúč. Nič neukladá.
@@ -156,6 +162,7 @@ application_components:
     requirements:
       - "R-IntegraciaBankovychVypisov"
       - "R-RESTAPIRozhranie"
+      - "R-PrepojenieSoStatnymPortalomEFaktur"
     model_notes:
       - "SC: AC-FakturaciaAUctovnictvo ju obsluhuje (bankové výpisy, e-faktúry)."
       - "Väzbu brána – bankový systém model nezobrazuje."
@@ -163,6 +170,7 @@ application_components:
       - "SC, ACO: obsluhuje AC-OTABookingKanaly; SC: AC-RecepciaARezervacie ju obsluhuje (OTA synchronizácia)."
       - "ACO: Flow k AC-HotelovaAplikacia. TU: nie je vnorená v AC-HotelovaAplikacia; obsluhuje ju TS-APIKomunikacia."
       - "Brána závisí od AC-RecepciaARezervacie (DEC-11) a od AC-ManazmentACenotvorba (DEC-15); priamu väzbu na AC-ManazmentACenotvorba žiadny view nezobrazuje (ADR-010)."
+      - "REQ: realizuje R-PrepojenieSoStatnymPortalomEFaktur; SC: realizuje G-EvidenciaFakturSFS a obsluhuje AC-StatnyPortalEFaktur."
     status: "approved"
 
   - id: "AC-EvidenciaSpotreby"
@@ -202,3 +210,22 @@ application_components:
       - "AST: agreguje ich ACOL-ExterneSluzby, ktorá obsahuje AI-RecepcneRozhranie; pristupujú k DO-ExternaObjednavka."
       - "ACO: AC-BookingAplikacia má k nim Flow; TECH: NODE-ServeryOTAKanalov na NET-Internet."
     status: "approved"
+
+  - id: "AC-StatnyPortalEFaktur"
+    name: "Štátny portál e-faktúr (Externé služby)"
+    type: "Application Component (externý)"
+    responsibility: >
+      Externý portál, ktorý prijíma e-faktúry odoslané cez Integračnú bránu.
+      Nie je súčasťou implementácie.
+    provides_services: []
+    uses_services: []
+    owns_data_objects:
+      - "DO-DanovyVykaz"   # AST zobrazuje iba Access
+    allowed_dependencies: []
+    requirements:
+      - "R-PrepojenieSoStatnymPortalomEFaktur"
+    model_notes:
+      - "SC: obsluhuje ho AC-IntegracnaBrana. ACO: je v lokalite LOC-Kancelaria; AC-PlatobnyTerminal má k nemu Flow."
+      - "AST: agreguje ho ACOL-Administrativa (obsahuje AI-RozhranieTerminalu); pristupuje k DO-DanovyVykaz."
+      - "TECH: NODE-ServerPortaluEFaktur na NET-Internet."
+    status: "draft"

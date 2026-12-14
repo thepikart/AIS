@@ -114,7 +114,7 @@ data_objects:
       - { name: "sumaSpolu", type: "number", required: true, note: "EUR, bez rozpisu DPH (DEC-4)" }
       - { name: "stav", type: "text", values: ["Vystavena"], required: true, note: "DEC-7" }
     lifecycle: "LC-DO-UctovnyDoklad"
-    requirements: ["R-AutomatickeVystavovanieFaktur"]
+    requirements: ["R-AutomatickeVystavovanieFaktur", "R-PrepojenieSoStatnymPortalomEFaktur"]
     model_notes:
       - "IS: DO-UctovnyDoklad realizuje BO-Faktura, agreguje DO-VynosovyReport a je spojený s ART-FinancialDb."
       - "IS: BO-Faktura je spojený s BO-Cennik a BO-Spotreba."
@@ -177,3 +177,18 @@ data_objects:
     model_notes:
       - "AST: AC-OTABookingKanaly pristupuje k DO-ExternaObjednavka; iný view ho nezobrazuje."
     status: "approved"
+
+  - id: "DO-DanovyVykaz"
+    name: "Daňový výkaz"
+    meaning: "E-faktúra odosielaná na štátny portál; vzniká z jednej vystavenej faktúry (R-PrepojenieSoStatnymPortalomEFaktur DEC-2)."
+    owner_component: "AC-StatnyPortalEFaktur"   # AST zobrazuje iba Access
+    related_business_object: null   # IS nezobrazuje Realization na Business Object
+    sensitive_data: true
+    fields:
+      - { name: "cisloFaktury", type: "reference", ref: "DO-UctovnyDoklad", required: true, note: "faktúra, z ktorej správa vzniká" }
+    open_fields: "Ostatné polia e-faktúry, jej formát a evidencia výsledku odoslania nie sú určené."
+    requirements: ["R-PrepojenieSoStatnymPortalomEFaktur"]
+    model_notes:
+      - "AST: AC-StatnyPortalEFaktur pristupuje k DO-DanovyVykaz."
+      - "IS: DO-VynosovyReport skladá DO-DanovyVykaz (Composition) a DO-UctovnyDoklad agreguje DO-VynosovyReport; výnosový report je mimo rozsahu."
+    status: "draft"

@@ -194,3 +194,36 @@ interactions:
     requirements: ["R-RESTAPIRozhranie"]
     decision: "DEC-15: vnútorné synchrónne volanie (ADR-010, Accepted)."
     status: "approved"
+
+  - id: "INT-019"
+    consumer: "ROLE-UctovnikFinancnyPracovnik"
+    provider: "AC-FakturaciaAUctovnictvo"
+    uses_application_service: null   # žiadny view ju nezobrazuje (DEC-1)
+    information: ["DO-UctovnyDoklad"]
+    purpose: "vyžiadanie odoslania vystavenej faktúry na štátny portál (DEC-3)"
+    communication_style: "synchronous"
+    requirements: ["R-PrepojenieSoStatnymPortalomEFaktur"]
+    decision: "DEC-4: cez AI-RozhranieTerminalu."
+    status: "draft"
+
+  - id: "INT-020"
+    consumer: "AC-FakturaciaAUctovnictvo"
+    provider: "AC-IntegracnaBrana"   # implementuje port fakturácie
+    uses_application_service: null
+    information: ["DO-DanovyVykaz"]
+    purpose: "odovzdanie e-faktúry bráne (SC: e-faktúry)"
+    communication_style: "synchronous"
+    requirements: ["R-PrepojenieSoStatnymPortalomEFaktur"]
+    decision: "DEC-4: vnútorné volanie cez port, ako ADR-009."
+    status: "draft"
+
+  - id: "INT-021"
+    consumer: "AC-IntegracnaBrana"
+    provider: "AC-StatnyPortalEFaktur"
+    uses_application_service: null   # model nezobrazuje službu portálu
+    information: ["DO-DanovyVykaz"]
+    purpose: "odoslanie e-faktúry na štátny portál (SC: brána obsluhuje portál)"
+    communication_style: null   # otvorené: synchrónne alebo asynchrónne, protokol
+    requirements: ["R-PrepojenieSoStatnymPortalomEFaktur"]
+    decision: "Otvorené."
+    status: "draft"
