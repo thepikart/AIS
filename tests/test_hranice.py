@@ -58,13 +58,16 @@ class HraniceTest(unittest.TestCase):
 
     def test_brana_zavisi_iba_od_portu_fakturacie(self):
         # ADR-009: brána implementuje port; od fakturácie neberie nič iné.
+        # ADR-010: REST API pre OTA navyše volá recepciu a cenotvorbu; nič ďalšie.
         with open(os.path.join(SRC, "integracna_brana", "bankove_vypisy.py"), encoding="utf-8") as f:
             lokalne = [u.module for u in ast.walk(ast.parse(f.read()))
                        if isinstance(u, ast.ImportFrom) and u.module.split(".")[0] in LOKALNE]
         self.assertEqual(lokalne, ["fakturacia_a_uctovnictvo.porty"])
         for subor, modul, uroven in importy("integracna_brana"):
             if uroven == 0 and modul in LOKALNE:
-                self.assertEqual(modul, "fakturacia_a_uctovnictvo", subor)
+                povolene = {"bankove_vypisy.py": {"fakturacia_a_uctovnictvo"},
+                            "rest_api.py": {"recepcia_a_rezervacie", "manazment_a_cenotvorba"}}
+                self.assertIn(modul, povolene.get(subor, set()), subor)
 
     def test_branu_nepouziva_ziadny_komponent(self):
         for balik in LOKALNE - {"integracna_brana"}:

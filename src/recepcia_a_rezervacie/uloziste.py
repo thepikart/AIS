@@ -1,7 +1,7 @@
 """Port úložiska DO-ZaznamRezervacie a jeho in-memory implementácia (ADR-004).
 
 PostgreSQL adaptér je mimo rozsahu; dáta sa po reštarte stratia.
-`pridat` slúži iba na vloženie rezervácií, ktoré vznikli mimo tohto komponentu (DEC-9).
+`pridat` vkladá existujúce rezervácie; rezervácie z objednávok OTA vznikajú cez `prijat`.
 """
 import copy
 import threading
@@ -18,6 +18,11 @@ class UlozisteRezervaciiNedostupne(Exception):
 class UlozisteRezervacii(ABC):
     @abstractmethod
     def pridat(self, rezervacia: Rezervacia) -> None: ...
+
+    @abstractmethod
+    def prijat(self, rozhodni: Callable[[list], Rezervacia]) -> Rezervacia:
+        """Atomicky: rozhodni(vsetky) vráti existujúcu alebo novú rezerváciu; nová sa uloží (BR-056, BR-057).
+        Výnimka nič neuloží."""
 
     @abstractmethod
     def najst(self, id_rezervacie: str) -> Optional[Rezervacia]: ...
@@ -38,6 +43,12 @@ class PametoveUlozisteRezervacii(UlozisteRezervacii):
     def pridat(self, rezervacia):
         with self._zamok:
             self._rezervacie[rezervacia.id_rezervacie] = copy.deepcopy(rezervacia)
+
+    def prijat(self, rozhodni):
+        with self._zamok:
+            r = rozhodni(list(self._rezervacie.values()))
+            self._rezervacie.setdefault(r.id_rezervacie, copy.deepcopy(r))
+            return copy.deepcopy(r)
 
     def najst(self, id_rezervacie):
         with self._zamok:
@@ -68,7 +79,7 @@ class UlozisteProfilovHosta(ABC):
 
 
 class PametoveUlozisteProfilovHosta(UlozisteProfilovHosta):
-    """Profily hostí vznikajú mimo tohto Requirementu (DEC-3); `pridat` slúži iba na vloženie existujúcich údajov."""
+    """`pridat` vkladá existujúce profily aj nový profil z objednávky OTA (R-RESTAPIRozhranie DEC-22)."""
 
     def __init__(self):
         self._profily = {}

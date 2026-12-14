@@ -14,6 +14,11 @@ actors_roles:
     name: "Účtovník / finančný pracovník"
     responsibility: "Číta cenníky pri vyhodnotení obsadenosti a výnosov (nemení ich) podieľa sa na vyúčtovaní a fakturácii a páruje bankové platby s faktúrami."
 
+  - id: "ACT-OTA"
+    name: "OTA"
+    type: "Business Actor (externý)"
+    responsibility: "Externý aktér, ktorého obsluhuje BS-SynchronizaciaSExternymiSystemami (BPC01, SR). Cez REST API odosiela rezervácie a číta aktívne cenníky; preukazuje sa API kľúčom (DEC-3, DEC-4, DEC-6)."
+
 processes:
   - id: "BP-ZaevidovaniePoziadavky"
     name: "Zaevidovanie požiadavky"
@@ -119,17 +124,20 @@ processes:
     exceptions:
       - "Žiadna rezervácia nezodpovedá kritériám; výsledok je prázdny a nie je to chyba (BR-019); bez zadaného kritéria sa vyhľadávanie zamietne (BR-021)."
       - "Služba je nedostupná, recepčný akciu zopakuje (QR-001, DEC-7)."
-    outcome: "Recepčný našiel zodpovedajúce rezervácie; nasleduje BP-CheckIn (model: BP-PrijatieRezervacie spúšťa BP-CheckIn)."
-    provides_business_services: ["BS-SpravaRezervacii"]
+    outcome: "Recepčný našiel zodpovedajúce rezervácie; z objednávky OTA vznikla rezervácia v stave Rezervovana; nasleduje BP-CheckIn (model: BP-PrijatieRezervacie spúšťa BP-CheckIn)."
+    provides_business_services: ["BS-SpravaRezervacii", "BS-SynchronizaciaSExternymiSystemami"]
     accesses_business_objects: ["BO-Rezervacia", "BO-StavIzby"]
-    served_by_application_services: ["AS-VyhladavanieRezervacii"]
-    requirements: ["R-KomplexneVyhladavacieMoznosti"]
+    served_by_application_services: ["AS-VyhladavanieRezervacii", "AS-RESTAPISluzba"]
+    requirements: ["R-KomplexneVyhladavacieMoznosti", "R-RESTAPIRozhranie"]
     model_notes:
-      - "BPC01, SR: BP-PrijatieRezervacie realizuje BS-SpravaRezervacii a BS-SynchronizaciaSExternymiSystemami a spúšťa BP-CheckIn; synchronizácia je mimo rozsahu tohto Requirementu."
+      - "BPC01, SR: BP-PrijatieRezervacie realizuje BS-SpravaRezervacii a BS-SynchronizaciaSExternymiSystemami a spúšťa BP-CheckIn; synchronizácia je mimo rozsahu vyhľadávania."
       - "SR: ROLE-Recepcny je priradený k BP-PrijatieRezervacie; AS-VyhladavanieRezervacii ho obsluhuje."
       - "SR: BP-PrijatieRezervacie obsluhuje aj AS-RESTAPISluzba; mimo rozsahu tohto Requirementu."
       - "AU: AS-VyhladavanieRezervacii obsluhuje aj BP-SpravaPobytuHosta (nadradený proces, ktorý v BPC01 zahŕňa BP-PrijatieRezervacie); ako samostatný proces sa tu nevedie."
-      - "Vytvorenie rezervácie (hlavný obsah procesu Prijatie rezervácie) je mimo rozsahu; uvádza sa iba krok vyhľadania."
+      - "Trigger a preconditions opisujú vyhľadávanie recepčným. Vytvorenie rezervácie z objednávky OTA patrí do R-RESTAPIRozhranie (spúšťa ho volanie OTA s platným API kľúčom); zadanie rezervácie recepčným je samostatná zmena (DEC-24)."
+      - "R-RESTAPIRozhranie: SR: AS-RESTAPISluzba obsluhuje BP-PrijatieRezervacie. OTA odošle objednávku cez REST API a vznikne rezervácia v stave Rezervovana; prekrytie alebo konfliktné opakované doručenie sa zamietne, pri nedostupnosti OTA volanie zopakuje (BR-055 až BR-058)."
+      - "BPC01: prístup k BO-StavIzby patrí ručnej práci recepčného; príjem z OTA stav izby nečíta (DEC-5, DEC-17)."
+      - "Rezervácie zadáva aj recepčný cez recepčné rozhranie; špecifikuje to samostatná zmena (R-RESTAPIRozhranie DEC-24)."
     status: "approved"
 
   - id: "BP-NastavenieCennika"
@@ -202,4 +210,24 @@ processes:
       - "BPC01: proces číta BO-Rezervacia, číta a zapisuje BO-Faktura a realizuje aj BS-SynchronizaciaSExternymiSystemami (mimo rozsahu)."
       - "BPC04: samostatný element s rovnakým názvom číta BO-Spotreba a zapisuje BO-Faktura; spotreba rezervácie je súčasťou jednej faktúry (DEC-3)."
       - "SR, AU: proces obsluhuje aj AS-ParovaniePlatieb; patrí k R-IntegraciaBankovychVypisov. Trigger a preconditions tohto procesu sa týkajú iba vystavenia faktúry."
+    status: "approved"
+
+  - id: "BP-ZverejnenieCien"
+    name: "Zverejnenie cien"
+    owner: "ROLE-HotelovyManazer"
+    trigger: "BP-NastavenieCennika - cenník je nastavený."
+    preconditions: ["Cenník je v stave Aktivny."]
+    main_flow:
+      - "OTA kanál cez REST API prečíta aktívne cenníky (DEC-15, BR-059)."
+    exceptions:
+      - "Chýbajúci alebo nesprávny API kľúč, čítanie sa zamietne."
+      - "Služba je nedostupná, OTA kanál volanie zopakuje."
+    outcome: "Ceny sú dostupné OTA kanálom; nastáva BE-NoveCeny."
+    provides_business_services: ["BS-SynchronizaciaSExternymiSystemami"]
+    accesses_business_objects: ["BO-Cennik"]
+    served_by_application_services: ["AS-RESTAPISluzba"]
+    requirements: ["R-RESTAPIRozhranie"]
+    model_notes:
+      - "BPC03, SR: proces číta BO-Cennik, realizuje BS-SynchronizaciaSExternymiSystemami a je súčasťou BP-TvorbaCennika."
+      - "SR view nezobrazuje, že AS-RESTAPISluzba proces obsluhuje; väzba je rozhodnutie používateľa (DEC-15)."
     status: "approved"

@@ -1,0 +1,249 @@
+# Mode: DESIGN_CONTRACT | spec baseline 0.10.0 | architektonický baseline B-02
+# Requirement: R-RESTAPIRozhranie | INT-016 (vnútorné volania INT-017, INT-018: ota-zdroje.interface.yaml)
+# STATUS: APPROVED 0.2.0 (Adriana, 2026-12-14), ota-rozhranie.approval.yaml
+# Policy: spec/policies/contract-design-profile.yaml (OpenAPI 3.1, kebab-case plural nouns, lowerCamelCase operationId,
+#   problem-details, bez automatického retry a bez idempotency key, autorizácia per operation,
+#   externé systémy: X-API-Key, 401 pri chýbajúcom alebo nesprávnom kľúči, X-Role sa nepoužíva).
+openapi: 3.1.0
+info:
+  title: REST API pre OTA kanály
+  version: 0.2.0
+  description: >
+    HTTP REST contract pre OTA/booking kanály: odoslanie rezervácie a čítanie aktívnych cenníkov (DEC-4).
+    Poskytuje AC-IntegracnaBrana (AS-RESTAPISluzba). Iba prichádzajúce volania, systém OTA nevolá (DEC-13).
+    Nie je to rozhranie pre hosťa ani pre personál (DEC-24).
+    Každý kanál má vlastný API kľúč v hlavičke X-API-Key; kanál sa určuje z kľúča, požiadavka ho neuvádza.
+    Kľúče sa nastavujú konfiguráciou a neposkytujú sa v odpovediach (DEC-25, QR-021).
+    Kontroly sa vyhodnocujú v poradí 401, 400, 409; nedostupnosť je 503 (BR-058). Bez automatického retry a
+    idempotency key; opakuje OTA kanál a duplicitu rozpozná kanál a číslo objednávky (BR-057, QR-022).
+    Odpovede vrátane chybových neobsahujú osobné údaje (QR-023). HTTPS a NGINX sa v candidate code nerealizujú
+    (DEC-14).
+    Kľúč sa overí pred čítaním tela; telo je najviac 16 384 bajtov (inak 400); požiadavka nedokončená do 10 sekúnd
+    sa ukončí bez zmeny dát (DEC-26). Servery (base URL) nie sú určené, preto nie sú uvedené.
+  x-status: approved
+  x-requirements: [R-RESTAPIRozhranie]
+  x-component: AC-IntegracnaBrana
+security:
+  - apiKlucKanala: []
+tags:
+  - name: externe-objednavky
+  - name: aktivne-cenniky
+paths:
+  /externe-objednavky:
+    post:
+      operationId: odoslatRezervaciu
+      tags: [externe-objednavky]
+      summary: Odoslať rezerváciu z OTA kanála
+      description: >
+        Z externej objednávky vytvorí rezerváciu v stave Rezervovana a profil hosťa (BR-055, DEC-22); uloží sa
+        oboje alebo nič. Texty sa orežú na okrajoch, prázdny po orezaní je neplatný, limity sa merajú po orezaní.
+        Poradie spracovania:
+        (1) chýbajúci alebo nesprávny kľúč: 401;
+        (2) telo nie je JSON objekt, chýba údaj, je neznámy údaj, nesprávny typ, neplatný dátum, prekročený limit
+        alebo do je skorší ako od, pobyt dlhší ako 90 dní alebo telo väčšie ako 16 384 bajtov: 400;
+        (3) rovnaký kanál a číslo objednávky: s rovnakým obsahom 200 s existujúcou rezerváciou a jej aktuálnym
+        stavom, s iným obsahom 409 (BR-057);
+        (4) od je skorší ako deň prijatia v UTC: 400 (DEC-19, DEC-23);
+        (5) prekrytie s rezerváciou tej istej izby v stave Rezervovana alebo Ubytovana, obdobie od-do vrátane:
+        409 (BR-056); platí aj pri súbehu, uspeje prvá;
+        (6) inak 201.
+        Obsah sa porovnáva po orezaní: typIzby bez ohľadu na veľkosť písmen, ostatné presne (DEC-21).
+        Existencia izby, typ izby voči cenníkom ani stav izby sa neoverujú (DEC-5, DEC-17, DEC-18).
+      x-requirements: [R-RESTAPIRozhranie]
+      x-interactions: [INT-016, INT-017]
+      x-application-services: [AS-RESTAPISluzba, AS-SpravaRezervaciiACheckIn]
+      x-component: AC-IntegracnaBrana
+      x-business-rules: [BR-054, BR-055, BR-056, BR-057, BR-058]
+      x-quality-requirements: [QR-021, QR-022, QR-023]
+      x-data-objects: [DO-ExternaObjednavka, DO-ZaznamRezervacie, DO-ProfilHosta]
+      x-lifecycle: LC-DO-ZaznamRezervacie
+      x-scenarios: [SC-180, SC-181, SC-182, SC-183, SC-184, SC-185, SC-186, SC-187, SC-188, SC-189, SC-190, SC-191, SC-192, SC-193, SC-194, SC-195, SC-196, SC-197, SC-204, SC-205, SC-206, SC-207, SC-208, SC-209, SC-210, SC-211, SC-212, SC-213, SC-214, SC-215, SC-216, SC-217, SC-218]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExternaObjednavka'
+      responses:
+        '200':
+          description: Opakované doručenie s rovnakým obsahom; vrátená existujúca rezervácia, nič sa nevytvorilo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PotvrdenieRezervacie'
+        '201':
+          description: Rezervácia vznikla.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PotvrdenieRezervacie'
+        '400':
+          $ref: '#/components/responses/NeplatnyVstup'
+        '401':
+          $ref: '#/components/responses/NeplatnyKluc'
+        '409':
+          $ref: '#/components/responses/Konflikt'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+  /aktivne-cenniky:
+    get:
+      operationId: zobrazitAktivneCenniky
+      tags: [aktivne-cenniky]
+      summary: Prečítať aktívne cenníky
+      description: >
+        Všetky cenníky v stave Aktivny (aj s uplynutým obdobím) s názvom, obdobím a tarifami, bez filtra, limitu
+        a stránkovania, zoradené podľa od vzostupne (aktívne cenníky sa neprekrývajú, BR-029). Koncept,
+        idCennika ani údaje o poslednej zmene sa neposkytujú. Čítanie nič nemení (BR-059). Ceny sú v EUR.
+      x-requirements: [R-RESTAPIRozhranie]
+      x-interactions: [INT-016, INT-018]
+      x-application-services: [AS-RESTAPISluzba, AS-SpravaCennikovAOptimalizaciaCien]
+      x-component: AC-IntegracnaBrana
+      x-business-rules: [BR-054, BR-058, BR-059]
+      x-quality-requirements: [QR-021, QR-022, QR-023]
+      x-data-objects: [DO-CennikATarify]
+      x-scenarios: [SC-198, SC-199, SC-200, SC-201, SC-202, SC-203, SC-204]
+      responses:
+        '200':
+          description: Zoznam aktívnych cenníkov (môže byť prázdny).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ZoznamAktivnychCennikov'
+        '401':
+          $ref: '#/components/responses/NeplatnyKluc'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+components:
+  securitySchemes:
+    apiKlucKanala:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: Vlastný kľúč každého OTA/booking kanála (BR-054, DEC-6).
+  schemas:
+    ExternaObjednavka:
+      type: object
+      description: >
+        DO-ExternaObjednavka. Limity dĺžky platia po orezaní medzier na okrajoch, preto ich schéma nevyjadruje
+        kľúčom maxLength a kontroluje ich implementácia (DEC-16, DEC-21).
+      additionalProperties: false
+      required: [cisloObjednavky, izba, typIzby, od, do, menoHosta]
+      properties:
+        cisloObjednavky:
+          type: string
+          pattern: '\S'
+          description: Číslo objednávky u kanála, najviac 100 znakov.
+        izba:
+          type: string
+          pattern: '\S'
+          description: Najviac 10 znakov.
+        typIzby:
+          type: string
+          pattern: '\S'
+          description: Najviac 100 znakov.
+        od:
+          type: string
+          format: date
+          description: Prvý deň ubytovania (RRRR-MM-DD); nie je skorší ako deň prijatia v UTC.
+        do:
+          type: string
+          format: date
+          description: Posledný deň obsadenia, nie deň odchodu; nie je skorší ako od; pobyt má najviac 90 dní (od aj do vrátane).
+        menoHosta:
+          type: string
+          pattern: '\S'
+          description: Osobný údaj, najviac 200 znakov.
+    PotvrdenieRezervacie:
+      type: object
+      additionalProperties: false
+      required: [idRezervacie, stav]
+      properties:
+        idRezervacie:
+          type: string
+        stav:
+          type: string
+          enum: [Rezervovana, Ubytovana, Odhlasena]
+          description: Pri novej rezervácii Rezervovana; pri opakovanom doručení aktuálny stav.
+    Tarifa:
+      type: object
+      additionalProperties: false
+      required: [typIzby, cenaZaNoc]
+      properties:
+        typIzby:
+          type: string
+        cenaZaNoc:
+          type: number
+          description: EUR.
+    AktivnyCennik:
+      type: object
+      additionalProperties: false
+      required: [nazov, od, do, polozky]
+      properties:
+        nazov:
+          type: string
+        od:
+          type: string
+          format: date
+        do:
+          type: string
+          format: date
+          description: Posledný deň platnosti, vrátane.
+        polozky:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/Tarifa'
+    ZoznamAktivnychCennikov:
+      type: object
+      additionalProperties: false
+      required: [cenniky]
+      properties:
+        cenniky:
+          type: array
+          items:
+            $ref: '#/components/schemas/AktivnyCennik'
+    ProblemDetails:
+      type: object
+      description: Chyba podľa problem-details (RFC 9457). Neobsahuje osobné údaje ani API kľúč.
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+        dovod:
+          type: string
+          enum: [RozdielnyObsahObjednavky, PrekrytieRezervacie]
+          description: Iba pri 409 (BR-057, BR-056).
+  responses:
+    NeplatnyVstup:
+      description: Neúplná alebo neplatná objednávka (BR-055); nič sa neuložilo.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    NeplatnyKluc:
+      description: Chýbajúci alebo nesprávny API kľúč (BR-054); nič sa nezmenilo.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Konflikt:
+      description: Iný obsah pod rovnakým číslom objednávky (BR-057) alebo prekrytie rezervácií (BR-056); nič sa nezmenilo.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Nedostupne:
+      description: Služba je dočasne nedostupná; nič sa neuložilo, opakuje OTA kanál (QR-022).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'

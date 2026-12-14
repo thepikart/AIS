@@ -51,6 +51,14 @@ technology_context:
     štandardná knižnica, in-memory úložisko), bankový systém za Integračnou bránou
     s náhradou v testoch (ADR-009), komunikácia synchronous REST bez brokera; nová technológia ani
     deployable Artifact nevzniká.
+    Pre R-RESTAPIRozhranie : AC-IntegracnaBrana podľa Technology Usage view
+    nie je vnorená v AC-HotelovaAplikacia; obsluhuje ju TS-APIKomunikacia, ktorú
+    realizuje SSW-NGINX, a TS-MonitoringSystemu (monitoring patrí inému Requirementu).
+    Technology view: SSW-NGINX je na NODE-AplikacnyServer a obsahuje TI-RESTAPIHTTPS;
+    NODE-ServeryOTAKanalov je pripojený na NET-Internet. Implementácia je ako
+    v ADR-004 bez reálneho NGINX, HTTPS a deployable Artifactu, OTA v testoch simuluje náhrada (DEC-14).
+    EC: SSW-NGINX (SBB-08) je "Kandidát → ADR-05" a TI-RESTAPIHTTPS (ABB-07) "Nový ABB";
+    owner, verzia a maturity sú UNKNOWN. ADR-05 v modeli je iba Navrhnuté.
 reviewed_by: "Flóra"
 confirmed_by_role: "Adriana"
 nodes:
@@ -65,9 +73,16 @@ system_software:
     name: "PostgreSQL DBMS"
     host_node: "NODE-DatabazovyServer"
     provides_services: ["TS-DatabazovaSluzba"]
+  - id: "SSW-NGINX"
+    name: "NGINX (API Gateway)"
+    host_node: "NODE-AplikacnyServer"
+    provides_services: ["TS-APIKomunikacia"]
+    interfaces: ["TI-RESTAPIHTTPS"]
 
 technology_services:
   - id: "TS-HostingAplikacie"
     used_by: ["AC-HotelovaAplikacia"]
   - id: "TS-DatabazovaSluzba"
     used_by: ["AC-HotelovaAplikacia"]
+  - id: "TS-APIKomunikacia"
+    used_by: ["AC-IntegracnaBrana"]

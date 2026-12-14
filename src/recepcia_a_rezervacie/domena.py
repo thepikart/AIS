@@ -1,7 +1,8 @@
 """DO-ZaznamRezervacie a jeho lifecycle (LC-DO-ZaznamRezervacie).
 
 Rules: BR-012 (príznaky dňa), BR-014 (povolené prechody), BR-016 (iba posledná zmena: rola a čas).
-Rezervácie vznikajú mimo tohto komponentu (DEC-9); údaje hosťa sa len uchovávajú (BR-013).
+Rezervácie z objednávok OTA vytvára prijem_objednavok.py (R-RESTAPIRozhranie); zadanie rezervácie recepčným
+je samostatná zmena. Údaje hosťa sa len uchovávajú (BR-013).
 """
 from datetime import date, datetime
 from typing import Optional
@@ -35,7 +36,8 @@ class IzbaVUdrzbe(ZamietnutyZapis):
 class Rezervacia:
     def __init__(self, id_rezervacie: str, cislo_izby: str, od: date, do: date, host: str,
                  stav: str = REZERVOVANA, zmenil: Optional[str] = None, zmenene_kedy: Optional[datetime] = None,
-                 typ_izby: Optional[str] = None):
+                 typ_izby: Optional[str] = None, kanal: Optional[str] = None,
+                 cislo_objednavky: Optional[str] = None, prijata_kedy: Optional[datetime] = None):
         if stav not in STAVY_REZERVACIE or do < od:
             raise ValueError("Neplatná rezervácia.")
         self.id_rezervacie = id_rezervacie
@@ -47,6 +49,9 @@ class Rezervacia:
         self.zmenil = zmenil
         self.zmenene_kedy = zmenene_kedy
         self.typ_izby = typ_izby    # chýbajúcu hodnotu posudzuje fakturácia (BR-036)
+        self.kanal = kanal                          # iba pri rezervácii z OTA (R-RESTAPIRozhranie DEC-9)
+        self.cislo_objednavky = cislo_objednavky    # jedinečné v rámci kanála (BR-057)
+        self.prijata_kedy = prijata_kedy
 
     def zasahuje(self, den: date) -> bool:
         return self.od <= den <= self.do

@@ -54,6 +54,7 @@ lifecycles:
     notes:
       - "Check-in a check-out stav izby nemenia (BR-015)."
       - "Odhlasena je koncový stav."
+      - "Rezervácia vzniká v stave Rezervovana z objednávky OTA (R-RESTAPIRozhranie, BR-055)."
     status: "approved"
 
   - id: "LC-DO-CennikATarify"

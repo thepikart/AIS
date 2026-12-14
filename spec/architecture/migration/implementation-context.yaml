@@ -36,7 +36,7 @@ implementation:
     - id: "WP-IntegraciaOTA"
       name: "Integrácia OTA a dynamická cenotvorba"
       delivers: ["D-IntegraciaOTA"]
-      realizes_requirements: ["R-NastrojNaFlexibilnuSpravuCennikov"]
+      realizes_requirements: ["R-NastrojNaFlexibilnuSpravuCennikov", "R-RESTAPIRozhranie"]
     - id: "WP-IntegraciaFakturacie"
       name: "Integrácia fakturácie, e-faktúr a bánk"
       delivers: ["D-FakturaciaAPlatby"]
