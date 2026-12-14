@@ -10,7 +10,7 @@ import podpora  # noqa: F401
 SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src")
 LOKALNE = {"udrzba_a_servis", "hotelova_aplikacia", "recepcia_a_rezervacie", "manazment_a_cenotvorba",
            "fakturacia_a_uctovnictvo", "evidencia_spotreby",
-           "integracna_brana"}
+           "integracna_brana", "monitorovaci_system"}
 
 
 def importy(balik):
@@ -87,6 +87,17 @@ class HraniceTest(unittest.TestCase):
             for subor, modul, uroven in importy(balik):
                 with self.subTest(subor=subor, modul=modul):
                     self.assertNotIn(modul, {"fakturacia_a_uctovnictvo", "evidencia_spotreby"})
+
+    def test_monitoring_je_oddeleny_od_komponentov(self):
+        # DEC-3, DEC-4: zastupuje SSW-MonitorovaciSystem, nie je Application Component.
+        for balik in LOKALNE:
+            for subor, modul, uroven in importy(balik):
+                if uroven == 0 and modul in LOKALNE:
+                    with self.subTest(balik=balik, subor=subor, modul=modul):
+                        if balik == "monitorovaci_system":
+                            self.assertEqual(modul, balik)
+                        else:
+                            self.assertNotEqual(modul, "monitorovaci_system")
 
     def test_iba_standardna_kniznica(self):
         for balik in LOKALNE:
