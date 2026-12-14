@@ -41,7 +41,7 @@ technology_context:
     rovnaká ako v ADR-004 (Python, štandardná knižnica, in-memory úložisko),
     komunikácia synchronous REST bez brokera (DEC-10); nová technológia ani
     deployable Artifact nevzniká.
-    Pre R-IntegraciaBankovychVypisov (draft): AS-ParovaniePlatieb nemá v Technology
+    Pre R-IntegraciaBankovychVypisov: AS-ParovaniePlatieb nemá v Technology
     Usage view vlastný technologický element; AC-FakturaciaAUctovnictvo je vnorený
     v AC-HotelovaAplikacia (TS-HostingAplikacie, TS-DatabazovaSluzba). Technology view
     zobrazuje NODE-BankovySystem pripojený na NET-Internet; protokol ani rozhranie
@@ -58,7 +58,7 @@ nodes:
     name: "Aplikačný server"
   - id: "NODE-DatabazovyServer"
     name: "Databázový server"
-  - id: "NODE-BankovySystem"   # draft, R-IntegraciaBankovychVypisov; externý uzol (TECH view)
+  - id: "NODE-BankovySystem"   # R-IntegraciaBankovychVypisov; externý uzol (TECH view)
     name: "Bankový systém"
 system_software:
   - id: "SSW-PostgreSQL"

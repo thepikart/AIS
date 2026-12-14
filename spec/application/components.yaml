@@ -101,29 +101,29 @@ application_components:
     responsibility: >
       Poskytuje AS-AutomatickaFakturacia, ktorou účtovník / finančný pracovník
       vystavuje a číta faktúry (DO-UctovnyDoklad). Faktúry vlastní; údaje iných
-      komponentov iba číta. Draft (R-IntegraciaBankovychVypisov): poskytuje AS-ParovaniePlatieb,
+      komponentov iba číta. Poskytuje AS-ParovaniePlatieb,
       načítava transakcie z bankového systému, vlastní ich (DO-BankovaTransakcia) a páruje
       ich s faktúrami; faktúry pritom nemení.
     provides_services:
       - "AS-AutomatickaFakturacia"
-      - "AS-ParovaniePlatieb"   # draft, R-IntegraciaBankovychVypisov
+      - "AS-ParovaniePlatieb"
     uses_services:
       - "AS-SpravaCennikovAOptimalizaciaCien"
       - "AS-SpravaRezervaciiACheckIn"
       - "AS-SpravaSpotreby"
     owns_data_objects:
       - "DO-UctovnyDoklad"   # DEC-9; AST zobrazuje iba Access
-      - "DO-BankovaTransakcia"   # draft, R-IntegraciaBankovychVypisov; model tento Data Object nemá
+      - "DO-BankovaTransakcia"   # model tento Data Object nemá
     allowed_dependencies:    # iba čítanie; ADR-007 (Accepted)
       - "AC-ManazmentACenotvorba"
       - "AC-RecepciaARezervacie"
       - "AC-EvidenciaSpotreby"
     requirements:
       - "R-AutomatickeVystavovanieFaktur"
-      - "R-IntegraciaBankovychVypisov"   # draft
+      - "R-IntegraciaBankovychVypisov"
     model_notes:
       - "SC: realizuje AS-AutomatickaFakturacia a AS-ParovaniePlatieb a obsluhuje AC-HotelovaAplikacia a AC-IntegracnaBrana."
-      - "Draft: bankový systém je v modeli iba technologický uzol (TECH: NODE-BankovySystem na NET-Internet), nie Application Component; externá závislosť na ňom je cez port (ADR-008)."
+      - "Bankový systém je v modeli iba technologický uzol (TECH: NODE-BankovySystem na NET-Internet), nie Application Component; externá závislosť na ňom je cez port (ADR-008)."
       - "TU: je vnorený v AC-HotelovaAplikacia."
       - "ACO: AC-HotelovaAplikacia má k nemu Flow; skladá sa z neho AC-PlatobnyTerminal."
       - "AST: pristupuje k DO-UctovnyDoklad; agreguje ho ACOL-Administrativa."

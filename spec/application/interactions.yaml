@@ -149,7 +149,7 @@ interactions:
     communication_style: "synchronous"
     requirements: ["R-IntegraciaBankovychVypisov"]
     decision: "DEC-6: synchronous HTTP REST cez AI-RecepcneRozhranie."
-    status: "draft"
+    status: "approved"
 
   - id: "INT-015"
     consumer: "AC-FakturaciaAUctovnictvo"
@@ -160,4 +160,4 @@ interactions:
     communication_style: "synchronous"
     requirements: ["R-IntegraciaBankovychVypisov"]
     decision: "DEC-2: synchrónne volanie iniciované komponentom; konkrétny protokol a banka sa neurčujú, v testoch náhrada (ADR-008, Accepted)."
-    status: "draft"
+    status: "approved"

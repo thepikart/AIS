@@ -178,3 +178,33 @@ quality_requirements:
     owner: "AC-FakturaciaAUctovnictvo"
     requirements: ["R-AutomatickeVystavovanieFaktur"]
     status: "approved"
+
+  - id: "QR-018"
+    category: "security"
+    statement: >
+      Operácie párovania platieb vykonáva iba autentifikovaný používateľ AC-HotelovaAplikacia s rolou ROLE-UctovnikFinancnyPracovnik (contract-design-profile.yaml: X-Role, chýbajúca rola 401, rola bez oprávnenia 403).
+    measure: "Akcia bez prihlásenia alebo bez oprávnenia sa nevykoná a actor dostane informáciu."
+    scenarios: ["SC-174", "SC-175"]
+    owner: "AC-FakturaciaAUctovnictvo"
+    requirements: ["R-IntegraciaBankovychVypisov"]
+    status: "approved"
+
+  - id: "QR-019"
+    category: "privacy"
+    statement: >
+      Meno platiteľa je osobný údaj a poskytuje sa iba účtovníkovi. Čítanie sa nezaznamenáva; doba uchovávania je mimo rozsahu (DEC-18). Pri transakcii sa uchováva iba rola a čas poslednej zmeny (DEC-15).
+    measure: "Meno platiteľa dostane iba oprávnená rola; detail uvádza rolu a čas poslednej zmeny."
+    scenarios: ["SC-172", "SC-174"]
+    owner: "AC-FakturaciaAUctovnictvo"
+    requirements: ["R-IntegraciaBankovychVypisov"]
+    status: "approved"
+
+  - id: "QR-020"
+    category: "reliability"
+    statement: >
+      Pri nedostupnosti služby alebo bankového systému sa zobrazí chyba a actor akciu zopakuje ručne; bez automatického retry, push a idempotency key (QR-001).
+    measure: "Pri zlyhaní volania INT-014 alebo INT-015 sa zobrazí chybová hláška a nič sa neuloží."
+    scenarios: ["SC-165"]
+    owner: "AC-FakturaciaAUctovnictvo"
+    requirements: ["R-IntegraciaBankovychVypisov"]
+    status: "approved"

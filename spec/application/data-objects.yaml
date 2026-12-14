@@ -155,4 +155,4 @@ data_objects:
     requirements: ["R-IntegraciaBankovychVypisov"]
     model_notes:
       - "IS ani AST Data Object pre bankový výpis alebo platbu nezobrazujú; celý objekt je textový návrh."
-    status: "draft"
+    status: "approved"

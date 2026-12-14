@@ -267,9 +267,9 @@ requirements:
     source_goals: ["G-AutomatickeParovaniePlatieb"]
     owner: ["ROLE-UctovnikFinancnyPracovnik"]
     priority: "must"
-    status: "draft"
+    status: "approved"
     realized_by: ["AS-ParovaniePlatieb"]
-    acceptance_scenarios: []
+    acceptance_scenarios: ["SC-158", "SC-159", "SC-160", "SC-161", "SC-162", "SC-163", "SC-164", "SC-165", "SC-166", "SC-167", "SC-168", "SC-169", "SC-170", "SC-171", "SC-172", "SC-173", "SC-174", "SC-175", "SC-176", "SC-177", "SC-178", "SC-179"]
     decisions:
       - "DEC-1 (model): AS-ParovaniePlatieb realizuje Requirement (REQ) a poskytuje ju AC-FakturaciaAUctovnictvo (SC); v SR obsluhuje BP-VyuctovanieAFakturacia, ktorý realizuje BS-FakturaciaAZuctovanie."
       - "DEC-2: Transakcie sa načítavajú z bankového systému (NODE-BankovySystem) na vyžiadanie účtovníka; plánované načítanie nie je. Po načítaní sa automaticky párujú novonačítané transakcie."
@@ -291,6 +291,9 @@ requirements:
       - "DEC-18: Meno platiteľa je osobný údaj a vidí ho iba účtovník; čítanie sa nezaznamenáva, doba uchovávania je mimo rozsahu."
       - "DEC-19: Bankový systém je za portom v AC-FakturaciaAUctovnictvo bez Integračnej brány; v testoch ho nahrádza náhrada (ADR-008)."
       - "DEC-20: Žiadny building block sa nepreberá, hoci model značí AS-ParovaniePlatieb (ABB-12) a bankový systém (SBB-15) na reuse; ich owner, verzia a maturity sú UNKNOWN. Deployable Artifact je not applicable."
+      - "DEC-21 (D-2): Do počtu preskočených sa rátajú iba už uložené a neplatné transakcie; odchádzajúce platby, iná mena a suma 0 sú mimo rozsahu a nerátajú sa."
+      - "DEC-22 (D-3): Zrušenie párovania nespárovanej transakcie sa zamietne (409)."
+      - "DEC-23 (D-4): Variabilný symbol sa s číslom faktúry bez pomlčky porovnáva ako presný text; úvodné nuly ani medzery sa neignorujú."
     scope_notes:
       - "Mimo rozsahu: platobný terminál a kartové platby (AC-PlatobnyTerminal), odosielanie platieb, čiastočné platby, upomienky, e-faktúry (R-PrepojenieSoStatnymPortalomEFaktur), skutočné napojenie na konkrétnu banku."
 

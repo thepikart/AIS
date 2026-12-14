@@ -110,4 +110,4 @@ service_realization:
       - "REQ: AS-ParovaniePlatieb realizuje Requirement; SC: AC-FakturaciaAUctovnictvo realizuje túto službu."
       - "AU: AS-ParovaniePlatieb je spojená s AI-RozhranieTerminalu; pre tento Requirement sa používa AI-RecepcneRozhranie (DEC-6)."
       - "Model (.qea) má aj Realization BS-FakturaciaAZuctovanie -> Integrácia bankových výpisov; REQ view ju nezobrazuje."
-    status: "draft"
+    status: "approved"
