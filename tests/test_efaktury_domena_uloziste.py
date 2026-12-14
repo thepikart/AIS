@@ -1,5 +1,6 @@
 """Hraničné prípady odoslania e-faktúry: odpoveď portálu, atomickosť a poradie kontrol."""
 import unittest
+from datetime import datetime, timezone
 
 from podpora import RECEPCNY, EFakturaTestCase
 
@@ -30,6 +31,17 @@ class EFakturaHraniceTest(EFakturaTestCase):
         self.portal.nedostupne = True
         self.assertEqual(self.odosli_fakturu().status, 503)
         self.assertEqual(self.stav_odoslania().telo, povodny)
+
+    def test_opakovane_odmietnutie_ulozi_novy_dovod_a_cas(self):   # LC Odmietnuta -> Odmietnuta
+        self.portal.odmietne = "Prvý dôvod"
+        self.odosli_fakturu()
+        self.teraz = datetime(2026, 12, 14, 8, 0, tzinfo=timezone.utc)
+        self.portal.odmietne = "Druhý dôvod"
+        self.assertEqual(self.odosli_fakturu().status, 200)
+        t = self.stav_odoslania().telo
+        self.assertEqual((t["stavOdoslania"], t["dovodOdmietnutia"], t["odoslaneKedy"]),
+                         ("Odmietnuta", "Druhý dôvod", "2026-12-14T08:00:00.000Z"))
+        self.assertEqual(len(self.portal.dorucene), 2)
 
     def test_zlyhanie_zapisu_umozni_zopakovanie(self):
         povodny = self.uloziste_faktur.zapisat_odoslanie

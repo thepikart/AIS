@@ -1,6 +1,7 @@
 """Acceptance testy R-PrepojenieSoStatnymPortalomEFaktur: scenáre SC-219..231 (US-024, US-025)."""
 import threading
 import unittest
+from datetime import datetime
 
 from podpora import MANAZER, RECEPCNY, UCTOVNIK, EFakturaTestCase
 
@@ -84,6 +85,13 @@ class OdoslanieTest(EFakturaTestCase):
                                        "polozkyUbytovania", "polozkySpotreby", "sumaSpolu"})
         self.assertEqual((sprava["menoHosta"], sprava["od"], sprava["do"], sprava["sumaSpolu"]),
                          ("Jana Nováková", "2026-06-10", "2026-06-12", 265))
+        faktura = self.faktura(self.cislo).telo
+        for pole in ("cisloFaktury", "polozkyUbytovania", "polozkySpotreby", "sumaSpolu"):
+            with self.subTest(pole=pole):
+                self.assertEqual(sprava[pole], faktura[pole])
+        self.assertTrue(faktura["polozkySpotreby"])
+        self.assertEqual(datetime.fromisoformat(sprava["vystaveneKedy"]),       # ten istý čas, iný zápis
+                         datetime.fromisoformat(faktura["vystaveneKedy"]))
 
     def test_sc231_subezne_odoslanie(self):
         v_portali, pokracuj = threading.Event(), threading.Event()

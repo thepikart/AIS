@@ -33,3 +33,8 @@ R-PrepojenieSoStatnymPortalomEFaktur → US-024, US-025 → BR-060..065, QR-024,
 
 ## ADR
 Nový ADR nevznikol.
+
+## Doplnenie po VERIFY_CHANGE (2026-12-14)
+- F-1: do Requirementu pribudlo DEC-14. REST/HTTPS ostáva zamýšľaný spôsob, candidate code končí na rozhraní brány s náhradou.
+- F-2: `test_sc230_obsah_e_faktury` porovnáva hodnoty s faktúrou a pribudol test opakovaného odmietnutia.
+- Code v `src/` a approved contract sa nemenili.
