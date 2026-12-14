@@ -130,7 +130,7 @@ Zamestnanec, ktorý riadi tvorbu cenníka.
 - Nepoužívať ako synonymum: finančný manažér
 
 ## Účtovník / finančný pracovník
-Zamestnanec, ktorý číta cenníky pri vyhodnotení obsadenosti a výnosov (nemení ich) podieľa sa na vyúčtovaní a fakturácii a páruje bankové platby s faktúrami.
+Zamestnanec, ktorý číta cenníky pri vyhodnotení obsadenosti a výnosov (nemení ich) podieľa sa na vyúčtovaní a fakturácii, páruje bankové platby s faktúrami a odosiela e-faktúry na štátny portál.
 - IDs: ROLE-UctovnikFinancnyPracovnik
 - Nepoužívať ako synonymum: hotelový manažér
 
@@ -263,3 +263,24 @@ Externý rezervačný kanál, s ktorým sa hotelový systém integruje.
 Objednávka, ktorá pochádza z OTA / booking kanála; obsahuje číslo objednávky, izbu, typ izby, obdobie a meno hosťa.
 - IDs: DO-ExternaObjednavka
 - Nepoužívať ako synonymum: rezervácia (DO-ZaznamRezervacie), objednávka v reštaurácii
+
+## E-faktúra
+Vystavená faktúra v podobe, v ktorej sa odosiela na štátny portál e-faktúr.
+- IDs: R-PrepojenieSoStatnymPortalomEFaktur, DO-DanovyVykaz
+- Synonymum: daňový výkaz (názov Data Objectu v modeli)
+- Nepoužívať ako synonymum: faktúra (DO-UctovnyDoklad), výnosový report
+
+## Štátny portál e-faktúr
+Externý portál štátnej správy, ktorý prijíma e-faktúry.
+- IDs: AC-StatnyPortalEFaktur, NODE-ServerPortaluEFaktur
+- Nepoužívať ako synonymum: Integračná brána, OTA / booking kanál
+
+## Štátna správa
+Externý aktér, ktorému hotel odovzdáva e-faktúry.
+- IDs: ACT-StatnaSpravaActor, STK-StatnaSprava
+- Nepoužívať ako synonymum: účtovník / finančný pracovník
+
+## Odoslanie e-faktúry
+Odovzdanie jednej vystavenej faktúry štátnemu portálu na vyžiadanie účtovníka / finančného pracovníka.
+- IDs: R-PrepojenieSoStatnymPortalomEFaktur, INT-019, INT-020, INT-021
+- Nepoužívať ako synonymum: automatická fakturácia, vystavenie faktúry

@@ -1,7 +1,7 @@
 ## DESIGN_CONTRACT
 Mode: DESIGN_CONTRACT
-Change: R-RESTAPIRozhranie
-Specification baseline: 0.10.0
+Change: R-PrepojenieSoStatnymPortalomEFaktur
+Specification baseline: 0.11.0
 
 Navrhni contract podľa approved architecture a contract design profile.
 Použi registrované a človekom overené obrázky a textové podklady.

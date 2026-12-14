@@ -1,0 +1,20 @@
+approval:
+  contract_id: "e-faktury"
+  version: "0.1.0"
+  status: "approved"
+  includes: ["e-faktury.openapi.yaml", "statny-portal.interface.yaml", "e-faktury.mapping.yaml"]
+  specification_version: "0.11.0"
+  requirement: "R-PrepojenieSoStatnymPortalomEFaktur"
+  approved_by_role: "Adriana"
+  approved_on: "2026-12-14"
+  approved_in_pull_request: null
+  unresolved_decisions: []
+  accepted_notes:
+    - "N1: POST a GET /faktury/{cisloFaktury}/odoslania; GET vracia jeden aktuálny stav, nie históriu."
+    - "N2: Odmietnutie portálom je 200 so stavom Odmietnuta (zaznamenaný výsledok), nie chyba."
+    - "N3: Dôvody 409: FakturaUzPrijata, OdoslaniePrebieha. Súbežný pokus sa zamietne aj vtedy, ak prvý potom zlyhá."
+    - "N4: Portál pri opakovanom doručení prijatej faktúry odpovie Prijata. Bolo súčasťou textu možnosti D-6 A, v DEC-10 zapísané nie je."
+    - "N5: POST bez tela; neprázdne telo je 400. Poradie 401, 403, 400, 404, 409; potom 503."
+    - "N6: odoslaneKedy je čas zaznamenania odpovede portálu; polia s null sa vracajú vždy."
+    - "N7: Dĺžka dôvodu odmietnutia nie je obmedzená; odmietnutie bez dôvodu je nečitateľná odpoveď (503)."
+    - "N8: Časový limit čakania na portál sa neurčuje; náhrada portálu v testoch simuluje chýbajúcu odpoveď."

@@ -1,10 +1,10 @@
-"""Porty čítania údajov iných komponentov (INT-011, INT-012, INT-013; ADR-007): iba čítanie.
+"""Porty komponentu: čítanie údajov iných komponentov (INT-011..013; ADR-007), banka a štátny portál (ADR-011).
 
 Komponent nezávisí priamo od vlastníkov údajov; adaptéry poskytuje AC-HotelovaAplikacia (ako pri INT-006).
 Každá metóda môže vyvolať ZdrojNedostupny.
 """
 from abc import ABC, abstractmethod
-from datetime import date
+from datetime import date, datetime
 from typing import NamedTuple
 
 
@@ -55,3 +55,30 @@ class CitanieBankovychTransakcii(ABC):
     @abstractmethod
     def nacitat(self):
         """Všetky platby bankového výpisu ako zoznam PlatbaZBanky (INT-015, ADR-009)."""
+
+
+class PortalNedostupny(ZdrojNedostupny):
+    """Portál je nedostupný, neodpovedal alebo sa jeho odpoveď nedá prečítať (QR-025, N7)."""
+
+
+class EFaktura(NamedTuple):
+    """DO-DanovyVykaz: iba tieto údaje z faktúry opúšťajú hotel (BR-064); neukladá sa (DEC-9)."""
+    cislo_faktury: str
+    vystavene_kedy: datetime
+    meno_hosta: str
+    od: date
+    do: date
+    polozky_ubytovania: tuple      # PolozkaUbytovania
+    polozky_spotreby: tuple        # PolozkaSpotreby
+    suma_spolu: object
+
+
+class OdpovedPortalu(NamedTuple):
+    vysledok: str                  # "Prijata" alebo "Odmietnuta"
+    dovod: str                     # neprázdny iba pri "Odmietnuta", inak None
+
+
+class OdoslanieEFaktury(ABC):
+    @abstractmethod
+    def odoslat(self, e_faktura):
+        """Synchrónne odošle EFaktura na štátny portál a vráti OdpovedPortalu (INT-020, DEC-8)."""

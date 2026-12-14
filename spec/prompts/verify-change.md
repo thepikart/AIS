@@ -1,8 +1,8 @@
 ## VERIFY_CHANGE
 Mode: VERIFY_CHANGE
-Change: R-RESTAPIRozhranie
-Specification baseline: 0.10.0
-Approved contract: ota-rozhranie 0.1.0
+Change: R-PrepojenieSoStatnymPortalomEFaktur
+Specification baseline: 0.11.0
+Approved contract: e-faktury 0.1.0
 
 Nemeň specification, contract, code, tests ani rozhodnutia.
 Výsledok môžeš zapísať iba ako nový validation report do reports/.

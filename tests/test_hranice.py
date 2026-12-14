@@ -66,7 +66,8 @@ class HraniceTest(unittest.TestCase):
         for subor, modul, uroven in importy("integracna_brana"):
             if uroven == 0 and modul in LOKALNE:
                 povolene = {"bankove_vypisy.py": {"fakturacia_a_uctovnictvo"},
-                            "rest_api.py": {"recepcia_a_rezervacie", "manazment_a_cenotvorba"}}
+                            "rest_api.py": {"recepcia_a_rezervacie", "manazment_a_cenotvorba"},
+                            "e_faktury.py": {"fakturacia_a_uctovnictvo"}}
                 self.assertIn(modul, povolene.get(subor, set()), subor)
 
     def test_branu_nepouziva_ziadny_komponent(self):

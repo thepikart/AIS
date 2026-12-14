@@ -344,4 +344,37 @@ requirements:
       - "Zadanie rezervácie recepčným nie je súčasťou tejto zmeny (DEC-24)."
       - "E-faktúry a štátny portál (R-PrepojenieSoStatnymPortalomEFaktur), bankové výpisy (R-IntegraciaBankovychVypisov) a monitoring (R-CentralizovanyMonitorovaciATicketSystem) sú mimo rozsahu."
 
+  - id: "R-PrepojenieSoStatnymPortalomEFaktur"
+    title: "Prepojenie so štátnym portálom e-faktúr"
+    statement: >
+      Systém musí umožniť účtovníkovi / finančnému pracovníkovi odoslať vystavenú
+      faktúru ako e-faktúru na štátny portál e-faktúr.
+    rationale: >
+      Hrozí riziko neplnenia legislatívy (ASM-RizikoNeplneniaLegislativy,
+      DRV-DanovaEvidencia, STK-StatnaSprava); požiadavka realizuje Goal
+      G-EvidenciaFakturSFS.
+    source_goals: ["G-EvidenciaFakturSFS"]
+    owner: ["ROLE-UctovnikFinancnyPracovnik"]
+    priority: null   # otvorené, potvrdzuje človek
+    status: "approved"
+    realized_by: ["AC-IntegracnaBrana"]   # REQ: priamo komponent, bez Application Service
+    acceptance_scenarios: ["SC-219", "SC-220", "SC-221", "SC-222", "SC-223", "SC-224", "SC-225", "SC-226", "SC-227", "SC-228", "SC-229", "SC-230", "SC-231"]
+    decisions:
+      - "DEC-1 (model): Requirement realizuje priamo AC-IntegracnaBrana (REQ); žiadny view preň nezobrazuje Application Service a nová sa nezavádza."
+      - "DEC-2: Na portál sa odosiela jedna vystavená faktúra (DO-UctovnyDoklad); odosielaná správa je DO-DanovyVykaz. Súhrnný daňový výkaz z viacerých faktúr nie je v rozsahu."
+      - "DEC-3: Odoslanie vyžiada ROLE-UctovnikFinancnyPracovnik; automatické odoslanie pri vystavení faktúry nie je."
+      - "DEC-4: Actor používa AI-RozhranieTerminalu; AC-FakturaciaAUctovnictvo odosiela cez port, ktorý implementuje AC-IntegracnaBrana (ako ADR-009). Flow AC-PlatobnyTerminal -> portál v ACO sa chápe ako logický tok, nie ako priame volanie."
+      - "DEC-5 (mení DEC-1): Operácie sa mapujú na existujúcu AS-AutomatickaFakturacia; nová služba nevzniká. Requirement naďalej realizuje AC-IntegracnaBrana. Priradenie služby je textové rozhodnutie, AU view ju na žiadnom rozhraní nezobrazuje (prijaté: Adriana, 2026-12-14)."
+      - "DEC-6: E-faktúra (DO-DanovyVykaz) sa odvodí z jedného Účtovného dokladu; Výnosový report nevzniká. Väzby v Information Structure view sa chápu ako informačná štruktúra (prijaté: Adriana, 2026-12-14)."
+      - "DEC-7: E-faktúra obsahuje iba cisloFaktury, vystavene_kedy, menoHosta, od, do, polozkyUbytovania, polozkySpotreby a sumaSpolu. Ide o zjednodušený formát, netvrdí súlad s legislatívou (prijaté: Adriana, 2026-12-14)."
+      - "DEC-8: Brána volá portál synchrónne cez REST/HTTPS a dostane odpoveď prijaté alebo odmietnuté; v testoch portál nahrádza náhrada, prístupové údaje sú v konfigurácii (prijaté: Adriana, 2026-12-14)."
+      - "DEC-9: AC-FakturaciaAUctovnictvo eviduje pri Účtovnom doklade stav odoslania, rolu a čas; prijatú faktúru nemožno poslať znova. Obsah faktúry sa nemení a e-faktúra sa neukladá (prijaté: Adriana, 2026-12-14)."
+      - "DEC-10: Odmietnutie sa zaznamená s dôvodom a odoslanie možno opakovať. Pri nedostupnosti a neznámom výsledku sa nič neuloží a actor opakuje ručne (prijaté: Adriana, 2026-12-14)."
+      - "DEC-11: Ak tú istú faktúru odosielajú viacerí súčasne, uspeje iba prvý pokus a ostatné sa zamietnu; portál dostane faktúru iba raz (prijaté: Adriana, 2026-12-14)."
+      - "DEC-12: Štátny portál je externý systém, v testoch nahradený náhradou. Žiadny building block Enterprise Continuum (SBB-16) sa nepreberá; deployable Artifact je not applicable (prijaté: Adriana, 2026-12-14)."
+      - "DEC-13: Technológia ako ADR-004 (Python, štandardná knižnica, in-memory úložisko); po reštarte sa stratí stav odoslania a číslovanie faktúr, čo je pre candidate code prijateľné, pre prevádzku nie (prijaté: Adriana, 2026-12-14)."
+      - "DEC-14 (dopĺňa DEC-8): REST cez HTTPS je zamýšľaný spôsob volania skutočného portálu. Jeho protokol zatiaľ nie je určený (ADR-011), preto candidate code končí v AC-IntegracnaBrana na rozhraní s náhradou portálu; HTTP klient ani konfigurácia prístupových údajov sa zatiaľ nevytvárajú (prijaté: Adriana, 2026-12-14)."
+    scope_notes:
+      - "Mimo rozsahu: vystavovanie faktúr (R-AutomatickeVystavovanieFaktur), párovanie platieb (R-IntegraciaBankovychVypisov), výnosové reporty, kartové platby a hlásenie pobytu."
+
 constraints: []

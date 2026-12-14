@@ -92,3 +92,16 @@ lifecycles:
     notes:
       - "Automatické spárovanie môže nasledovať v tom istom načítaní. Transakcia sa nemaže; zrušenie v stave Nesparovana sa zamietne (BR-051)."
     status: "approved"
+
+  - id: "LC-OdoslanieEFaktury"
+    data_object: "DO-UctovnyDoklad"   # pole stavOdoslania; nezávislé od LC-DO-UctovnyDoklad
+    initial_state: "Neodoslana"
+    transitions:
+      - { from: "Neodoslana", to: "Prijata", trigger: "portál e-faktúru prijal" }
+      - { from: "Neodoslana", to: "Odmietnuta", trigger: "portál e-faktúru odmietol" }
+      - { from: "Odmietnuta", to: "Prijata", trigger: "portál prijal opakované odoslanie" }
+      - { from: "Odmietnuta", to: "Odmietnuta", trigger: "portál znova odmietol; uloží sa nový dôvod, rola a čas" }
+    notes:
+      - "Prijata je koncový stav (BR-063). Pri nedostupnosti a neznámom výsledku sa stav nemení (QR-025)."
+      - "Pri súbežnom odoslaní tej istej faktúry uspeje iba prvý pokus (BR-065)."
+    status: "approved"

@@ -599,3 +599,63 @@ business_rules:
     requirements: ["R-RESTAPIRozhranie"]
     scenarios: ["SC-198", "SC-199", "SC-200", "SC-201"]
     status: "approved"
+
+  - id: "BR-060"
+    title: "Oprávnenie na odoslanie e-faktúry"
+    type: "rule"
+    statement: >
+      E-faktúru odosiela a stav odoslania číta iba ROLE-UctovnikFinancnyPracovnik. Odoslanie nastane iba na jeho vyžiadanie, nie automaticky pri vystavení faktúry (DEC-3).
+    owner: "ROLE-UctovnikFinancnyPracovnik"
+    requirements: ["R-PrepojenieSoStatnymPortalomEFaktur"]
+    scenarios: ["SC-219", "SC-221", "SC-223", "SC-228"]
+    status: "approved"
+
+  - id: "BR-061"
+    title: "Odosiela sa jedna existujúca faktúra"
+    type: "invariant"
+    statement: >
+      Odoslanie sa týka práve jednej existujúcej vystavenej faktúry (DEC-2); neexistujúca faktúra sa neodošle.
+    owner: "ROLE-UctovnikFinancnyPracovnik"
+    requirements: ["R-PrepojenieSoStatnymPortalomEFaktur"]
+    scenarios: ["SC-219", "SC-220"]
+    status: "approved"
+
+  - id: "BR-062"
+    title: "Odoslanie nemení obsah faktúry"
+    type: "invariant"
+    statement: >
+      Odoslanie nemení obsah faktúry (BR-038); mení iba evidenciu odoslania (DEC-9).
+    owner: "ROLE-UctovnikFinancnyPracovnik"
+    requirements: ["R-PrepojenieSoStatnymPortalomEFaktur"]
+    scenarios: ["SC-222"]
+    status: "approved"
+
+  - id: "BR-063"
+    title: "Prijatá faktúra sa neposiela znova"
+    type: "invariant"
+    statement: >
+      Faktúru prijatú portálom nemožno odoslať znova; odmietnutú možno (DEC-9, DEC-10).
+    owner: "ROLE-UctovnikFinancnyPracovnik"
+    requirements: ["R-PrepojenieSoStatnymPortalomEFaktur"]
+    scenarios: ["SC-224", "SC-227"]
+    status: "approved"
+
+  - id: "BR-064"
+    title: "Obsah e-faktúry"
+    type: "rule"
+    statement: >
+      E-faktúra obsahuje iba cisloFaktury, vystavene_kedy, menoHosta, od, do, polozkyUbytovania, polozkySpotreby a sumaSpolu s hodnotami z faktúry (DEC-7).
+    owner: "ROLE-UctovnikFinancnyPracovnik"
+    requirements: ["R-PrepojenieSoStatnymPortalomEFaktur"]
+    scenarios: ["SC-230"]
+    status: "approved"
+
+  - id: "BR-065"
+    title: "Súbežné odoslanie tej istej faktúry"
+    type: "invariant"
+    statement: >
+      Ak tú istú faktúru odosielajú viacerí súčasne, uspeje iba prvý pokus; ostatné sa zamietnu a portál dostane faktúru iba raz (DEC-11).
+    owner: "ROLE-UctovnikFinancnyPracovnik"
+    requirements: ["R-PrepojenieSoStatnymPortalomEFaktur"]
+    scenarios: ["SC-231"]
+    status: "approved"

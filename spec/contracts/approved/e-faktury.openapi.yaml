@@ -1,0 +1,189 @@
+# Mode: DESIGN_CONTRACT | spec baseline 0.11.0 | architektonický baseline B-02
+# Requirement: R-PrepojenieSoStatnymPortalomEFaktur | INT-019
+# STATUS: APPROVED 0.1.0 (Adriana, 2026-12-14), e-faktury.approval.yaml
+# Policy: spec/policies/contract-design-profile.yaml (OpenAPI 3.1, kebab-case plural nouns, lowerCamelCase operationId,
+#   RFC 3339 UTC, problem-details, bez automatického retry a bez idempotency key, autorizácia per operation,
+#   X-Role: 401 pri chýbajúcej role, 403 pri role bez oprávnenia).
+openapi: 3.1.0
+info:
+  title: E-faktúry
+  version: 0.1.0
+  description: >
+    HTTP REST contract na odoslanie vystavenej faktúry na štátny portál e-faktúr a čítanie stavu odoslania.
+    Poskytuje AC-FakturaciaAUctovnictvo (AS-AutomatickaFakturacia, DEC-5) cez AI-RozhranieTerminalu (AC-PlatobnyTerminal) (DEC-4).
+    Na portál odosiela AC-IntegracnaBrana cez port statny-portal (ADR-011).
+    Komunikácia je synchrónna, bez push a bez brokera (DEC-8).
+    Obe operácie smie iba ROLE-UctovnikFinancnyPracovnik, iná alebo neznáma rola dostane 403 (BR-060, QR-024).
+    Rola sa posiela v hlavičke X-Role. Typ HTTP bezpečnostnej schémy profil neurčuje, preto nie je definovaný.
+    Kontroly sa vyhodnocujú v poradí 401, 403, 400, 404, 409; nedostupnosť je 503.
+    Bez automatického retry a idempotency key; pri chybe actor akciu zopakuje manuálne (QR-025).
+    Obsah faktúry sa nemení (BR-062); approved contract fakturacia sa nemení.
+    Servery (base URL) nie sú v spec určené, preto nie sú uvedené.
+  x-status: approved
+  x-requirements: [R-PrepojenieSoStatnymPortalomEFaktur]
+  x-component: AC-FakturaciaAUctovnictvo
+  x-exposed-by: AI-RozhranieTerminalu
+tags:
+  - name: e-faktury
+paths:
+  /faktury/{cisloFaktury}/odoslania:
+    parameters:
+      - $ref: '#/components/parameters/CisloFaktury'
+    post:
+      operationId: odoslatEFakturu
+      tags: [e-faktury]
+      summary: Odoslať vystavenú faktúru na štátny portál e-faktúr
+      description: >
+        Bez tela požiadavky; neprázdne telo je 400. Neexistujúca faktúra je 404 (BR-061).
+        409: faktúru už portál prijal (BR-063), alebo práve prebieha iné jej odoslanie (BR-065).
+        Úspech je 200 s výsledkom Prijata alebo Odmietnuta; odmietnutie sa zaznamená s dôvodom (DEC-10).
+        Pri 503 (služba alebo portál nedostupný, portál neodpovie, nečitateľná odpoveď) sa stav odoslania nemení (QR-025).
+      x-authorization-roles: [ROLE-UctovnikFinancnyPracovnik]
+      x-requirements: [R-PrepojenieSoStatnymPortalomEFaktur]
+      x-interactions: [INT-019, INT-020, INT-021]
+      x-application-services: [AS-AutomatickaFakturacia]
+      x-component: AC-FakturaciaAUctovnictvo
+      x-business-rules: [BR-038, BR-060, BR-061, BR-062, BR-063, BR-064, BR-065]
+      x-quality-requirements: [QR-024, QR-025]
+      x-data-objects: [DO-UctovnyDoklad, DO-DanovyVykaz]
+      x-lifecycle: LC-OdoslanieEFaktury
+      x-scenarios: [SC-219, SC-220, SC-221, SC-222, SC-224, SC-225, SC-226, SC-227, SC-229, SC-230, SC-231]
+      responses:
+        '200':
+          $ref: '#/components/responses/StavOdoslania'
+        '400':
+          $ref: '#/components/responses/NeplatnyVstup'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/ChybajuceOpravnenie'
+        '404':
+          $ref: '#/components/responses/FakturaNeexistuje'
+        '409':
+          $ref: '#/components/responses/Konflikt'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+    get:
+      operationId: zobrazitStavOdoslania
+      tags: [e-faktury]
+      summary: Zobraziť stav odoslania faktúry
+      description: >
+        Pre existujúcu faktúru, ktorá ešte nemá zaznamenané odoslanie, vráti stav Neodoslana s hodnotami null.
+        Počas prebiehajúceho odoslania vracia posledný zaznamenaný stav.
+      x-authorization-roles: [ROLE-UctovnikFinancnyPracovnik]
+      x-requirements: [R-PrepojenieSoStatnymPortalomEFaktur]
+      x-interactions: [INT-019]
+      x-application-services: [AS-AutomatickaFakturacia]
+      x-component: AC-FakturaciaAUctovnictvo
+      x-business-rules: [BR-060, BR-061]
+      x-quality-requirements: [QR-024, QR-025]
+      x-data-objects: [DO-UctovnyDoklad]
+      x-lifecycle: LC-OdoslanieEFaktury
+      x-scenarios: [SC-223, SC-228]
+      responses:
+        '200':
+          $ref: '#/components/responses/StavOdoslania'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/ChybajuceOpravnenie'
+        '404':
+          $ref: '#/components/responses/FakturaNeexistuje'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+components:
+  parameters:
+    CisloFaktury:
+      name: cisloFaktury
+      in: path
+      required: true
+      description: Číslo faktúry. Hodnota, ktorej nezodpovedá žiadna faktúra (aj v inom tvare), vráti 404.
+      schema:
+        type: string
+        minLength: 1
+  schemas:
+    StavOdoslania:
+      type: object
+      description: Evidencia odoslania pri DO-UctovnyDoklad (DEC-9).
+      required: [cisloFaktury, stavOdoslania, odoslal, odoslaneKedy, dovodOdmietnutia]
+      properties:
+        cisloFaktury:
+          type: string
+          pattern: '^[0-9]{4}-[0-9]{4}$'
+        stavOdoslania:
+          type: string
+          enum: [Neodoslana, Prijata, Odmietnuta]
+        odoslal:
+          type: [string, 'null']
+          enum: [ROLE-UctovnikFinancnyPracovnik, null]
+          description: Rola actora posledného zaznamenaného odoslania.
+        odoslaneKedy:
+          type: [string, 'null']
+          format: date-time
+          description: Čas zaznamenania odpovede portálu, RFC 3339 UTC.
+        dovodOdmietnutia:
+          type: [string, 'null']
+          description: Vyplnené iba v stave Odmietnuta.
+    ProblemDetails:
+      type: object
+      description: Chyba podľa problem-details (RFC 9457).
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+        dovod:
+          type: string
+          description: Rozlíšenie dôvodu pri 409.
+          enum: [FakturaUzPrijata, OdoslaniePrebieha]
+  responses:
+    StavOdoslania:
+      description: Stav odoslania faktúry.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/StavOdoslania'
+    NeplatnyVstup:
+      description: Neplatný vstup; nič sa neodoslalo.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Neprihlaseny:
+      description: Používateľ nie je prihlásený (chýba X-Role) (QR-024).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    ChybajuceOpravnenie:
+      description: Rola na túto akciu nemá oprávnenie (QR-024); nič sa neodoslalo.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    FakturaNeexistuje:
+      description: Faktúra neexistuje (BR-061).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Konflikt:
+      description: Faktúra sa neodoslala; dôvod je v poli dovod (BR-063, BR-065).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Nedostupne:
+      description: Služba alebo portál je dočasne nedostupný alebo výsledok je neznámy; stav sa nezmenil, actor akciu zopakuje ručne (QR-025).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
