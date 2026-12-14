@@ -1,7 +1,9 @@
 # ADR-008 Napojenie na bankový systém
 
 ## Status
-Accepted
+Superseded
+
+Nahradené ADR-009 (rozhodnutie: Adriana, 2026-12-14).
 
 ## Context
 R-IntegraciaBankovychVypisov vyžaduje, aby AC-FakturaciaAUctovnictvo načítal transakcie z bankového systému. Technology view zobrazuje iba NODE-BankovySystem pripojený na NET-Internet; protokol, rozhranie ani banku neurčuje.

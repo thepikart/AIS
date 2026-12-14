@@ -1,6 +1,6 @@
 approval:
   contract_id: "parovanie-platieb"
-  version: "0.1.0"
+  version: "0.2.0"
   status: "approved"
   includes: ["parovanie-platieb.openapi.yaml", "bankovy-system.interface.yaml", "parovanie-platieb.mapping.yaml"]
   specification_version: "0.9.0"
@@ -19,4 +19,4 @@ approval:
     - "N7: Operácie bez tela zamietajú neprázdne telo (400); neznáme pole pri párovaní je 400."
     - "N8: Identifikátor v ceste je percent-encoded. Identifikátory '.' a '..' sa cez HTTP cestu nemusia dať adresovať; známy limit."
     - "N9: Neúplná alebo nečitateľná odpoveď banky ako celok je 503 a nič sa neuloží."
-    - "Formálna validácia OpenAPI 3.1 nástrojom nebola vykonaná."
+    - "0.2.0: služba sa vystavuje cez AI-RozhranieTerminalu a port poskytuje AC-IntegracnaBrana (ADR-009); operácie a dáta sa oproti 0.1.0 nemenia."

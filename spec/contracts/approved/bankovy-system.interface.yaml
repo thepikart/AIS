@@ -1,18 +1,18 @@
 # Mode: DESIGN_CONTRACT | spec baseline 0.9.0 | architektonický baseline B-02
 # Requirement: R-IntegraciaBankovychVypisov | INT-015
-# STATUS: APPROVED 0.1.0 (Adriana, 2026-12-14), parovanie-platieb.approval.yaml
-# Port v AC-FakturaciaAUctovnictvo na externý bankový systém (ADR-008). Nie je to API konkrétnej banky ani HTTP operácia:
+# STATUS: APPROVED 0.2.0 (Adriana, 2026-12-14), parovanie-platieb.approval.yaml
+# Port v AC-FakturaciaAUctovnictvo na bankové transakcie, implementuje ho AC-IntegracnaBrana (ADR-009). Nie je to API konkrétnej banky ani HTTP operácia:
 # protokol a banka sa neurčujú, v testoch bankový systém nahrádza náhrada.
 interface_contract:
   id: "bankovy-system"
-  version: "0.1.0"
+  version: "0.2.0"
   status: "approved"
   style: "synchronous, port, iba čítanie"
   consumer: "AC-FakturaciaAUctovnictvo"
-  provider: "NODE-BankovySystem"      # externý uzol, nie Application Component
+  provider: "AC-IntegracnaBrana"      # číta z externého uzla NODE-BankovySystem
   requirement: "R-IntegraciaBankovychVypisov"
   exposed_over_http: false
-  authorization: "autentifikácia voči banke sa neurčuje (ADR-008); port sa volá až po kontrole roly na INT-014"
+  authorization: "autentifikácia voči banke sa neurčuje (ADR-009); port sa volá až po kontrole roly na INT-014"
   retry: "bez automatického retry (QR-020)"
 
   operations:

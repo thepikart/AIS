@@ -1,16 +1,16 @@
 # Mode: DESIGN_CONTRACT | spec baseline 0.9.0 | architektonický baseline B-02
 # Requirement: R-IntegraciaBankovychVypisov | INT-014
-# STATUS: APPROVED 0.1.0 (Adriana, 2026-12-14), parovanie-platieb.approval.yaml
+# STATUS: APPROVED 0.2.0 (Adriana, 2026-12-14), parovanie-platieb.approval.yaml
 # Policy: spec/policies/contract-design-profile.yaml (OpenAPI 3.1, kebab-case plural nouns, lowerCamelCase operationId,
 #   RFC 3339 UTC, problem-details, bez automatického retry a bez idempotency key, autorizácia per operation,
 #   X-Role: 401 pri chýbajúcej role, 403 pri role bez oprávnenia).
 openapi: 3.1.0
 info:
   title: Párovanie platieb
-  version: 0.1.0
+  version: 0.2.0
   description: >
     HTTP REST contract pre načítanie bankových transakcií, ich čítanie, ručné párovanie a zrušenie párovania.
-    Poskytuje AC-FakturaciaAUctovnictvo (AS-ParovaniePlatieb) cez AI-RecepcneRozhranie v AC-HotelovaAplikacia (DEC-6).
+    Poskytuje AC-FakturaciaAUctovnictvo (AS-ParovaniePlatieb) cez AI-RozhranieTerminalu (AC-PlatobnyTerminal) (DEC-6, ADR-009).
     Komunikácia je synchrónna, bez push a bez brokera.
     Všetky operácie smie iba ROLE-UctovnikFinancnyPracovnik, iná alebo neznáma rola dostane 403 (QR-018).
     Rola sa posiela v hlavičke X-Role. Typ HTTP bezpečnostnej schémy profil neurčuje, preto nie je definovaný.
@@ -21,7 +21,7 @@ info:
   x-status: approved
   x-requirements: [R-IntegraciaBankovychVypisov]
   x-component: AC-FakturaciaAUctovnictvo
-  x-exposed-by: AI-RecepcneRozhranie
+  x-exposed-by: AI-RozhranieTerminalu
 tags:
   - name: bankove-transakcie
 paths:

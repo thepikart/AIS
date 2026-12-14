@@ -108,6 +108,6 @@ service_realization:
     model_notes:
       - "SR: AS-ParovaniePlatieb obsluhuje BP-VyuctovanieAFakturacia z BPC01, ktorý realizuje BS-FakturaciaAZuctovanie."
       - "REQ: AS-ParovaniePlatieb realizuje Requirement; SC: AC-FakturaciaAUctovnictvo realizuje túto službu."
-      - "AU: AS-ParovaniePlatieb je spojená s AI-RozhranieTerminalu; pre tento Requirement sa používa AI-RecepcneRozhranie (DEC-6)."
+      - "AU: AS-ParovaniePlatieb je spojená s AI-RozhranieTerminalu; pre tento Requirement sa používa toto rozhranie (DEC-6, ADR-009)."
       - "Model (.qea) má aj Realization BS-FakturaciaAZuctovanie -> Integrácia bankových výpisov; REQ view ju nezobrazuje."
     status: "approved"

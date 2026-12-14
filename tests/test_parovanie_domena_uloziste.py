@@ -1,13 +1,17 @@
 """Hraničné prípady párovania: BR-045..053 a voľby contractu N3..N9."""
 import threading
+import time
 import unittest
 from datetime import datetime, timezone
 from decimal import Decimal
 
 from podpora import RECEPCNY, UCTOVNIK, ParovanieTestCase
 
+from fakturacia_a_uctovnictvo.domena import Konflikt
 from fakturacia_a_uctovnictvo.parovanie import MIMO_ROZSAHU, NEPLATNA, BankovaTransakcia, posud
-from fakturacia_a_uctovnictvo.porty import PlatbaZBanky
+from fakturacia_a_uctovnictvo.porty import BankovySystemNedostupny, PlatbaZBanky
+from fakturacia_a_uctovnictvo.uloziste import PametoveUlozisteTransakcii
+from integracna_brana.bankove_vypisy import BankoveVypisyCezBranu
 
 KEDY = datetime(2026, 12, 13, tzinfo=timezone.utc)
 
@@ -44,7 +48,94 @@ class PosudenieTest(unittest.TestCase):
         self.assertEqual((t.variabilny_symbol, t.platitel), (None, None))
 
 
+class BranaTest(unittest.TestCase):
+    def test_kazde_zlyhanie_banky_je_nedostupnost(self):       # N9, ADR-009
+        for chyba in (TimeoutError(), ConnectionError(), ValueError("nečitateľné"), BankovySystemNedostupny()):
+            class Banka:
+                def nacitat(self):
+                    raise chyba
+
+            with self.subTest(chyba=type(chyba).__name__):
+                with self.assertRaises(BankovySystemNedostupny):
+                    BankoveVypisyCezBranu(Banka()).nacitat()
+
+
+class PomalaFaktura:
+    """Faktúra, ktorej čítanie sumy trvá; bez zámku by sa dve volania prekryli."""
+    cislo_faktury = "2026-0001"
+
+    @property
+    def suma_spolu(self):
+        time.sleep(0.05)
+        return Decimal(265)
+
+
+def naraz(*volania):
+    bariera, vysledky = threading.Barrier(len(volania)), []
+
+    def spusti(volanie):
+        bariera.wait()
+        try:
+            vysledky.append(volanie())
+        except Konflikt as e:
+            vysledky.append(e.dovod)
+
+    vlakna = [threading.Thread(target=spusti, args=(v,)) for v in volania]
+    for v in vlakna:
+        v.start()
+    for v in vlakna:
+        v.join(10)
+    return vysledky
+
+
+class AtomickostUloziskaTest(unittest.TestCase):               # BR-050
+    def test_subezne_pridanie_sparuje_fakturu_iba_raz(self):
+        uloziste = PametoveUlozisteTransakcii()
+        naraz(*(lambda i=i: uloziste.pridat_a_sparovat(
+            [vysledok(id_transakcie=i, variabilny_symbol="20260001")], [PomalaFaktura()]) for i in "AB"))
+        self.assertEqual(sorted(t.stav for t in uloziste.zoznam()), ["Nesparovana", "Sparovana"])
+
+    def test_subezne_rucne_parovanie_uspeje_iba_raz(self):
+        uloziste = PametoveUlozisteTransakcii()
+        uloziste.pridat_a_sparovat([vysledok(id_transakcie=i) for i in "AB"], [])
+
+        def hodiny():
+            time.sleep(0.05)
+            return KEDY
+
+        vysledky = naraz(*(lambda i=i: uloziste.sparovat(i, PomalaFaktura(), "rola", hodiny) for i in "AB"))
+        self.assertEqual(vysledky.count("FakturaUzSparovana"), 1, vysledky)
+
+
 class UlozenieAPoradieTest(ParovanieTestCase):
+    def test_rovnaky_datum_rozhoduje_identifikator(self):      # DEC-14
+        self.faktura_265()
+        self.platba("B")
+        self.platba("A")
+        self.assertEqual(self.nacitane(), (2, 1, 0))
+        self.assertEqual((self.transakcia("A").telo["stav"], self.transakcia("B").telo["stav"]),
+                         ("Sparovana", "Nesparovana"))
+
+    def test_zrusenie_zaznamena_cas_a_rolu(self):              # DEC-15
+        self.faktura_265()
+        self.platba()
+        self.nacitane()
+        self.teraz = datetime(2026, 12, 14, 9, 30, tzinfo=timezone.utc)
+        t = self.zrus().telo
+        self.assertEqual((t["zmenil"], t["zmeneneKedy"]), (UCTOVNIK, "2026-12-14T09:30:00.000Z"))
+
+    def test_telo_po_castiach(self):                           # N7
+        self.faktura_265()
+        self.platba(vs=None)
+        self.assertEqual(self.nacitaj_banku(surove=iter([b"{}"])).status, 400)
+        self.assertEqual(self.transakcie().telo["transakcie"], [])
+        self.nacitane()
+        telo = iter([b'{"cisloFaktury": ', b'"2026-0001"}'])
+        self.assertEqual(self.sparuj(surove=telo).status, 200)
+        self.assertEqual(self.zrus(surove=iter([b"x"])).status, 400)
+        self.assertEqual(self.transakcia().telo["stav"], "Sparovana")
+        self.assertEqual(self.zrus(surove=iter([])).status, 200)
+
     def test_duplicita_v_jednom_nacitani(self):
         self.platba("A", suma=1, vs=None)
         self.platba("A", suma=2, vs=None)

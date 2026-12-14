@@ -9,7 +9,8 @@ import podpora  # noqa: F401
 
 SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src")
 LOKALNE = {"udrzba_a_servis", "hotelova_aplikacia", "recepcia_a_rezervacie", "manazment_a_cenotvorba",
-           "fakturacia_a_uctovnictvo", "evidencia_spotreby"}
+           "fakturacia_a_uctovnictvo", "evidencia_spotreby",
+           "integracna_brana"}
 
 
 def importy(balik):
@@ -54,6 +55,22 @@ class HraniceTest(unittest.TestCase):
             if uroven == 0:
                 with self.subTest(subor=subor, modul=modul):
                     self.assertNotIn(modul, LOKALNE)
+
+    def test_brana_zavisi_iba_od_portu_fakturacie(self):
+        # ADR-009: brána implementuje port; od fakturácie neberie nič iné.
+        with open(os.path.join(SRC, "integracna_brana", "bankove_vypisy.py"), encoding="utf-8") as f:
+            lokalne = [u.module for u in ast.walk(ast.parse(f.read()))
+                       if isinstance(u, ast.ImportFrom) and u.module.split(".")[0] in LOKALNE]
+        self.assertEqual(lokalne, ["fakturacia_a_uctovnictvo.porty"])
+        for subor, modul, uroven in importy("integracna_brana"):
+            if uroven == 0 and modul in LOKALNE:
+                self.assertEqual(modul, "fakturacia_a_uctovnictvo", subor)
+
+    def test_branu_nepouziva_ziadny_komponent(self):
+        for balik in LOKALNE - {"integracna_brana"}:
+            for subor, modul, uroven in importy(balik):
+                with self.subTest(balik=balik, subor=subor, modul=modul):
+                    self.assertNotEqual(modul, "integracna_brana")
 
     def test_evidencia_spotreby_nema_zavislosti(self):
         for subor, modul, uroven in importy("evidencia_spotreby"):

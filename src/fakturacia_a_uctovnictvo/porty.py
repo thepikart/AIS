@@ -54,4 +54,4 @@ class PlatbaZBanky(NamedTuple):
 class CitanieBankovychTransakcii(ABC):
     @abstractmethod
     def nacitat(self):
-        """Všetky platby bankového výpisu ako zoznam PlatbaZBanky (INT-015, ADR-008)."""
+        """Všetky platby bankového výpisu ako zoznam PlatbaZBanky (INT-015, ADR-009)."""

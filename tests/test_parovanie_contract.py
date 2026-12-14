@@ -1,4 +1,4 @@
-"""Contract testy voči approved contractu parovanie-platieb 0.1.0 (HTTP aj port bankovy-system).
+"""Contract testy voči approved contractu parovanie-platieb 0.2.0 (HTTP aj port bankovy-system).
 
 Stdlib nevie parsovať YAML, preto sa z contractu číta text (ako pri fakturacia).
 """
@@ -126,6 +126,18 @@ class ParovanieContractTest(ParovanieTestCase):
         contract = text("parovanie-platieb.openapi.yaml")
         self.assertIn("required: [idTransakcie, datum, suma, variabilnySymbol, platitel, stav, cisloFaktury, "
                       "sposobParovania, zmenil, zmeneneKedy]", contract)
+
+    def test_sluzbu_vystavuje_iba_rozhranie_terminalu(self):      # ADR-009
+        self.assertIn("x-exposed-by: AI-RozhranieTerminalu", text("parovanie-platieb.openapi.yaml"))
+        for metoda, cesta, _ in (("POST", "/nacitania-transakcii", 0), ("GET", "/bankove-transakcie", 0),
+                                 ("GET", "/bankove-transakcie/TX-1", 0),
+                                 ("POST", "/bankove-transakcie/TX-1/parovania", 0),
+                                 ("POST", "/bankove-transakcie/TX-1/zrusenia-parovania", 0)):
+            with self.subTest(cesta=cesta):
+                self.assertEqual(self.volaj(metoda, cesta, UCTOVNIK, port=self.port).status, 404)
+
+    def test_port_implementuje_integracna_brana(self):            # ADR-009
+        self.assertIn('provider: "AC-IntegracnaBrana"', text("bankovy-system.interface.yaml"))
 
     def test_port_banky(self):
         polia = [camel(p) for p in PlatbaZBanky._fields]

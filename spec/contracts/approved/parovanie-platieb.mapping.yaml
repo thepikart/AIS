@@ -1,16 +1,16 @@
 contract_mapping:
   contract: "spec/contracts/approved/parovanie-platieb.openapi.yaml"
   internal_contract: "spec/contracts/approved/bankovy-system.interface.yaml"
-  version: "0.1.0"
+  version: "0.2.0"
   status: "approved"
   specification_baseline: "0.9.0"
   architecture_baseline: "B-02"
   requirement: "R-IntegraciaBankovychVypisov"
   goal: "G-AutomatickeParovaniePlatieb"
-  decisions: ["DEC-1..DEC-23 v requirements.yaml", "ADR-004 (technológia)", "ADR-008 (bankový systém)"]
+  decisions: ["DEC-1..DEC-23 v requirements.yaml", "ADR-004 (technológia)", "ADR-009 (brána a rozhranie terminálu; nahrádza ADR-008)"]
   policy: "spec/policies/contract-design-profile.yaml"
   component: "AC-FakturaciaAUctovnictvo"
-  exposed_by: "AI-RecepcneRozhranie (AC-HotelovaAplikacia) podľa textového DEC-6; AU view pripája službu na AI-RozhranieTerminalu"
+  exposed_by: "AI-RozhranieTerminalu (AC-PlatobnyTerminal) podľa Application Usage view a DEC-6"
   business_processes: ["BP-VyuctovanieAFakturacia"]
   business_service: "BS-FakturaciaAZuctovanie"
   events: []                 # DEC-6: synchronous REST, bez push a bez brokera
@@ -94,9 +94,9 @@ contract_mapping:
         negative: ["SC-174 (403)", "SC-178 (409)"]
 
   internal_operations:       # úplné mapovanie je v bankovy-system.interface.yaml
-    - { operation_id: "nacitatBankoveTransakcie", interaction: "INT-015", component: "AC-FakturaciaAUctovnictvo", provider: "NODE-BankovySystem" }
+    - { operation_id: "nacitatBankoveTransakcie", interaction: "INT-015", component: "AC-FakturaciaAUctovnictvo", provider: "AC-IntegracnaBrana" }
 
-  accepted_choices:          # schválené s verziou 0.1.0 (parovanie-platieb.approval.yaml)
+  accepted_choices:          # schválené s verziou 0.1.0, platia aj v 0.2.0 (parovanie-platieb.approval.yaml)
     N1: "Cesty a operácie: POST /nacitania-transakcii, GET /bankove-transakcie[/{id}], POST .../parovania a .../zrusenia-parovania; úspech je vždy 200."
     N2: "Port vracia sumu so znamienkom (záporná = odchádzajúca) a kód meny."
     N3: "Poradie pri načítaní: mimo rozsahu, potom platnosť, potom duplicita. Neplatná transakcia mimo rozsahu sa teda neráta."

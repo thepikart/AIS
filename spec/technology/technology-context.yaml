@@ -48,8 +48,8 @@ technology_context:
     banky neurčuje. DO-BankovaTransakcia v Information Structure view nie je, preto
     nemá priradený artefakt. TS-SpracovanieKartovychPlatieb a DEV-POSPlatobnyTerminal
     sa netýkajú bankových výpisov. Implementácia je ako v ADR-004 (Python,
-    štandardná knižnica, in-memory úložisko), bankový systém za rozhraním s náhradou
-    v testoch (ADR-008), komunikácia synchronous REST bez brokera; nová technológia ani
+    štandardná knižnica, in-memory úložisko), bankový systém za Integračnou bránou
+    s náhradou v testoch (ADR-009), komunikácia synchronous REST bez brokera; nová technológia ani
     deployable Artifact nevzniká.
 reviewed_by: "Flóra"
 confirmed_by_role: "Adriana"
