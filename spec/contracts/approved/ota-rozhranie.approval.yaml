@@ -1,0 +1,18 @@
+approval:
+  contract_id: "ota-rozhranie"
+  version: "0.1.0"
+  status: "approved"
+  includes: ["ota-rozhranie.openapi.yaml", "ota-zdroje.interface.yaml", "ota-rozhranie.mapping.yaml"]
+  specification_version: "0.10.0"
+  requirement: "R-RESTAPIRozhranie"
+  approved_by_role: "Adriana"
+  approved_on: "2026-12-14"
+  approved_in_pull_request: null
+  unresolved_decisions: []
+  accepted_notes:
+    - "N1: Cesty /externe-objednavky a /aktivne-cenniky sú oddelené od ciest pre personál (/rezervacie, /cenniky)."
+    - "N2: Nová rezervácia je 201, opakované doručenie s rovnakým obsahom 200; telo je rovnaké."
+    - "N3: 409 rozlišuje pole dovod: RozdielnyObsahObjednavky alebo PrekrytieRezervacie."
+    - "N4: Neznámy údaj v tele, nesprávny typ hodnoty alebo telo, ktoré nie je JSON objekt, je 400."
+    - "N5: Zoznam cenníkov je objekt s poľom cenniky, zoradený podľa od; obsahuje aj aktívne cenníky s uplynutým obdobím."
+    - "N6: Brána overí kľúč a tvar tela; obchodné kontroly vykoná AC-RecepciaARezervacie, ktorá rezervácie vlastní."

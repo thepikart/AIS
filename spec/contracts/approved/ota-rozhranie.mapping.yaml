@@ -1,0 +1,60 @@
+contract_mapping:
+  contract: "spec/contracts/approved/ota-rozhranie.openapi.yaml"
+  internal_contract: "spec/contracts/approved/ota-zdroje.interface.yaml"
+  version: "0.1.0"
+  status: "approved"
+  specification_baseline: "0.10.0"
+  architecture_baseline: "B-02"
+  requirement: "R-RESTAPIRozhranie"
+  goal: "G-IntegraciaSExternymiRozhraniami"
+  decisions: ["DEC-1..DEC-25 v requirements.yaml", "ADR-004 (technológia)", "ADR-010 (Integračná brána)"]
+  policy: "spec/policies/contract-design-profile.yaml"
+  component: "AC-IntegracnaBrana"
+  exposed_by: "Application Interface model neurčuje; Technology Interface je TI-RESTAPIHTTPS (v candidate code nerealizovaný, DEC-14)"
+  business_actor: "ACT-OTA"
+  business_processes: ["BP-PrijatieRezervacie", "BP-ZverejnenieCien"]
+  business_service: "BS-SynchronizaciaSExternymiSystemami"
+  events: []                 # DEC-6, DEC-13: synchronous HTTP REST, iba prichádzajúce volania
+  consumed_contracts: ["ota-zdroje 0.1.0"]
+
+  operations:
+    - operation_id: "odoslatRezervaciu"
+      http: "POST /externe-objednavky"
+      actors: ["ACT-OTA"]
+      requirement: "R-RESTAPIRozhranie"
+      interactions: ["INT-016", "INT-017"]
+      application_services: ["AS-RESTAPISluzba", "AS-SpravaRezervaciiACheckIn"]
+      component: "AC-IntegracnaBrana"
+      consumed_components: ["AC-RecepciaARezervacie"]
+      business_processes: ["BP-PrijatieRezervacie"]
+      stories: ["US-021", "US-022"]
+      rules: ["BR-054", "BR-055", "BR-056", "BR-057", "BR-058"]
+      quality: ["QR-021", "QR-022", "QR-023"]
+      data_objects: ["DO-ExternaObjednavka", "DO-ZaznamRezervacie", "DO-ProfilHosta"]
+      scenarios:
+        positive: ["SC-180", "SC-181", "SC-184", "SC-186", "SC-187", "SC-188", "SC-192", "SC-194", "SC-195", "SC-197", "SC-204", "SC-206", "SC-209", "SC-211", "SC-212"]
+        negative: ["SC-182 (401)", "SC-183 (400)", "SC-185 (409)", "SC-189 (409)", "SC-190 (401)", "SC-191 (400)", "SC-193 (409)", "SC-196 (503)", "SC-205 (401)", "SC-207 (409)", "SC-208 (400)", "SC-210 (409)", "SC-213 (400)"]
+    - operation_id: "zobrazitAktivneCenniky"
+      http: "GET /aktivne-cenniky"
+      actors: ["ACT-OTA"]
+      requirement: "R-RESTAPIRozhranie"
+      interactions: ["INT-016", "INT-018"]
+      application_services: ["AS-RESTAPISluzba", "AS-SpravaCennikovAOptimalizaciaCien"]
+      component: "AC-IntegracnaBrana"
+      consumed_components: ["AC-ManazmentACenotvorba"]
+      business_processes: ["BP-ZverejnenieCien"]
+      stories: ["US-023"]
+      rules: ["BR-054", "BR-058", "BR-059"]
+      quality: ["QR-021", "QR-022", "QR-023"]
+      data_objects: ["DO-CennikATarify"]
+      scenarios:
+        positive: ["SC-198", "SC-199", "SC-200", "SC-201", "SC-204"]
+        negative: ["SC-202 (401)", "SC-203 (503)"]
+
+  design_choices:            # voľby návrhu; schválené s verziou 0.1.0
+    N1: "Cesty /externe-objednavky a /aktivne-cenniky sú oddelené od ciest pre personál (/rezervacie, /cenniky)."
+    N2: "Nová rezervácia je 201, opakované doručenie s rovnakým obsahom 200; telo je rovnaké."
+    N3: "409 rozlišuje pole dovod: RozdielnyObsahObjednavky alebo PrekrytieRezervacie."
+    N4: "Neznámy údaj v tele, nesprávny typ hodnoty alebo telo, ktoré nie je JSON objekt, je 400."
+    N5: "Zoznam cenníkov je objekt s poľom cenniky, zoradený podľa od; obsahuje aj aktívne cenníky s uplynutým obdobím."
+    N6: "Brána overí kľúč a tvar tela; obchodné kontroly vykoná AC-RecepciaARezervacie, ktorá rezervácie vlastní."
