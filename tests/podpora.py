@@ -23,10 +23,12 @@ from hotelova_aplikacia.recepcne_rozhranie import RecepcneRozhranie, vytvor_serv
 from hotelova_aplikacia.vnutorne_volania import (CennikyPreFakturaciu, RezervaciaPreFakturaciu,  # noqa: E402
                                                  SpotrebaPreFakturaciu, StavIzbyOdUdrzby)
 from integracna_brana.bankove_vypisy import BankoveVypisyCezBranu  # noqa: E402
+from integracna_brana.rest_api import OtaRozhranie, vytvor_server as vytvor_ota_server  # noqa: E402
 from manazment_a_cenotvorba.sluzby import SpravaCennikovSluzba  # noqa: E402
 from manazment_a_cenotvorba.uloziste import (PametoveUlozisteCennikov,  # noqa: E402
                                              UlozisteCennikovNedostupne)
 from recepcia_a_rezervacie.domena import Rezervacia  # noqa: E402
+from recepcia_a_rezervacie.prijem_objednavok import PrijemObjednavokSluzba  # noqa: E402
 from recepcia_a_rezervacie.pre_fakturaciu import RezervaciaPreFakturaciuSluzba  # noqa: E402
 from recepcia_a_rezervacie.sluzby import KalendarObsadenostiSluzba  # noqa: E402
 from recepcia_a_rezervacie.uloziste import (PametoveUlozisteProfilovHosta,  # noqa: E402
@@ -48,6 +50,8 @@ ZAKLAD_CENNIKOV = "/cenniky"
 ZAKLAD_FAKTUR = "/faktury"
 MANAZER = "ROLE-HotelovyManazer"
 UCTOVNIK = "ROLE-UctovnikFinancnyPracovnik"
+KLUC = "testovaci-kluc-1"
+KLUC_2 = "testovaci-kluc-2"
 
 
 class NespolahliveUloziste(PametoveUloziste):
@@ -105,7 +109,11 @@ class NespolahliveUlozisteRezervacii(PametoveUlozisteRezervacii):
             raise UlozisteRezervaciiNedostupne()
 
     def pridat(self, rezervacia):
-        super().pridat(rezervacia)   # vloženie testovacích dát (vznik rezervácie je mimo rozsahu, DEC-9)
+        super().pridat(rezervacia)   # vloženie testovacích dát
+
+    def prijat(self, rozhodni):
+        self._kontrola()
+        return super().prijat(rozhodni)
 
     def najst(self, id_rezervacie):
         self._kontrola()
@@ -213,7 +221,7 @@ class ProstredieTestCase(unittest.TestCase):
         self.uloziste_spotreby = NespolahliveUlozisteSpotreby()
         self.uloziste_faktur = NespolahliveUlozisteFaktur()
         self.teraz = datetime(2026, 12, 13, 12, 0, tzinfo=timezone.utc)
-        sprava_cennikov = SpravaCennikovSluzba(self.uloziste_cennikov)
+        self.sprava_cennikov = sprava_cennikov = SpravaCennikovSluzba(self.uloziste_cennikov)
         fakturacia = FakturaciaSluzba(
             self.uloziste_faktur,
             RezervaciaPreFakturaciu(RezervaciaPreFakturaciuSluzba(self.uloziste_rezervacii, self.uloziste_profilov)),
@@ -236,8 +244,8 @@ class ProstredieTestCase(unittest.TestCase):
         self.port = self._spusti(rozhranie)                             # AI-RecepcneRozhranie
         self.port_terminalu = self._spusti(RozhranieTerminalu(parovanie))   # AI-RozhranieTerminalu
 
-    def _spusti(self, rozhranie):
-        server = vytvor_server(rozhranie)
+    def _spusti(self, rozhranie, tovaren=vytvor_server):
+        server = tovaren(rozhranie)
         vlakno = threading.Thread(target=server.serve_forever, daemon=True)
         vlakno.start()
 
@@ -249,8 +257,8 @@ class ProstredieTestCase(unittest.TestCase):
         self.addCleanup(zastav)
         return server.server_address[1]
 
-    def volaj(self, metoda, cesta, rola=None, telo=None, surove=None, port=None):
-        hlavicky = {}
+    def volaj(self, metoda, cesta, rola=None, telo=None, surove=None, port=None, hlavicky=None):
+        hlavicky = dict(hlavicky or {})
         if rola is not None:
             hlavicky["X-Role"] = rola
         obsah = surove
@@ -437,6 +445,37 @@ class ParovanieTestCase(FakturaTestCase):
 
     def zrus(self, id_transakcie="TX-1", rola=UCTOVNIK, surove=None):
         return self.volaj("POST", f"/bankove-transakcie/{id_transakcie}/zrusenia-parovania", rola, surove=surove)
+
+
+class OtaTestCase(FakturaTestCase):
+    """Pomocníci pre REST API OTA kanálov (R-RESTAPIRozhranie). Teraz je 13. 12. 2026 12:00 UTC."""
+
+    def setUp(self):
+        super().setUp()
+        ota = OtaRozhranie({KLUC: "kanal-1", KLUC_2: "kanal-2"},
+                           PrijemObjednavokSluzba(self.uloziste_rezervacii, self.uloziste_profilov,
+                                                  hodiny=lambda: self.teraz), self.sprava_cennikov)
+        self.port_ota = self._spusti(ota, vytvor_ota_server)            # AS-RESTAPISluzba
+
+    @staticmethod
+    def objednavka(cislo="A-1", izba="101", od="2027-06-10", do="2027-06-12", typ="Dvojlôžková",
+                   meno="Ján Novák"):
+        return {"cisloObjednavky": cislo, "izba": izba, "typIzby": typ, "od": od, "do": do, "menoHosta": meno}
+
+    def _ota(self, metoda, cesta, kluc, telo=None, surove=None, rola=None):
+        hlavicky = {} if kluc is None else {"X-API-Key": kluc}
+        return self.volaj(metoda, cesta, rola, telo, surove, port=self.port_ota, hlavicky=hlavicky)
+
+    def odosli(self, telo=None, kluc=KLUC, surove=None, rola=None):
+        if telo is None and surove is None:
+            telo = self.objednavka()
+        return self._ota("POST", "/externe-objednavky", kluc, telo, surove, rola)
+
+    def ceny(self, kluc=KLUC):
+        return self._ota("GET", "/aktivne-cenniky", kluc)
+
+    def rezervacie(self):
+        return self.uloziste_rezervacii._rezervacie
 
 
 def den(cislo):

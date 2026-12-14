@@ -29,6 +29,11 @@ class SpravaCennikovSluzba:
         self._smie_citat(rola)
         return sorted(self._uloziste.zoznam(), key=lambda c: (c.udaje.od, c.id_cennika))   # BR-032
 
+    def aktivne_cenniky(self):
+        """precitatAktivneCenniky (INT-018): iba čítanie bez roly; volá ho iba AC-IntegracnaBrana (BR-059).
+        Vracia iba názov, obdobie a tarify; aktívne cenníky sa neprekrývajú, preto stačí poradie podľa od."""
+        return sorted((c.udaje for c in self._uloziste.zoznam() if c.stav == AKTIVNY), key=lambda u: u.od)
+
     def zobrazit(self, rola, id_cennika):
         self._smie_citat(rola)
         return self._uloziste.najst(id_cennika)
