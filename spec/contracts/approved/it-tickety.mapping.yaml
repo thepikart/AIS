@@ -1,0 +1,85 @@
+contract_mapping:
+  contract: "spec/contracts/approved/it-tickety.openapi.yaml"
+  internal_contract: "spec/contracts/approved/monitorovanie.interface.yaml"
+  version: "0.1.0"
+  status: "approved"
+  specification_baseline: "0.12.0"
+  architecture_baseline: "B-02"
+  requirement: "R-CentralizovanyMonitorovaciATicketSystem"
+  goal: "G-IntegrovanaNonstopPodpora"
+  decisions: ["DEC-1..DEC-9 v requirements.yaml", "ADR-012"]
+  policy: "spec/policies/contract-design-profile.yaml"
+  technology_service: "TS-MonitoringSystemu"
+  system_software: "SSW-MonitorovaciSystem"
+  application_services: []       # not applicable (DEC-4)
+  component: null                # not applicable (DEC-4)
+  business_processes: []         # not applicable (DEC-4)
+  business_service: null         # not applicable (DEC-4)
+  events: []
+
+  operations:
+    - operation_id: "zobrazitItTickety"
+      http: "GET /it-tickety"
+      roles: ["ROLE-DevOpsCloudInzinier"]
+      requirement: "R-CentralizovanyMonitorovaciATicketSystem"
+      application_services: []
+      component: null
+      stories: ["US-027"]
+      rules: ["BR-066"]
+      quality: ["QR-026", "QR-027"]
+      data_objects: ["DO-ITTicket"]
+      scenarios:
+        positive: ["SC-240"]
+        negative: ["SC-244 (401)"]
+    - operation_id: "vytvoritItTicket"
+      http: "POST /it-tickety"
+      roles: ["ROLE-DevOpsCloudInzinier"]
+      requirement: "R-CentralizovanyMonitorovaciATicketSystem"
+      application_services: []
+      component: null
+      stories: ["US-027"]
+      rules: ["BR-066", "BR-070", "BR-071", "BR-072"]
+      quality: ["QR-026", "QR-027"]
+      data_objects: ["DO-ITTicket"]
+      scenarios:
+        positive: ["SC-238"]
+        negative: ["SC-239 (400)"]
+    - operation_id: "vyriesitItTicket"
+      http: "POST /it-tickety/{idTicketu}/vyriesenia"
+      roles: ["ROLE-DevOpsCloudInzinier"]
+      requirement: "R-CentralizovanyMonitorovaciATicketSystem"
+      application_services: []
+      component: null
+      stories: ["US-027"]
+      rules: ["BR-066", "BR-070", "BR-071", "BR-073"]
+      quality: ["QR-026", "QR-027"]
+      data_objects: ["DO-ITTicket"]
+      scenarios:
+        positive: ["SC-241"]
+        negative: ["SC-242 (409)", "SC-243 (409)", "SC-245 (403)", "SC-246 (503)"]
+    - operation_id: "skontrolovatDostupnost"
+      http: null
+      roles: []                  # nie je používateľská operácia
+      requirement: "R-CentralizovanyMonitorovaciATicketSystem"
+      application_services: []
+      component: null
+      stories: ["US-026"]
+      rules: ["BR-067", "BR-068", "BR-069", "BR-071"]
+      quality: ["QR-027"]
+      data_objects: ["DO-ITTicket"]
+      scenarios:
+        positive: ["SC-232", "SC-235", "SC-237"]
+        negative: ["SC-233", "SC-234", "SC-236"]
+    - operation_id: "zistitDostupnost"
+      http: null
+      roles: []
+      requirement: "R-CentralizovanyMonitorovaciATicketSystem"
+      application_services: []
+      component: null
+      stories: ["US-026"]
+      rules: ["BR-067"]
+      quality: []
+      data_objects: []
+      scenarios:
+        positive: ["SC-233"]
+        negative: ["SC-232"]

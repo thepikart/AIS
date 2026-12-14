@@ -13,6 +13,7 @@ contract_design_profile:
     authentication: "prihlásenie používateľa do AC-HotelovaAplikacia"
     authorization: "explicit per operation podľa role (BR-001, BR-002)"
     role_source: "AC-HotelovaAplikacia po prihlásení pošle rolu v hlavičke X-Role (ACT-Recepcny, ACT-PracovnikUdrzby, ROLE-HotelovyManazer, ROLE-UctovnikFinancnyPracovnik alebo ROLE-DevOpsCloudInzinier)"
+    it_tickets: "Pre IT tickety (R-CentralizovanyMonitorovaciATicketSystem) príde rola v hlavičke X-Role; spôsob prihlásenia sa neurčuje a prihlásenie cez AC-HotelovaAplikacia sa nevyžaduje (schválené: Adriana, 2026-12-14)."
     missing_role: "401"
     role_without_permission: "403"
     tests: "testy posielajú hlavičku X-Role"
