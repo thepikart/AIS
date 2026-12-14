@@ -65,8 +65,8 @@ technology_context:
     NET-Internet; protokol, rozhranie ani formát portálu neurčuje. EC: server portálu
     (SBB-16) je "Reuse (integrovať)" a brána (ABB-09, SBB-24) "Nový ABB | ... UNKNOWN";
     owner, verzia a maturity sú UNKNOWN. ADR-05 v modeli je iba Navrhnuté.
-    Náhrada portálu v testoch je rozhodnutá v DEC-8. Technológia implementácie a deployable Artifact
-    zatiaľ nie sú potvrdené.
+    Náhrada portálu v testoch je rozhodnutá v DEC-8. Deployable Artifact je not applicable (DEC-12). Technológia implementácie je ako v ADR-004
+    (Python, štandardná knižnica, in-memory úložisko; DEC-13).
 reviewed_by: "Flóra"
 confirmed_by_role: "Adriana"
 nodes:

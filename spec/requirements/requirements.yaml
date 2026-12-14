@@ -371,6 +371,8 @@ requirements:
       - "DEC-9: AC-FakturaciaAUctovnictvo eviduje pri Účtovnom doklade stav odoslania, rolu a čas; prijatú faktúru nemožno poslať znova. Obsah faktúry sa nemení a e-faktúra sa neukladá (prijaté: Adriana, 2026-12-14)."
       - "DEC-10: Odmietnutie sa zaznamená s dôvodom a odoslanie možno opakovať. Pri nedostupnosti a neznámom výsledku sa nič neuloží a actor opakuje ručne (prijaté: Adriana, 2026-12-14)."
       - "DEC-11: Ak tú istú faktúru odosielajú viacerí súčasne, uspeje iba prvý pokus a ostatné sa zamietnu; portál dostane faktúru iba raz (prijaté: Adriana, 2026-12-14)."
+      - "DEC-12: Štátny portál je externý systém, v testoch nahradený náhradou. Žiadny building block Enterprise Continuum (SBB-16) sa nepreberá; deployable Artifact je not applicable (prijaté: Adriana, 2026-12-14)."
+      - "DEC-13: Technológia ako ADR-004 (Python, štandardná knižnica, in-memory úložisko); po reštarte sa stratí stav odoslania a číslovanie faktúr, čo je pre candidate code prijateľné, pre prevádzku nie (prijaté: Adriana, 2026-12-14)."
     scope_notes:
       - "Mimo rozsahu: vystavovanie faktúr (R-AutomatickeVystavovanieFaktur), párovanie platieb (R-IntegraciaBankovychVypisov), výnosové reporty, kartové platby a hlásenie pobytu."
 

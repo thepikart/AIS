@@ -1,0 +1,71 @@
+# Mode: DESIGN_CONTRACT | spec baseline 0.11.0 | architektonický baseline B-02
+# Requirement: R-PrepojenieSoStatnymPortalomEFaktur | INT-020, INT-021
+# STATUS: APPROVED 0.1.0 (Adriana, 2026-12-14), e-faktury.approval.yaml
+# Port v AC-FakturaciaAUctovnictvo, implementuje ho AC-IntegracnaBrana (ADR-011). Nie je to API skutočného portálu:
+# jeho protokol sa neurčuje; brána ho volá cez REST/HTTPS (DEC-8), v testoch ho nahrádza náhrada.
+interface_contract:
+  id: "statny-portal"
+  version: "0.1.0"
+  status: "approved"
+  style: "synchronous, port"
+  consumer: "AC-FakturaciaAUctovnictvo"
+  provider: "AC-IntegracnaBrana"      # odosiela na AC-StatnyPortalEFaktur (NODE-ServerPortaluEFaktur)
+  requirement: "R-PrepojenieSoStatnymPortalomEFaktur"
+  exposed_over_http: false
+  authorization: "port sa volá až po kontrole roly na INT-019; prístupové údaje k portálu sú v konfigurácii (DEC-8, QR-024)"
+  retry: "bez automatického retry (QR-025)"
+
+  operations:
+    - operation_id: "odoslatEFakturuNaPortal"
+      interactions: ["INT-020", "INT-021"]
+      consumer_application_service: "AS-AutomatickaFakturacia"
+      data_objects: ["DO-DanovyVykaz"]
+      rules: ["BR-061", "BR-062", "BR-064"]
+      quality: ["QR-024", "QR-025"]
+      scenarios: ["SC-219", "SC-225", "SC-226", "SC-227", "SC-229", "SC-230"]
+      input:
+        type: object
+        description: "DO-DanovyVykaz; hodnoty presne z faktúry (BR-064). Brána ho neukladá."
+        additionalProperties: false
+        required: [cisloFaktury, vystaveneKedy, menoHosta, od, do, polozkyUbytovania, polozkySpotreby, sumaSpolu]
+        properties:
+          cisloFaktury: { type: string, pattern: "^[0-9]{4}-[0-9]{4}$" }
+          vystaveneKedy: { type: string, format: date-time }
+          menoHosta: { type: string, description: "osobný údaj" }
+          od: { type: string, format: date }
+          do: { type: string, format: date }
+          polozkyUbytovania:
+            type: array
+            minItems: 1
+            items:
+              type: object
+              additionalProperties: false
+              required: [typIzby, cenaZaNoc, pocetNoci, suma]
+              properties:
+                typIzby: { type: string }
+                cenaZaNoc: { type: number }
+                pocetNoci: { type: integer, minimum: 1 }
+                suma: { type: number }
+          polozkySpotreby:
+            type: array
+            items:
+              type: object
+              additionalProperties: false
+              required: [nazovPolozky, mnozstvo, jednotkovaCena, suma]
+              properties:
+                nazovPolozky: { type: string }
+                mnozstvo: { type: integer, minimum: 1 }
+                jednotkovaCena: { type: number }
+                suma: { type: number }
+          sumaSpolu: { type: number, description: "EUR, bez rozpisu DPH" }
+      output:
+        type: object
+        additionalProperties: false
+        required: [vysledok, dovod]
+        properties:
+          vysledok: { type: string, enum: ["Prijata", "Odmietnuta"] }
+          dovod: { type: [string, "null"], description: "povinný neprázdny text pri Odmietnuta, inak null" }
+      behaviour:
+        - "Opakované doručenie už prijatej faktúry (rovnaké cisloFaktury) portál (náhrada) rozpozná a odpovie Prijata (voľba N4)."
+      errors:
+        - { name: "PortalNedostupny", consumer_result: "503" }   # aj bez odpovede a pri nečitateľnej odpovedi vrátane odmietnutia bez dôvodu

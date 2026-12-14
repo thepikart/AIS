@@ -1,0 +1,60 @@
+contract_mapping:
+  contract: "spec/contracts/approved/e-faktury.openapi.yaml"
+  internal_contract: "spec/contracts/approved/statny-portal.interface.yaml"
+  version: "0.1.0"
+  status: "approved"
+  specification_baseline: "0.11.0"
+  architecture_baseline: "B-02"
+  requirement: "R-PrepojenieSoStatnymPortalomEFaktur"
+  goal: "G-EvidenciaFakturSFS"
+  decisions: ["DEC-1..DEC-12 v requirements.yaml (DEC-1 zmenené DEC-5)", "ADR-004 (technológia)", "ADR-011 (brána a portál)"]
+  policy: "spec/policies/contract-design-profile.yaml"
+  component: "AC-FakturaciaAUctovnictvo"
+  requirement_realized_by: "AC-IntegracnaBrana"   # REQ view; port statny-portal
+  exposed_by: "AI-RozhranieTerminalu (AC-PlatobnyTerminal) podľa DEC-4; AU view AS-AutomatickaFakturacia na ňom nezobrazuje"
+  business_processes: ["BP-VyuctovanieAFakturacia"]
+  business_service: "BS-SynchronizaciaSExternymiSystemami"
+  events: []                 # DEC-8: synchrónne, bez push a bez brokera
+  consumed_contracts: []     # faktúry sú v tom istom komponente; contract fakturacia sa nemení
+
+  operations:
+    - operation_id: "odoslatEFakturu"
+      http: "POST /faktury/{cisloFaktury}/odoslania"
+      roles: ["ROLE-UctovnikFinancnyPracovnik"]
+      requirement: "R-PrepojenieSoStatnymPortalomEFaktur"
+      interactions: ["INT-019", "INT-020", "INT-021"]
+      application_services: ["AS-AutomatickaFakturacia"]
+      component: "AC-FakturaciaAUctovnictvo"
+      business_processes: ["BP-VyuctovanieAFakturacia"]
+      stories: ["US-024"]
+      rules: ["BR-038", "BR-060", "BR-061", "BR-062", "BR-063", "BR-064", "BR-065"]
+      quality: ["QR-024", "QR-025"]
+      data_objects: ["DO-UctovnyDoklad", "DO-DanovyVykaz"]
+      scenarios:
+        positive: ["SC-219", "SC-222", "SC-226", "SC-227", "SC-230"]
+        negative: ["SC-220 (404)", "SC-221 (401, 403)", "SC-224 (409)", "SC-225 (503)", "SC-229 (503)", "SC-231 (409)"]
+    - operation_id: "zobrazitStavOdoslania"
+      http: "GET /faktury/{cisloFaktury}/odoslania"
+      roles: ["ROLE-UctovnikFinancnyPracovnik"]
+      requirement: "R-PrepojenieSoStatnymPortalomEFaktur"
+      interactions: ["INT-019"]
+      application_services: ["AS-AutomatickaFakturacia"]
+      component: "AC-FakturaciaAUctovnictvo"
+      business_processes: ["BP-VyuctovanieAFakturacia"]
+      stories: ["US-025"]
+      rules: ["BR-060", "BR-061"]
+      quality: ["QR-024", "QR-025"]
+      data_objects: ["DO-UctovnyDoklad"]
+      scenarios:
+        positive: ["SC-228", "SC-223"]
+        negative: []
+  proposal_choices:
+    - "N1: POST a GET /faktury/{cisloFaktury}/odoslania; GET vracia jeden aktuálny stav, nie históriu."
+    - "N2: Odmietnutie portálom je 200 so stavom Odmietnuta (zaznamenaný výsledok), nie chyba."
+    - "N3: Dôvody 409: FakturaUzPrijata, OdoslaniePrebieha. Súbežný pokus sa zamietne aj vtedy, ak prvý potom zlyhá."
+    - "N4: Portál pri opakovanom doručení prijatej faktúry odpovie Prijata. Bolo súčasťou textu možnosti D-6 A, v DEC-10 zapísané nie je."
+    - "N5: POST bez tela; neprázdne telo je 400. Poradie 401, 403, 400, 404, 409; potom 503."
+    - "N6: odoslaneKedy je čas zaznamenania odpovede portálu; polia s null sa vracajú vždy."
+    - "N7: Dĺžka dôvodu odmietnutia nie je obmedzená; odmietnutie bez dôvodu je nečitateľná odpoveď (503)."
+    - "N8: Časový limit čakania na portál sa neurčuje; náhrada portálu v testoch simuluje chýbajúcu odpoveď."
+  unresolved_decisions: []   # U1 uzavreté: DEC-12, nič sa nepreberá
