@@ -238,3 +238,23 @@ quality_requirements:
     owner: "AC-RecepciaARezervacie"
     requirements: ["R-RESTAPIRozhranie"]
     status: "approved"
+
+  - id: "QR-024"
+    category: "security"
+    statement: >
+      Operácie s e-faktúrou vykonáva iba autentifikovaný používateľ AC-HotelovaAplikacia s rolou ROLE-UctovnikFinancnyPracovnik (contract-design-profile.yaml: X-Role, chýbajúca rola 401, rola bez oprávnenia 403). Prístupové údaje k portálu nie sú v repozitári ani v odpovediach.
+    measure: "Akcia bez oprávnenia sa nevykoná a portál nič nedostane."
+    scenarios: ["SC-221"]
+    owner: "AC-FakturaciaAUctovnictvo"
+    requirements: ["R-PrepojenieSoStatnymPortalomEFaktur"]
+    status: "approved"
+
+  - id: "QR-025"
+    category: "reliability"
+    statement: >
+      Pri nedostupnosti služby alebo portálu aj pri neznámom výsledku sa zobrazí chyba, nič sa neuloží a actor akciu zopakuje ručne; bez automatického retry, push a idempotency key (DEC-10, QR-001).
+    measure: "Pri zlyhaní volania INT-019 až INT-021 sa zobrazí chybová hláška a stav odoslania sa nezmení."
+    scenarios: ["SC-225", "SC-226", "SC-229"]
+    owner: "AC-FakturaciaAUctovnictvo"
+    requirements: ["R-PrepojenieSoStatnymPortalomEFaktur"]
+    status: "approved"

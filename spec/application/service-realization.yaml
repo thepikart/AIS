@@ -134,7 +134,7 @@ service_realization:
     used_by_roles: ["ACT-StatnaSpravaActor"]   # externý Business Actor, nie rola
     realized_by_business_processes:
       - "BP-VyuctovanieAFakturacia"
-    supported_by_application_services: []   # žiadny view ju nezobrazuje (DEC-1)
+    supported_by_application_services: ["AS-AutomatickaFakturacia"]   # DEC-5
     provided_by_components:
       - "AC-IntegracnaBrana"
     requirements: ["R-PrepojenieSoStatnymPortalomEFaktur"]
@@ -143,4 +143,5 @@ service_realization:
       - "BPC01, SR: BP-VyuctovanieAFakturacia realizuje BS-SynchronizaciaSExternymiSystemami, ktorá obsluhuje ACT-StatnaSpravaActor."
       - "Model (.qea) má aj Realization BS-FakturaciaAZuctovanie -> R-PrepojenieSoStatnymPortalomEFaktur; REQ view ju nezobrazuje."
       - "Actorom odoslania je ROLE-UctovnikFinancnyPracovnik (priradený k procesu; DEC-3)."
-    status: "draft"
+      - "DEC-5: AS-AutomatickaFakturacia poskytuje AC-FakturaciaAUctovnictvo a obsluhuje BP-VyuctovanieAFakturacia (SR); AC-IntegracnaBrana realizuje Requirement a odosiela na portál."
+    status: "approved"

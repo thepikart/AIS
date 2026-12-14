@@ -198,13 +198,13 @@ interactions:
   - id: "INT-019"
     consumer: "ROLE-UctovnikFinancnyPracovnik"
     provider: "AC-FakturaciaAUctovnictvo"
-    uses_application_service: null   # žiadny view ju nezobrazuje (DEC-1)
+    uses_application_service: "AS-AutomatickaFakturacia"   # textové priradenie (DEC-5)
     information: ["DO-UctovnyDoklad"]
     purpose: "vyžiadanie odoslania vystavenej faktúry na štátny portál (DEC-3)"
     communication_style: "synchronous"
     requirements: ["R-PrepojenieSoStatnymPortalomEFaktur"]
-    decision: "DEC-4: cez AI-RozhranieTerminalu."
-    status: "draft"
+    decision: "DEC-4, DEC-5: synchrónne cez AI-RozhranieTerminalu; vyžiadanie odoslania a čítanie stavu odoslania."
+    status: "approved"
 
   - id: "INT-020"
     consumer: "AC-FakturaciaAUctovnictvo"
@@ -215,7 +215,7 @@ interactions:
     communication_style: "synchronous"
     requirements: ["R-PrepojenieSoStatnymPortalomEFaktur"]
     decision: "DEC-4: vnútorné volanie cez port, ako ADR-009."
-    status: "draft"
+    status: "approved"
 
   - id: "INT-021"
     consumer: "AC-IntegracnaBrana"
@@ -223,7 +223,7 @@ interactions:
     uses_application_service: null   # model nezobrazuje službu portálu
     information: ["DO-DanovyVykaz"]
     purpose: "odoslanie e-faktúry na štátny portál (SC: brána obsluhuje portál)"
-    communication_style: null   # otvorené: synchrónne alebo asynchrónne, protokol
+    communication_style: "synchronous"
     requirements: ["R-PrepojenieSoStatnymPortalomEFaktur"]
-    decision: "Otvorené."
-    status: "draft"
+    decision: "DEC-8: REST cez HTTPS, odpoveď prijaté alebo odmietnuté (ADR-011, Accepted)."
+    status: "approved"

@@ -113,6 +113,10 @@ data_objects:
       - { name: "polozkySpotreby", type: "list", required: true, note: "nazovPolozky, mnozstvo, jednotkovaCena, suma; môže byť prázdny" }
       - { name: "sumaSpolu", type: "number", required: true, note: "EUR, bez rozpisu DPH (DEC-4)" }
       - { name: "stav", type: "text", values: ["Vystavena"], required: true, note: "DEC-7" }
+      - { name: "stavOdoslania", type: "text", values: ["Neodoslana", "Prijata", "Odmietnuta"], required: true, note: "evidencia odoslania e-faktúry; nie je súčasťou obsahu faktúry (R-PrepojenieSoStatnymPortalomEFaktur DEC-9)" }
+      - { name: "odoslal", type: "reference", ref: "ROLE-UctovnikFinancnyPracovnik", required: false, note: "rola actora posledného zaznamenaného odoslania" }
+      - { name: "odoslane_kedy", type: "datetime", required: false, note: "čas posledného zaznamenaného odoslania" }
+      - { name: "dovodOdmietnutia", type: "text", required: false, note: "vyplnené iba v stave Odmietnuta (DEC-10)" }
     lifecycle: "LC-DO-UctovnyDoklad"
     requirements: ["R-AutomatickeVystavovanieFaktur", "R-PrepojenieSoStatnymPortalomEFaktur"]
     model_notes:
@@ -186,9 +190,10 @@ data_objects:
     sensitive_data: true
     fields:
       - { name: "cisloFaktury", type: "reference", ref: "DO-UctovnyDoklad", required: true, note: "faktúra, z ktorej správa vzniká" }
-    open_fields: "Ostatné polia e-faktúry, jej formát a evidencia výsledku odoslania nie sú určené."
+    content: "BR-064: cisloFaktury, vystavene_kedy, menoHosta, od, do, polozkyUbytovania, polozkySpotreby, sumaSpolu z DO-UctovnyDoklad (DEC-7). V hoteli sa neukladá (DEC-9)."
     requirements: ["R-PrepojenieSoStatnymPortalomEFaktur"]
     model_notes:
       - "AST: AC-StatnyPortalEFaktur pristupuje k DO-DanovyVykaz."
       - "IS: DO-VynosovyReport skladá DO-DanovyVykaz (Composition) a DO-UctovnyDoklad agreguje DO-VynosovyReport; výnosový report je mimo rozsahu."
-    status: "draft"
+      - "DEC-6: e-faktúra sa odvodzuje priamo z jedného DO-UctovnyDoklad; väzby cez výnosový report sú informačná štruktúra, report nevzniká."
+    status: "approved"

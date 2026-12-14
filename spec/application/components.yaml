@@ -110,6 +110,7 @@ application_components:
       ich s faktúrami; faktúry pritom nemení.
       R-PrepojenieSoStatnymPortalomEFaktur: na vyžiadanie účtovníka odosiela vystavenú
       faktúru na štátny portál cez port, ktorý implementuje AC-IntegracnaBrana.
+      Odoslanie patrí k AS-AutomatickaFakturacia; komponent eviduje stav odoslania (DEC-5, DEC-9).
     provides_services:
       - "AS-AutomatickaFakturacia"
       - "AS-ParovaniePlatieb"
@@ -228,4 +229,4 @@ application_components:
       - "SC: obsluhuje ho AC-IntegracnaBrana. ACO: je v lokalite LOC-Kancelaria; AC-PlatobnyTerminal má k nemu Flow."
       - "AST: agreguje ho ACOL-Administrativa (obsahuje AI-RozhranieTerminalu); pristupuje k DO-DanovyVykaz."
       - "TECH: NODE-ServerPortaluEFaktur na NET-Internet."
-    status: "draft"
+    status: "approved"

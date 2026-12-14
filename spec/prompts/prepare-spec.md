@@ -1,7 +1,7 @@
 ## PREPARE_SPEC
 Mode: PREPARE_SPEC
-Change: R-RESTAPIRozhranie
-Specification baseline: 0.10.0
+Change: R-PrepojenieSoStatnymPortalomEFaktur
+Specification baseline: 0.11.0
 
 Prečítaj manifest.yaml a registrované podklady v rozsahu úlohy.
 Obrázky zo Sparx EA použi podľa uvedeného baseline a stavu kontroly.

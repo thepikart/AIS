@@ -207,7 +207,7 @@ processes:
       - "Služba alebo zdroj údajov je nedostupný, actor akciu zopakuje (QR-001)."
       - "Párovanie platieb: bankový systém je nedostupný, actor načítanie zopakuje (QR-001)."
       - "Párovanie platieb: transakcia nezodpovedá žiadnej faktúre, ostane nespárovaná; ručné párovanie s inou sumou alebo s uhradenou faktúrou sa zamietne (R-IntegraciaBankovychVypisov DEC-4)."
-      - "E-faktúra: správanie pri neexistujúcej faktúre, opakovanom odoslaní, odmietnutí portálom a nedostupnosti portálu nie je určené (R-PrepojenieSoStatnymPortalomEFaktur, otvorené)."
+      - "E-faktúra: neexistujúca alebo už prijatá faktúra sa neodošle; odmietnutie sa zaznamená; pri nedostupnosti a neznámom výsledku sa nič neuloží a actor opakuje ručne (BR-061, BR-063, QR-025)."
     outcome: "Faktúra je vystavená; nastáva BE-PobytUzavretyAVyuctovany."
     provides_business_services: ["BS-FakturaciaAZuctovanie", "BS-SynchronizaciaSExternymiSystemami"]
     accesses_business_objects: ["BO-Faktura", "BO-Rezervacia", "BO-Spotreba"]
@@ -215,7 +215,7 @@ processes:
     requirements: ["R-AutomatickeVystavovanieFaktur", "R-IntegraciaBankovychVypisov", "R-PrepojenieSoStatnymPortalomEFaktur"]
     model_notes:
       - "BPC01: proces číta BO-Rezervacia, číta a zapisuje BO-Faktura a realizuje aj BS-SynchronizaciaSExternymiSystemami (R-PrepojenieSoStatnymPortalomEFaktur)."
-      - "R-PrepojenieSoStatnymPortalomEFaktur: žiadny view nezobrazuje Application Service, ktorá by proces pri odosielaní e-faktúry obsluhovala (DEC-1)."
+      - "R-PrepojenieSoStatnymPortalomEFaktur: odoslanie e-faktúry patrí k AS-AutomatickaFakturacia (DEC-5, textové priradenie)."
       - "BPC04: samostatný element s rovnakým názvom číta BO-Spotreba a zapisuje BO-Faktura; spotreba rezervácie je súčasťou jednej faktúry (DEC-3)."
       - "SR, AU: proces obsluhuje aj AS-ParovaniePlatieb; patrí k R-IntegraciaBankovychVypisov. Trigger a preconditions tohto procesu sa týkajú iba vystavenia faktúry."
     status: "approved"
