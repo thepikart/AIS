@@ -1,11 +1,11 @@
 approval:
   contract_id: "stav-izby"
-  version: "0.1.0"
+  version: "0.2.0"
   status: "approved"
-  specification_version: "0.2.0"
+  specification_version: "0.14.0"
   requirement: "R-AutomatickaAktualizaciaStavuIzby"
-  approved_by_role: "Flóra"
-  approved_on: "2026-11-22"
+  approved_by_role: "Adriana"
+  approved_on: "2026-12-15"
   approved_in_pull_request: null
   unresolved_decisions: []
   accepted_notes:
@@ -17,3 +17,5 @@ approval:
     - "O6: servers sa neuvádzajú; API Gateway sa nepoužíva (ADR-003)."
     - "O7: SC-024 (BR-007) sa overí pri implementácii; servisne-tickety sa nemení."
     - "O8: manifest specification 0.2.0 je approved."
+    - "0.2.0 (ADR-014): stav NaUpratanie, povinné pole obsadena, zoznam obsahuje aj obsadené izby, 503 pri nedostupnosti rezervácií. Breaking change schválený človekom."
+    - "N1: Pracovník údržby smie ručne zaznamenať ktorúkoľvek z troch hodnôt inú než aktuálnu."

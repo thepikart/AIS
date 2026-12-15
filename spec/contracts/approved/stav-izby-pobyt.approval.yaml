@@ -1,0 +1,13 @@
+approval:
+  contract_id: "stav-izby-pobyt"
+  version: "0.1.0"
+  status: "approved"
+  includes: ["stav-izby-pobyt.interface.yaml", "stav-izby-pobyt.mapping.yaml"]
+  specification_version: "0.14.0"
+  requirement: "R-AutomatickaAktualizaciaStavuIzby"
+  approved_by_role: "Adriana"
+  approved_on: "2026-12-15"
+  approved_in_pull_request: null
+  unresolved_decisions: []
+  accepted_notes:
+    - "ADR-014: vnútorné volania INT-022 a INT-023."

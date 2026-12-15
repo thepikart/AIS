@@ -1,6 +1,6 @@
 # Mode: DESIGN_CONTRACT | spec baseline 0.5.0 | architektonický baseline B-01
 # Requirement: R-InteraktivnyKalendarObsadenosti | INT-005 (čítanie stavu izby cez INT-006 podľa ADR-006)
-# STATUS: APPROVED – schválila Adriana 2026-11-23 (kalendar-obsadenosti.approval.yaml).
+# STATUS: APPROVED 0.2.0 (Adriana, 2026-12-15), kalendar-obsadenosti.approval.yaml (ADR-014).
 # Použitá policy: spec/policies/contract-design-profile.yaml (OpenAPI 3.1, kebab-case plural nouns, lowerCamelCase operationId,
 #   RFC 3339 UTC, problem-details, bez automatického retry a bez idempotency key, autorizácia per operation,
 #   X-Role: 401 pri chýbajúcej role, 403 pri role bez oprávnenia).
@@ -8,7 +8,7 @@
 openapi: 3.1.0
 info:
   title: Kalendár obsadenosti
-  version: 0.1.0
+  version: 0.2.0
   description: >
     HTTP REST contract pre interaktívny kalendár obsadenosti: zobrazenie kalendára pre obdobie, detail izby a dňa,
     zápis check-inu a check-outu (R-InteraktivnyKalendarObsadenosti, INT-005).
@@ -117,9 +117,10 @@ paths:
         Recepčný zapíše check-in (BP-CheckIn). Povolený je iba pre rezerváciu v stave Rezervovana (prechod na Ubytovana,
         LC-DO-ZaznamRezervacie, BR-014); opakovaný zápis a rezervácia v stave Odhlasena sa zamietnu s 409, neznáma rezervácia
         s 404, stav rezervácie sa nezmení. Check-in je zamietnutý s 409 (dovod IzbaVUdrzbe), ak má izba aktuálny stav VUdrzbe
-        (BR-015). Ak je stav izby nedostupný, check-in sa nevykoná a odpoveď je 503 (DEC-15). Check-in stav izby nemení (BR-015).
+        (BR-015), a s 409 (dovod IzbaNaUpratanie), ak má stav NaUpratanie (BR-077). Ak je stav izby nedostupný, check-in sa
+        nevykoná a odpoveď je 503 (DEC-15). Check-in nemení stav údržby; izba sa stane obsadenou (BR-075).
         Rola actora a čas zmeny sa nastavujú systémom z X-Role a času spracovania; klient ich nezadáva (BR-016).
-        Poradie kontrol: 401, 403, 404, 409 (neplatný prechod), potom čítanie stavu izby (503, 409 IzbaVUdrzbe); pri už
+        Poradie kontrol: 401, 403, 404, 409 (neplatný prechod), potom čítanie stavu izby (503, 409 IzbaVUdrzbe alebo IzbaNaUpratanie); pri už
         ubytovanej rezervácii má prednosť 409 (DEC-19).
         Bez dátumového obmedzenia voči od a do; pri súbehu zápisov tej istej rezervácie uspeje prvý, ďalší je zamietnutý
         s 409 (BR-018). Hlásenie pobytu sa nevytvára (DEC-16).
@@ -160,17 +161,17 @@ paths:
       description: >
         Recepčný zapíše check-out (BP-CheckOut). Povolený je iba pre rezerváciu v stave Ubytovana (prechod na Odhlasena,
         LC-DO-ZaznamRezervacie, BR-014); rezervácia v inom stave a opakovaný zápis sa zamietnu s 409, neznáma rezervácia
-        s 404, stav rezervácie sa nezmení. Check-out stav izby nemení ani nekontroluje, preto nezávisí od dostupnosti
-        stavu izieb (BR-015, DEC-15). Rola actora a čas zmeny sa nastavujú systémom (BR-016). Bez dátumového obmedzenia
+        s 404, stav rezervácie sa nezmení. Check-out zapíše stav izby NaUpratanie; izba VUdrzbe ostane VUdrzbe (BR-074).
+        Zapíše sa oboje alebo nič: ak sa stav izby nedá zapísať, check-out sa nevykoná a odpoveď je 503. Rola actora a čas zmeny sa nastavujú systémom (BR-016). Bez dátumového obmedzenia
         voči od a do; pri súbehu uspeje prvý zápis (BR-018). Hlásenie pobytu sa nevytvára (DEC-16).
       x-authorization-roles: [ACT-Recepcny]
       x-requirements: [R-InteraktivnyKalendarObsadenosti]
-      x-interactions: [INT-005]
-      x-application-services: [AS-SpravaRezervaciiACheckIn]
+      x-interactions: [INT-005, INT-022]
+      x-application-services: [AS-SpravaRezervaciiACheckIn, AS-RealTimeStavIzieb]
       x-component: AC-RecepciaARezervacie
-      x-business-rules: [BR-014, BR-015, BR-016, BR-018]
+      x-business-rules: [BR-014, BR-015, BR-016, BR-018, BR-074]
       x-quality-requirements: [QR-006, QR-007]
-      x-data-objects: [DO-ZaznamRezervacie]
+      x-data-objects: [DO-ZaznamRezervacie, DO-StavIzby]
       x-lifecycle: LC-DO-ZaznamRezervacie (lifecycles.yaml)
       x-scenarios: [SC-063, SC-064, SC-065, SC-066, SC-067, SC-068, SC-069, SC-075, SC-076, SC-077, SC-078]
       responses:
@@ -367,8 +368,8 @@ components:
           type: string
           description: >
             Rozlíšenie dôvodu zamietnutia pri 409 (SC-054): NeplatnyPrechodRezervacie (stav rezervácie prechod nepovoľuje
-            alebo iný zápis bol prvý, BR-014, BR-018) alebo IzbaVUdrzbe (BR-015).
-          enum: [NeplatnyPrechodRezervacie, IzbaVUdrzbe]
+            alebo iný zápis bol prvý, BR-014, BR-018), IzbaVUdrzbe (BR-015) alebo IzbaNaUpratanie (BR-077).
+          enum: [NeplatnyPrechodRezervacie, IzbaVUdrzbe, IzbaNaUpratanie]
   responses:
     NeplatnyVstup:
       description: Neplatný alebo neúplný vstup (napr. od po do, chýbajúci alebo neplatný dátum, SC-044); nič sa nezmenilo.
@@ -398,7 +399,7 @@ components:
       description: >
         Zápis je zamietnutý a stav rezervácie sa nezmenil: prechod nie je povolený alebo opakovaný zápis alebo súbeh, v ktorom
         už uspel iný zápis (BR-014, BR-018; dovod NeplatnyPrechodRezervacie), alebo check-in do izby v stave VUdrzbe
-        (BR-015; dovod IzbaVUdrzbe).
+        (BR-015; dovod IzbaVUdrzbe) alebo do izby v stave NaUpratanie (BR-077; dovod IzbaNaUpratanie).
       content:
         application/problem+json:
           schema:

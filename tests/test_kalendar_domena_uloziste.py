@@ -7,7 +7,7 @@ from datetime import date, datetime, timezone
 import podpora  # noqa: F401  (nastaví sys.path)
 from recepcia_a_rezervacie.domena import (IzbaVUdrzbe, NeplatnyPrechodRezervacie, Rezervacia,  # noqa: E402
                                           ROLA_RECEPCNY, priznaky_dna)
-from recepcia_a_rezervacie.porty import CitanieStavuIzieb  # noqa: E402
+from recepcia_a_rezervacie.porty import CitanieStavuIzieb, StavIzbNedostupny  # noqa: E402
 from recepcia_a_rezervacie.sluzby import KalendarObsadenostiSluzba, NeopravnenyPristup  # noqa: E402
 from recepcia_a_rezervacie.uloziste import PametoveUlozisteRezervacii  # noqa: E402
 
@@ -27,6 +27,10 @@ class StavyIzieb(CitanieStavuIzieb):
 
     def stavy(self):
         return dict(self.data)
+
+    def zapisat_na_upratanie(self, cislo):
+        if self.data.get(cislo) != "VUdrzbe":
+            self.data[cislo] = "NaUpratanie"
 
 
 class LifecycleTest(unittest.TestCase):
@@ -80,19 +84,24 @@ class SluzbaTest(unittest.TestCase):
             s.check_in(ROLA_RECEPCNY, "R1")
         self.assertEqual(self.uloziste.najst("R1").stav, "Rezervovana")
 
-    def test_check_out_nepouziva_stav_izby(self):
+    def test_check_out_zapise_izbu_na_upratanie(self):
+        s = self.sluzba()
+        s.check_in(ROLA_RECEPCNY, "R1")
+        self.assertEqual(s.check_out(ROLA_RECEPCNY, "R1").stav, "Odhlasena")
+        self.assertEqual(s._stavy.stav("101"), "NaUpratanie")
+
+    def test_check_out_sa_nevykona_ak_sa_stav_neda_zapisat(self):
         s = self.sluzba()
         s.check_in(ROLA_RECEPCNY, "R1")
 
-        class Zlyha(CitanieStavuIzieb):
-            def stav(self, cislo):
-                raise AssertionError("check-out nesmie čítať stav izby")
-
-            def stavy(self):
-                raise AssertionError("check-out nesmie čítať stav izby")
+        class Zlyha(StavyIzieb):
+            def zapisat_na_upratanie(self, cislo):
+                raise StavIzbNedostupny()
 
         s2 = KalendarObsadenostiSluzba(self.uloziste, Zlyha(), hodiny=lambda: KEDY)
-        self.assertEqual(s2.check_out(ROLA_RECEPCNY, "R1").stav, "Odhlasena")
+        with self.assertRaises(StavIzbNedostupny):
+            s2.check_out(ROLA_RECEPCNY, "R1")
+        self.assertEqual(self.uloziste.najst("R1").stav, "Ubytovana")
 
 
 class UlozisteTest(unittest.TestCase):

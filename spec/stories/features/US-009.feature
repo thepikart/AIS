@@ -8,7 +8,7 @@ Feature: Zápis check-inu (US-009)
     And recepčný vidí izbu 101 ako obsadenú
 
   @SC-053 @BR-015
-  Scenario: Check-in nezmení stav izby
+  Scenario: Check-in nezmení zaznamenaný stav izby
     Given izba 101 má rezerváciu v stave "Rezervovana" a stav "Pripravena"
     When recepčný zapíše check-in tejto rezervácie
     Then stav izby 101 zostane "Pripravena"
@@ -84,3 +84,17 @@ Feature: Zápis check-inu (US-009)
     When sa pokúsi zapísať check-in tejto rezervácie
     Then rezervácia zostane v stave "Rezervovana"
     And používateľ je informovaný, že sa musí prihlásiť
+
+  @SC-247 @BR-075 @BR-076
+  Scenario: Check-in obsadí izbu
+    Given izba 101 má rezerváciu v stave "Rezervovana"
+    When recepčný zapíše check-in tejto rezervácie
+    Then izba 101 je obsadená
+
+  @SC-250 @BR-077
+  Scenario: Check-in do neupratanej izby sa zamietne
+    Given izba 102 je pripravená na upratanie
+    And izba 102 má rezerváciu v stave "Rezervovana"
+    When recepčný zapíše check-in tejto rezervácie
+    Then check-in sa zamietne
+    And rezervácia zostane v stave "Rezervovana"

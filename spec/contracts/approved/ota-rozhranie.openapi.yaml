@@ -1,13 +1,13 @@
 # Mode: DESIGN_CONTRACT | spec baseline 0.10.0 | architektonický baseline B-02
 # Requirement: R-RESTAPIRozhranie | INT-016 (vnútorné volania INT-017, INT-018: ota-zdroje.interface.yaml)
-# STATUS: APPROVED 0.2.0 (Adriana, 2026-12-14), ota-rozhranie.approval.yaml
+# STATUS: APPROVED 0.3.0 (Adriana, 2026-12-15), ota-rozhranie.approval.yaml (ADR-014).
 # Policy: spec/policies/contract-design-profile.yaml (OpenAPI 3.1, kebab-case plural nouns, lowerCamelCase operationId,
 #   problem-details, bez automatického retry a bez idempotency key, autorizácia per operation,
 #   externé systémy: X-API-Key, 401 pri chýbajúcom alebo nesprávnom kľúči, X-Role sa nepoužíva).
 openapi: 3.1.0
 info:
   title: REST API pre OTA kanály
-  version: 0.2.0
+  version: 0.3.0
   description: >
     HTTP REST contract pre OTA/booking kanály: odoslanie rezervácie a čítanie aktívnych cenníkov (DEC-4).
     Poskytuje AC-IntegracnaBrana (AS-RESTAPISluzba). Iba prichádzajúce volania, systém OTA nevolá (DEC-13).
@@ -44,16 +44,18 @@ paths:
         (3) rovnaký kanál a číslo objednávky: s rovnakým obsahom 200 s existujúcou rezerváciou a jej aktuálnym
         stavom, s iným obsahom 409 (BR-057);
         (4) od je skorší ako deň prijatia v UTC: 400 (DEC-19, DEC-23);
-        (5) prekrytie s rezerváciou tej istej izby v stave Rezervovana alebo Ubytovana, obdobie od-do vrátane:
+        (5) izba má aktuálny stav VUdrzbe, bez ohľadu na dátumy pobytu: 409 (dovod IzbaVUdrzbe, BR-078); ak sa stav
+        izby nedá prečítať, 503 a nič sa neuloží;
+        (6) prekrytie s rezerváciou tej istej izby v stave Rezervovana alebo Ubytovana, obdobie od-do vrátane:
         409 (BR-056); platí aj pri súbehu, uspeje prvá;
-        (6) inak 201.
+        (7) inak 201.
         Obsah sa porovnáva po orezaní: typIzby bez ohľadu na veľkosť písmen, ostatné presne (DEC-21).
-        Existencia izby, typ izby voči cenníkom ani stav izby sa neoverujú (DEC-5, DEC-17, DEC-18).
+        Existencia izby a typ izby voči cenníkom sa neoverujú (DEC-5, DEC-17); stav NaUpratanie prijatie nebráni.
       x-requirements: [R-RESTAPIRozhranie]
-      x-interactions: [INT-016, INT-017]
+      x-interactions: [INT-016, INT-017, INT-006]
       x-application-services: [AS-RESTAPISluzba, AS-SpravaRezervaciiACheckIn]
       x-component: AC-IntegracnaBrana
-      x-business-rules: [BR-054, BR-055, BR-056, BR-057, BR-058]
+      x-business-rules: [BR-054, BR-055, BR-056, BR-057, BR-058, BR-078]
       x-quality-requirements: [QR-021, QR-022, QR-023]
       x-data-objects: [DO-ExternaObjednavka, DO-ZaznamRezervacie, DO-ProfilHosta]
       x-lifecycle: LC-DO-ZaznamRezervacie
@@ -220,8 +222,8 @@ components:
           format: uri-reference
         dovod:
           type: string
-          enum: [RozdielnyObsahObjednavky, PrekrytieRezervacie]
-          description: Iba pri 409 (BR-057, BR-056).
+          enum: [RozdielnyObsahObjednavky, PrekrytieRezervacie, IzbaVUdrzbe]
+          description: Iba pri 409 (BR-057, BR-056, BR-078).
   responses:
     NeplatnyVstup:
       description: Neúplná alebo neplatná objednávka (BR-055); nič sa neuložilo.
@@ -236,7 +238,7 @@ components:
           schema:
             $ref: '#/components/schemas/ProblemDetails'
     Konflikt:
-      description: Iný obsah pod rovnakým číslom objednávky (BR-057) alebo prekrytie rezervácií (BR-056); nič sa nezmenilo.
+      description: Iný obsah pod rovnakým číslom objednávky (BR-057) , prekrytie rezervácií (BR-056) alebo izba v údržbe (BR-078); nič sa nezmenilo.
       content:
         application/problem+json:
           schema:

@@ -405,7 +405,7 @@ relationship_notes:
   # ===== BPC01 / SR =====
   - { source: "BP-CheckIn", type: "Access", access: "write", target: "BO-HlasenieSpobytu", views: [BPC01] }
   - { source: "BP-CheckIn", type: "Access", access: "readwrite", target: "BO-Rezervacia", views: [BPC01] }
-  - { source: "BP-CheckIn", type: "Access", access: "readwrite", target: "BO-StavIzby", views: [BPC01] }
+  - { source: "BP-CheckIn", type: "Access", access: "read", target: "BO-StavIzby", views: [BPC01], note: "Zmena TO-BE (ADR-014): bolo readwrite. Zdroj: model Hotelovy_system.qea (2026-12-15); obrázok ešte nie je znova exportovaný." }
   - { source: "BP-CheckIn", type: "Realization", target: "BS-SynchronizaciaSExternymiSystemami", views: [BPC01] }
   - { source: "BP-CheckIn", type: "Triggering", target: "BP-CheckOut", views: [BPC01, SR] }
   - { source: "BP-CheckOut", type: "Access", access: "readwrite", target: "BO-HlasenieSpobytu", views: [BPC01] }
@@ -413,7 +413,7 @@ relationship_notes:
   - { source: "BP-CheckOut", type: "Realization", target: "BS-SynchronizaciaSExternymiSystemami", views: [BPC01] }
   - { source: "BP-CheckOut", type: "Triggering", target: "BP-VyuctovanieAFakturacia", views: [BPC01, SR] }
   - { source: "BP-PrijatieRezervacie", type: "Access", access: "readwrite", target: "BO-Rezervacia", views: [BPC01] }
-  - { source: "BP-PrijatieRezervacie", type: "Access", access: "readwrite", target: "BO-StavIzby", views: [BPC01] }
+  - { source: "BP-PrijatieRezervacie", type: "Access", access: "read", target: "BO-StavIzby", views: [BPC01], note: "Zmena TO-BE (ADR-014): bolo readwrite. Zdroj: model Hotelovy_system.qea (2026-12-15); obrázok ešte nie je znova exportovaný." }
   - { source: "BP-PrijatieRezervacie", type: "Realization", target: "BS-SpravaRezervacii", views: [BPC01, SR] }
   - { source: "BP-PrijatieRezervacie", type: "Realization", target: "BS-SynchronizaciaSExternymiSystemami", views: [BPC01, SR] }
   - { source: "BP-PrijatieRezervacie", type: "Triggering", target: "BP-CheckIn", views: [BPC01, SR] }
@@ -497,7 +497,7 @@ relationship_notes:
   - { source: "BP-RieseniePoziadavky", type: "Triggering", target: "BP-AktualizaciaStavuIzby", views: [AU] }
   - { source: "BP-RieseniePoziadavky", type: "Triggering", target: "BP-VykonanieUdrzby", views: [AU] }
   - { source: "BP-SpravaPobytuHosta", type: "Access", access: "readwrite", target: "BO-Rezervacia", views: [AU] }
-  - { source: "BP-SpravaPobytuHosta", type: "Access", access: "read", target: "BO-StavIzby", views: [AU] }
+  - { source: "BP-SpravaPobytuHosta", type: "Access", access: "readwrite", target: "BO-StavIzby", views: [AU], note: "Zmena TO-BE (ADR-014): bolo read. Zdroj: model Hotelovy_system.qea (2026-12-15); obrázok ešte nie je znova exportovaný." }
   - { source: "BP-SpravaPobytuHosta", type: "Aggregation", target: "BP-VyuctovanieAFakturacia", views: [AU] }
   - { source: "BP-SpravaPobytuHosta", type: "Triggering", target: "BP-AktualizaciaStavuIzby", views: [AU] }
   - { source: "AS-SpravaRezervaciiACheckIn", type: "Association", target: "AI-RecepcneRozhranie", views: [AU] }
@@ -525,6 +525,7 @@ relationship_notes:
   - { source: "AC-OTABookingKanaly", type: "Access", target: "DO-ExternaObjednavka", views: [AST] }
   - { source: "AC-RecepciaARezervacie", type: "Access", target: "DO-ProfilHosta", views: [AST] }
   - { source: "AC-RecepciaARezervacie", type: "Access", target: "DO-ZaznamRezervacie", views: [AST] }
+  - { source: "AC-RecepciaARezervacie", type: "Access", access: "read", target: "DO-StavIzby", views: [AST], note: "Nová väzba TO-BE (ADR-014). Zdroj: model Hotelovy_system.qea (2026-12-15); obrázok ešte nie je znova exportovaný." }
   - { source: "AI-RecepcneRozhranie", type: "Serving", target: "AC-HotelovaAplikacia", views: [AST] }
   - { source: "ACOL-RestauracneSluzby", type: "Aggregation", target: "AC-EvidenciaSpotreby", views: [AST] }
   - { source: "ACOL-RestauracneSluzby", type: "Composition", target: "AI-RozhranieRestauracnehoSystemu", views: [AST] }

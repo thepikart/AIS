@@ -1,12 +1,12 @@
 approval:
   contract_id: "ota-rozhranie"
-  version: "0.2.0"
+  version: "0.3.0"
   status: "approved"
   includes: ["ota-rozhranie.openapi.yaml", "ota-zdroje.interface.yaml", "ota-rozhranie.mapping.yaml"]
-  specification_version: "0.10.0"
+  specification_version: "0.14.0"
   requirement: "R-RESTAPIRozhranie"
   approved_by_role: "Adriana"
-  approved_on: "2026-12-14"
+  approved_on: "2026-12-15"
   approved_in_pull_request: null
   unresolved_decisions: []
   accepted_notes:
@@ -17,3 +17,5 @@ approval:
     - "N5: Zoznam cenníkov je objekt s poľom cenniky, zoradený podľa od; obsahuje aj aktívne cenníky s uplynutým obdobím."
     - "N6: Brána overí kľúč a tvar tela; obchodné kontroly vykoná AC-RecepciaARezervacie, ktorá rezervácie vlastní."
     - "0.2.0: pobyt najviac 90 dní (DEC-27) a limity požiadavky (DEC-26). Sprísnenie vstupu je breaking change, schválené človekom; nasadený konzument neexistuje (deployable Artifact nevzniká). Operácie, polia a stavové kódy sa nemenia."
+    - "0.3.0 (ADR-014): 409 dovod IzbaVUdrzbe po kontrole opakovaného doručenia a dátumov, pred prekrytím; 503 pri nedostupnosti stavu izby."
+    - "N2: Opakované doručenie prijatej objednávky vráti 200 aj pri izbe v údržbe."

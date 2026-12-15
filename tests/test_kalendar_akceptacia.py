@@ -153,7 +153,7 @@ class US009(ProstredieTestCase):
         pred = self.stav_izby("101")
         self.rezervuj("R1", "101", 10, 12)
         self.assertEqual(self.check_in("R1").status, 201)
-        self.assertEqual(self.stav_izby("101"), pred)
+        self.assertEqual(self.stav_izby("101"), {**pred, "obsadena": True})   # záznam sa nemení
 
     def test_SC_054_check_in_do_izby_v_udrzbe_sa_zamietne(self):
         self.zaznamenaj("104", "VUdrzbe")
@@ -253,11 +253,12 @@ class US010(ProstredieTestCase):
     def test_SC_067_check_out_neznamej_rezervacie_sa_zamietne(self):
         self.assertEqual(self.check_out("neexistuje").status, 404)
 
-    def test_SC_068_check_out_nezavisi_od_stavu_izieb(self):
+    def test_SC_068_check_out_sa_nevykona_ak_su_stavy_izieb_nedostupne(self):
         self.rezervuj("R1", "102", 10, 12, "Ubytovana")
         self.uloziste_izieb.nedostupne = True
-        self.assertEqual(self.check_out("R1").status, 201)
-        self.assertEqual(self.rezervacia("R1").stav, "Odhlasena")
+        v = self.check_out("R1")
+        self.assertEqual((v.status, v.typ), (503, PROBLEM))
+        self.assertEqual(self.rezervacia("R1").stav, "Ubytovana")
 
     def test_SC_069_check_out_je_mozny_v_lubovolny_den_voci_obdobiu_rezervacie(self):
         self.rezervuj("R1", "102", 10, 12, "Ubytovana")   # zápis prebieha dnes, nie v dňoch 10. až 12.

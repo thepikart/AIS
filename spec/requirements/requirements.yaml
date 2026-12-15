@@ -29,7 +29,7 @@ requirements:
     status: "approved"
     reviewed_by: "Flóra"
     realized_by: ["AS-RealTimeStavIzieb"]
-    acceptance_scenarios: ["SC-018", "SC-019", "SC-020", "SC-021", "SC-022", "SC-023", "SC-024", "SC-025", "SC-026", "SC-027", "SC-028", "SC-029", "SC-030", "SC-031", "SC-032"]
+    acceptance_scenarios: ["SC-018", "SC-019", "SC-020", "SC-021", "SC-022", "SC-023", "SC-024", "SC-025", "SC-026", "SC-027", "SC-028", "SC-029", "SC-030", "SC-031", "SC-032", "SC-247", "SC-248", "SC-251", "SC-252", "SC-254"]
     decisions:
       - "DEC-1 (B): Stav izby nastavuje pracovník údržby v systéme; „automaticky“ znamená, že nový stav je okamžite dostupný ostatným bez ručného prepisovania. Zmena stavu servisného ticketu stav izby nemení."
       - "DEC-2 (A): Stav izby (DO-StavIzby) mení iba AC-UdrzbaAServis; ostatné komponenty ho nemenia (ADR-005)."
@@ -42,8 +42,11 @@ requirements:
       - "DEC-9: Číta sa stav jednej izby aj zoznam izieb so zaznamenaným stavom. Súbežné zápisy nemajú zámok, posledný zápis vyhráva (BR-011). BE-IzbaPripravenaNaUbytovanie je business výsledok zaznamenania stavu Pripravena, systém ju neeviduje ani neposiela."
       - "F13: Technológia rovnaká ako ADR-004 (Python, štandardná knižnica, in-memory úložisko); deployable Artifact not applicable."
       - "F14: Owner ostáva ROLE-PracovnikUdrzby (priradený k BP-AktualizaciaStavuIzby v BPC02 a SR)."
+      - "DEC-10 (ADR-014): Stav izby je Pripravena, VUdrzbe alebo NaUpratanie. Nahrádza dvojicu hodnôt z DEC-6; ručne sa smie zaznamenať ktorákoľvek iná hodnota než aktuálna (BR-008)."
+      - "DEC-11 (ADR-014): Pri check-oute sa zapíše NaUpratanie; zápis robí AC-UdrzbaAServis na žiadosť AC-RecepciaARezervacie (INT-022, BR-074). Upratanie zaznamená pracovník údržby stavom Pripravena. Dopĺňa DEC-2: zapisuje naďalej iba AC-UdrzbaAServis."
+      - "DEC-12 (ADR-014): Pri čítaní stavu izby sa zobrazí aj obsadenosť odvodená z rezervácií (INT-023, BR-075, BR-076); neukladá sa."
     scope_notes:
-      - "Obsadenosť izby, check-in, check-out a kalendár obsadenosti (R-InteraktivnyKalendarObsadenosti) sú mimo rozsahu (DEC-5)."
+      - "Zápis check-inu, check-outu a kalendár obsadenosti (R-InteraktivnyKalendarObsadenosti) sú mimo rozsahu (DEC-5); obsadenosť sa pri stave izby iba zobrazuje (DEC-12)."
 
   - id: "R-RealTimeAktualizaciaUloh"
     title: "Real-time aktualizácia úloh"
@@ -110,7 +113,7 @@ requirements:
     priority: "must"
     status: "approved"
     realized_by: ["AS-SpravaRezervaciiACheckIn", "AS-RealTimeStavIzieb"]
-    acceptance_scenarios: ["SC-036", "SC-037", "SC-038", "SC-039", "SC-040", "SC-041", "SC-042", "SC-043", "SC-044", "SC-045", "SC-046", "SC-047", "SC-048", "SC-049", "SC-050", "SC-051", "SC-052", "SC-053", "SC-054", "SC-055", "SC-056", "SC-057", "SC-058", "SC-059", "SC-060", "SC-061", "SC-062", "SC-063", "SC-064", "SC-065", "SC-066", "SC-067", "SC-068", "SC-069", "SC-070", "SC-071", "SC-072", "SC-073", "SC-074", "SC-075", "SC-076", "SC-077", "SC-078"]
+    acceptance_scenarios: ["SC-036", "SC-037", "SC-038", "SC-039", "SC-040", "SC-041", "SC-042", "SC-043", "SC-044", "SC-045", "SC-046", "SC-047", "SC-048", "SC-049", "SC-050", "SC-051", "SC-052", "SC-053", "SC-054", "SC-055", "SC-056", "SC-057", "SC-058", "SC-059", "SC-060", "SC-061", "SC-062", "SC-063", "SC-064", "SC-065", "SC-066", "SC-067", "SC-068", "SC-069", "SC-070", "SC-071", "SC-072", "SC-073", "SC-074", "SC-075", "SC-076", "SC-077", "SC-078", "SC-247", "SC-248", "SC-250", "SC-252", "SC-253"]
     decisions:
       - "DEC-1 (A): Kalendár slúži na čítanie aj zápis. Recepčný volí obdobie, zobrazí detail izby a dňa a zapíše check-in a check-out. Stav izby (DO-StavIzby) kalendár nezapisuje; ostáva v právomoci údržby (BR-006, ADR-005)."
       - "DEC-2: Používateľom je ROLE-Recepcny (owner). Práva pracovníka údržby a ďalších rolí sa nerozširujú."
@@ -131,9 +134,11 @@ requirements:
       - "DEC-17 (A): Izba je blokovaná vo všetkých dňoch zvoleného obdobia (platí aktuálny stav izby, DEC-3). Rezervácia v stave Odhlasena sa počíta ako rezervácia: izba sa zobrazí, ale bez príznaku rezervovaná alebo obsadená. Detail izby a dňa zobrazí všetky rezervácie tohto dňa."
       - "DEC-18: Čítanie stavu izby komponentom AC-RecepciaARezervacie je rozhodnuté v ADR-006 (Accepted); ADR-005 sa dopĺňa, nie nahrádza."
       - "DEC-19: Approved contract kalendar-obsadenosti 0.1.0: poradie kontrol pri check-ine je 401, 403, 404, 409 (neplatný prechod), potom čítanie stavu izby (503, 409 IzbaVUdrzbe); pri už ubytovanej rezervácii má prednosť 409. Cesty /obsadenosti-izieb a /rezervacie/{idRezervacie}/zapisy-check-inu a zapisy-check-outu. Chyba 409 nesie rozšírenie dovod (NeplatnyPrechodRezervacie, IzbaVUdrzbe). Detail izby a dňa obsahuje príznak blokovana, preto pri nedostupnosti stavu izieb vráti 503; kalendár vracia pre každú izbu všetky dni obdobia."
+      - "DEC-20 (ADR-014, nahrádza časť DEC-11): Check-in sa zamietne aj pri stave izby NaUpratanie (BR-077)."
+      - "DEC-21 (ADR-014, nahrádza časť DEC-11 a DEC-15): Check-out zapíše stav izby NaUpratanie (BR-074); ak sa zápis nedá vykonať, check-out sa nevykoná (503). Izba v stave VUdrzbe v ňom ostane."
     scope_notes:
       - "Mimo rozsahu: vytváranie, zmena a rušenie rezervácií, zápis stavu izby recepčným, Hlásenie pobytu, notifikácie, iné roly ako ROLE-Recepcny."
-      - "Hranica voči R-AutomatickaAktualizaciaStavuIzby: stav izby ostáva DO-StavIzby, kalendár ho iba číta."
+      - "Hranica voči R-AutomatickaAktualizaciaStavuIzby: stav izby ostáva DO-StavIzby a zapisuje ho iba AC-UdrzbaAServis; kalendár ho číta a pri check-oute žiada o zápis (ADR-014)."
 
   - id: "R-KomplexneVyhladavacieMoznosti"
     title: "Komplexné vyhľadávacie možnosti"
@@ -253,7 +258,7 @@ requirements:
     scope_notes:
       - "Mimo rozsahu: odoslanie na štátny portál e-faktúr (R-PrepojenieSoStatnymPortalomEFaktur), párovanie platieb a bankové výpisy (R-IntegraciaBankovychVypisov), platobný terminál, výnosové reporty, daňové výkazy, evidovanie spotreby, faktúry bez rezervácie, úprava a storno faktúry."
       - "Deployable Artifact a reuse sú pre tento Requirement not applicable (potvrdené 2026-12-13)."
-      - "Známy nesúlad modelu: BPC01 (check-in, check-out) a BPC02 (Zaevidovanie požiadavky) kreslia zápis Stavu izby, čo odporuje BR-015 a BR-006; fakturáciu neblokuje."
+      - "Známy nesúlad modelu: BPC01 (check-in, check-out) a BPC02 (Zaevidovanie požiadavky) kreslia zápis Stavu izby, čo pri check-ine odporuje BR-015 a pri BPC02 BR-006 (check-out stav zapisuje od ADR-014); fakturáciu neblokuje."
 
   - id: "R-IntegraciaBankovychVypisov"
     title: "Integrácia bankových výpisov"
@@ -311,7 +316,7 @@ requirements:
     priority: "must"
     status: "approved"
     realized_by: ["AS-RESTAPISluzba"]
-    acceptance_scenarios: ["SC-180", "SC-181", "SC-182", "SC-183", "SC-184", "SC-185", "SC-186", "SC-187", "SC-188", "SC-189", "SC-190", "SC-191", "SC-192", "SC-193", "SC-194", "SC-195", "SC-196", "SC-197", "SC-198", "SC-199", "SC-200", "SC-201", "SC-202", "SC-203", "SC-204", "SC-205", "SC-206", "SC-207", "SC-208", "SC-209", "SC-210", "SC-211", "SC-212", "SC-213", "SC-214", "SC-215", "SC-216", "SC-217", "SC-218"]
+    acceptance_scenarios: ["SC-180", "SC-181", "SC-182", "SC-183", "SC-184", "SC-185", "SC-186", "SC-187", "SC-188", "SC-189", "SC-190", "SC-191", "SC-192", "SC-193", "SC-194", "SC-195", "SC-196", "SC-197", "SC-198", "SC-199", "SC-200", "SC-201", "SC-202", "SC-203", "SC-204", "SC-205", "SC-206", "SC-207", "SC-208", "SC-209", "SC-210", "SC-211", "SC-212", "SC-213", "SC-214", "SC-215", "SC-216", "SC-217", "SC-218", "SC-249", "SC-255"]
     decisions:
       - "DEC-1 (model): AS-RESTAPISluzba realizuje Requirement (REQ) a poskytuje ju AC-IntegracnaBrana (REQ, SC); v SR obsluhuje BP-PrijatieRezervacie."
       - "DEC-2: Owner je ROLE-Recepcny, priorita must."
@@ -340,6 +345,7 @@ requirements:
       - "DEC-25: API kľúče sa nastavujú konfiguráciou pri spustení a neukladajú sa do repozitára; správa kľúčov nie je funkciou systému."
       - "DEC-26: API kľúč sa overí pred čítaním tela požiadavky; telo väčšie ako 16 KB (16 384 bajtov) sa zamietne (400); požiadavka, ktorá sa nedokončí do 10 sekúnd, sa ukončí (QR-021)."
       - "DEC-27: Pobyt z objednávky OTA má najviac 90 dní vrátane prvého aj posledného; dlhší sa zamietne (400) (BR-055). Zmena contractu na 0.2.0."
+      - "DEC-28 (ADR-014, nahrádza časť DEC-5): Objednávka pre izbu v stave VUdrzbe sa zamietne (409, dovod IzbaVUdrzbe) bez ohľadu na dátumy (BR-078); opakované doručenie už prijatej objednávky sa vyhodnotí skôr. Ak sa stav izby nedá čítať, odpoveď je 503."
     scope_notes:
       - "Zadanie rezervácie recepčným nie je súčasťou tejto zmeny (DEC-24)."
       - "E-faktúry a štátny portál (R-PrepojenieSoStatnymPortalomEFaktur), bankové výpisy (R-IntegraciaBankovychVypisov) a monitoring (R-CentralizovanyMonitorovaciATicketSystem) sú mimo rozsahu."

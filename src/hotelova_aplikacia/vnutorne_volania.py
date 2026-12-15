@@ -1,7 +1,7 @@
-"""Adaptér INT-006 (ADR-006): AC-RecepciaARezervacie číta stav izby od AC-UdrzbaAServis.
+"""Adaptér INT-006 a INT-022 (ADR-006, ADR-014): AC-RecepciaARezervacie číta stav izby od AC-UdrzbaAServis
+a po check-oute ho žiada o zápis NaUpratanie.
 
-Používa iba aplikačné API AS-RealTimeStavIzieb pod rolou ACT-Recepcny, iba čítanie;
-DO-StavIzby mení iba AC-UdrzbaAServis (ADR-005).
+Používa iba aplikačné API AS-RealTimeStavIzieb pod rolou ACT-Recepcny; DO-StavIzby zapisuje iba AC-UdrzbaAServis.
 """
 from evidencia_spotreby.sluzby import SpotrebaSluzba
 from evidencia_spotreby.uloziste import UlozisteSpotrebyNedostupne
@@ -25,6 +25,12 @@ class StavIzbyOdUdrzby(CitanieStavuIzieb):
     def stav(self, cislo_izby):
         try:
             return self._sluzba.zobrazit(ROLA_RECEPCNY, cislo_izby).stav
+        except UlozisteNedostupne:
+            raise StavIzbNedostupny() from None
+
+    def zapisat_na_upratanie(self, cislo_izby):
+        try:
+            self._sluzba.zapisat_na_upratanie(ROLA_RECEPCNY, cislo_izby)
         except UlozisteNedostupne:
             raise StavIzbNedostupny() from None
 

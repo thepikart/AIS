@@ -22,8 +22,8 @@ data_objects:
     sensitive_data: false
     fields:
       - { name: "cislo", type: "text", required: true }
-      - { name: "stav", type: "text", values: ["Pripravena", "VUdrzbe"], required: true }
-      - { name: "zmenil", type: "reference", ref: "ROLE-PracovnikUdrzby", required: false, note: "rola actora poslednej zmeny; prázdne pre izbu bez záznamu (BR-010)" }
+      - { name: "stav", type: "text", values: ["Pripravena", "VUdrzbe", "NaUpratanie"], required: true }
+      - { name: "zmenil", type: "reference", ref: "ROLE-PracovnikUdrzby", required: false, note: "rola actora poslednej zmeny (pri check-oute ROLE-Recepcny); prázdne pre izbu bez záznamu (BR-010)" }
       - { name: "zmenene_kedy", type: "datetime", required: false, note: "čas poslednej zmeny; prázdne pre izbu bez záznamu (BR-010)" }
     lifecycle: "LC-DO-StavIzby"
     requirements: ["R-EvidenciaServisnychTicketov", "R-AutomatickaAktualizaciaStavuIzby"]

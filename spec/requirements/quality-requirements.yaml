@@ -61,10 +61,10 @@ quality_requirements:
     category: "reliability"
     statement: >
       Zmena zapísaná check-inom alebo check-outom a zmena stavu izby sú v kalendári viditeľné pri najbližšom čítaní.
-      Ak je stav izby (AS-RealTimeStavIzieb) nedostupný, kalendár sa nezobrazí a check-in sa nevykoná; actor akciu zopakuje manuálne.
-      Check-out stav izby nepoužíva, preto od jeho dostupnosti nezávisí. Bez automatického retry, push a idempotency key (DEC-7, DEC-15, QR-001, QR-003).
+      Ak je stav izby (AS-RealTimeStavIzieb) nedostupný, kalendár sa nezobrazí a check-in ani check-out sa nevykoná; actor akciu zopakuje manuálne.
+      Check-out zapisuje stav izby (BR-074), preto od jeho dostupnosti závisí (ADR-014). Bez automatického retry, push a idempotency key (DEC-7, DEC-15, DEC-21, QR-001, QR-003).
     measure: "Po úspešnom check-ine alebo check-oute vráti najbližšie čítanie kalendára nový stav; pri zlyhaní volania INT-005 alebo INT-006 sa zobrazí chybová hláška."
-    scenarios: ["SC-047", "SC-048", "SC-060", "SC-068", "SC-073", "SC-077"]
+    scenarios: ["SC-047", "SC-048", "SC-060", "SC-068", "SC-073", "SC-077", "SC-253"]
     owner: "AC-RecepciaARezervacie"
     requirements: ["R-InteraktivnyKalendarObsadenosti"]
     status: "approved"

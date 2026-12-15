@@ -42,8 +42,8 @@ service_realization:
       - "REQ: obe Application Services realizujú Requirement."
       - "SR: AS-SpravaRezervaciiACheckIn obsluhuje BP-CheckIn a BP-CheckOut; model pre ne nezobrazuje Business Service súvisiacu s týmto Requirementom."
       - "AU: AS-SpravaRezervaciiACheckIn obsluhuje aj BP-SpravaPobytuHosta; do rozsahu nepatrí (DEC-6)."
-      - "AS-RealTimeStavIzieb poskytuje AC-UdrzbaAServis (ADR-005); AC-RecepciaARezervacie ho používa cez INT-006 iba na čítanie."
-      - "Check-in a check-out menia DO-ZaznamRezervacie, nie DO-StavIzby; check-in sa pri stave izby VUdrzbe zamietne (DEC-11)."
+      - "AS-RealTimeStavIzieb poskytuje AC-UdrzbaAServis (ADR-005); AC-RecepciaARezervacie ho používa cez INT-006 na čítanie a cez INT-022 na zápis pri check-oute (ADR-014)."
+      - "Check-in a check-out menia DO-ZaznamRezervacie; check-out navyše žiada zápis DO-StavIzby NaUpratanie (DEC-21); check-in sa pri stave izby VUdrzbe alebo NaUpratanie zamietne (DEC-11, DEC-20)."
     status: "approved"
 
   - business_service: "BS-SpravaRezervacii"

@@ -8,7 +8,7 @@ Feature: Zápis check-outu (US-010)
     And recepčný vidí izbu 102 ako neobsadenú
 
   @SC-064 @BR-015
-  Scenario: Check-out nezmení stav izby a nekontroluje ho
+  Scenario: Check-out izby v údržbe stav nezmení
     Given izba 102 má rezerváciu v stave "Ubytovana" a stav "VUdrzbe"
     When recepčný zapíše check-out tejto rezervácie
     Then rezervácia je v stave "Odhlasena"
@@ -35,12 +35,13 @@ Feature: Zápis check-outu (US-010)
     Then check-out sa zamietne
     And recepčný je informovaný, že rezervácia neexistuje
 
-  @SC-068 @QR-006
-  Scenario: Check-out nezávisí od stavu izieb
+  @SC-068 @QR-006 @BR-074
+  Scenario: Check-out sa nevykoná, ak sú stavy izieb nedostupné
     Given stav izieb je dočasne nedostupný
     And izba 102 má rezerváciu v stave "Ubytovana"
     When recepčný zapíše check-out tejto rezervácie
-    Then rezervácia je v stave "Odhlasena"
+    Then check-out sa nevykoná
+    And rezervácia zostane v stave "Ubytovana"
 
   @SC-069 @BR-018
   Scenario: Check-out je možný v ľubovoľný deň voči obdobiu rezervácie
@@ -75,3 +76,24 @@ Feature: Zápis check-outu (US-010)
     Given izba 102 má rezerváciu v stave "Ubytovana"
     When recepčný zapíše check-out tejto rezervácie
     Then rezervácia eviduje rolu recepčný a čas zmeny
+
+  @SC-248 @BR-074 @BR-075
+  Scenario: Check-out uvoľní izbu na upratanie
+    Given hosť je ubytovaný na izbe 102
+    When recepčný zapíše check-out
+    Then izba 102 nie je obsadená
+    And izba 102 je pripravená na upratanie
+
+  @SC-252 @BR-074
+  Scenario: Check-out izby v údržbe ponechá údržbu
+    Given hosť je ubytovaný na izbe 102 v stave "VUdrzbe"
+    When recepčný zapíše check-out
+    Then izba 102 ostane v stave "VUdrzbe"
+
+  @SC-253 @BR-074
+  Scenario: Stav izby sa nedá zapísať
+    Given stav izieb je dočasne nedostupný
+    And hosť je ubytovaný na izbe 102
+    When recepčný zapíše check-out
+    Then check-out sa nevykoná
+    And recepčný vidí chybovú hlášku

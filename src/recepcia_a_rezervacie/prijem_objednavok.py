@@ -10,6 +10,7 @@ from datetime import date, datetime, timezone
 from typing import NamedTuple
 
 from .domena import REZERVOVANA, UBYTOVANA, Rezervacia
+from .porty import CitanieStavuIzieb, StavIzbNedostupny, V_UDRZBE
 from .uloziste import UlozisteRezervaciiNedostupne
 
 # Polia DO-ExternaObjednavka; pri textoch najväčšia dĺžka po orezaní (DEC-16).
@@ -37,6 +38,11 @@ class RozdielnyObsahObjednavky(KonfliktObjednavky):
 
 class PrekrytieRezervacie(KonfliktObjednavky):
     dovod = "PrekrytieRezervacie"
+
+
+class IzbaVUdrzbeObjednavka(KonfliktObjednavky):
+    """BR-078: izba zaznamenaná v údržbe, bez ohľadu na dátumy pobytu."""
+    dovod = "IzbaVUdrzbe"
 
 
 class PrijataObjednavka(NamedTuple):
@@ -87,9 +93,11 @@ def _over(data) -> _Objednavka:
 
 
 class PrijemObjednavokSluzba:
-    def __init__(self, uloziste, profily, hodiny=lambda: datetime.now(timezone.utc)):
+    def __init__(self, uloziste, profily, stavy_izieb: CitanieStavuIzieb,
+                 hodiny=lambda: datetime.now(timezone.utc)):
         self._uloziste = uloziste
         self._profily = profily
+        self._stavy = stavy_izieb
         self._hodiny = hodiny
 
     def vytvorit(self, kanal: str, data) -> PrijataObjednavka:
@@ -106,6 +114,12 @@ class PrijemObjednavokSluzba:
             kedy = self._hodiny()
             if o.od < kedy.astimezone(timezone.utc).date():   # DEC-23
                 raise NeplatnaObjednavka("Začiatok ubytovania je v minulosti.")
+            try:
+                stav_izby = self._stavy.stav(o.izba)     # INT-006; bez stavu sa rezervácia neprijme
+            except StavIzbNedostupny as e:
+                raise ZdrojNedostupny() from e
+            if stav_izby == V_UDRZBE:
+                raise IzbaVUdrzbeObjednavka("Izba je v údržbe, rezerváciu nemožno prijať.")
             if any(r.cislo_izby == o.izba and r.stav in (REZERVOVANA, UBYTOVANA) and r.od <= o.do and r.do >= o.od
                    for r in rezervacie):
                 raise PrekrytieRezervacie("Izba je v požadovanom období už rezervovaná.")

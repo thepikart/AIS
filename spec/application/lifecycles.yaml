@@ -31,7 +31,28 @@ lifecycles:
         trigger: "pracovník údržby zaznamenal stav izby Pripravena"
         guard_rules: ["BR-006", "BR-008"]
         requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
+      - from: "Pripravena"
+        to: "NaUpratanie"
+        trigger: "check-out alebo záznam pracovníka údržby"
+        guard_rules: ["BR-008", "BR-074"]
+        requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
+      - from: "VUdrzbe"
+        to: "NaUpratanie"
+        trigger: "pracovník údržby zaznamenal stav izby NaUpratanie"
+        guard_rules: ["BR-006", "BR-008"]
+        requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
+      - from: "NaUpratanie"
+        to: "Pripravena"
+        trigger: "pracovník údržby zaznamenal upratanie"
+        guard_rules: ["BR-006", "BR-008"]
+        requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
+      - from: "NaUpratanie"
+        to: "VUdrzbe"
+        trigger: "pracovník údržby zaznamenal stav izby VUdrzbe"
+        guard_rules: ["BR-006", "BR-008"]
+        requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
     notes:
+      - "Check-out izby v stave VUdrzbe alebo NaUpratanie stav nemení (BR-074)."
       - "Zmena stavu servisného ticketu stav izby nemení (BR-007)."
       - "Zaznamenanie rovnakého stavu je zamietnuté (BR-008)."
     status: "approved"
@@ -44,15 +65,15 @@ lifecycles:
       - from: "Rezervovana"
         to: "Ubytovana"
         trigger: "recepčný zapísal check-in"
-        guard_rules: ["BR-014", "BR-015", "BR-018"]
+        guard_rules: ["BR-014", "BR-015", "BR-018", "BR-077"]
         requirements: ["R-InteraktivnyKalendarObsadenosti"]
       - from: "Ubytovana"
         to: "Odhlasena"
         trigger: "recepčný zapísal check-out"
-        guard_rules: ["BR-014", "BR-018"]
+        guard_rules: ["BR-014", "BR-018", "BR-074"]
         requirements: ["R-InteraktivnyKalendarObsadenosti"]
     notes:
-      - "Check-in a check-out stav izby nemenia (BR-015)."
+      - "Check-in stav izby nemení (BR-015); check-out zapíše NaUpratanie (BR-074)."
       - "Odhlasena je koncový stav."
       - "Rezervácia vzniká v stave Rezervovana z objednávky OTA (R-RESTAPIRozhranie, BR-055)."
     status: "approved"

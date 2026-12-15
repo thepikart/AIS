@@ -10,7 +10,7 @@ Neznáma rola nemá oprávnenie (403). Chýbajúcu rolu (401) rieši rozhranie.
 from datetime import datetime, timezone
 
 from .domena import (ROLA_PRACOVNIK_UDRZBY, ROLA_RECEPCNY, STAVY, STAVY_IZBY, ServisnyTicket, StavIzby,
-                     stav_izby_bez_zaznamu, zaznamenaj_stav_izby)
+                     stav_izby_bez_zaznamu, stav_po_odchode_hosta, zaznamenaj_stav_izby)
 from .uloziste import UlozisteStavovIzieb, UlozisteTicketov
 
 
@@ -121,11 +121,21 @@ class RealTimeStavIzbiebSluzba:
         self._over_citanie(rola)
         return self._uloziste.zoznam()
 
-    def zaznamenat(self, rola, cislo_izby, data) -> StavIzby:
+    def over_zapis(self, rola, cislo_izby, data) -> None:
+        """Kontrola roly a vstupu (401/403/400) bez zápisu."""
         _over_rolu(rola, ROLA_PRACOVNIK_UDRZBY)
         if (not isinstance(data, dict) or set(data) != {"cielovyStav"}
                 or data["cielovyStav"] not in STAVY_IZBY or not cislo_izby):
             raise NeplatnyVstup("Povinný údaj cielovyStav chýba alebo je neplatný.")
+
+    def zapisat_na_upratanie(self, rola, cislo_izby) -> None:
+        """INT-022: zápis pri check-oute, o ktorý žiada recepcia (BR-074)."""
+        _over_rolu(rola, ROLA_RECEPCNY)
+        kedy = self._hodiny()
+        self._uloziste.zaznamenat(cislo_izby, lambda a: stav_po_odchode_hosta(a, cislo_izby, rola, kedy))
+
+    def zaznamenat(self, rola, cislo_izby, data) -> StavIzby:
+        self.over_zapis(rola, cislo_izby, data)
         cielovy = data["cielovyStav"]
         kedy = self._hodiny()
         # Existencia izby sa neoveruje (ADR-003); NeplatnyPrechod (409) vyvolá doména atomicky v úložisku (BR-011).

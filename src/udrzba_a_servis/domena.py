@@ -64,7 +64,8 @@ class ServisnyTicket:
 # BR-010 (iba posledná zmena: rola a čas).
 PRIPRAVENA = "Pripravena"
 V_UDRZBE = "VUdrzbe"
-STAVY_IZBY = (PRIPRAVENA, V_UDRZBE)
+NA_UPRATANIE = "NaUpratanie"
+STAVY_IZBY = (PRIPRAVENA, V_UDRZBE, NA_UPRATANIE)
 
 
 @dataclass(frozen=True)
@@ -78,6 +79,14 @@ class StavIzby:
 def stav_izby_bez_zaznamu(cislo: str) -> StavIzby:
     """BR-009: izba, pre ktorú nikto nezaznamenal stav, je Pripravena; BR-010: bez roly a času."""
     return StavIzby(cislo, PRIPRAVENA, None, None)
+
+
+def stav_po_odchode_hosta(aktualny: Optional[StavIzby], cislo: str, kym: str, kedy: datetime) -> StavIzby:
+    """BR-074: po check-oute je izba NaUpratanie; izba VUdrzbe alebo už NaUpratanie sa nezmení."""
+    povodny = aktualny or stav_izby_bez_zaznamu(cislo)
+    if povodny.stav != PRIPRAVENA:
+        return povodny
+    return StavIzby(cislo, NA_UPRATANIE, kym, kedy)
 
 
 def zaznamenaj_stav_izby(aktualny: Optional[StavIzby], cislo: str, cielovy_stav: str,

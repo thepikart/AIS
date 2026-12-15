@@ -62,10 +62,12 @@ def ticket_na_json(t):
     }
 
 
-def stav_izby_na_json(s):
+def stav_izby_na_json(dvojica):
+    s, obsadena = dvojica
     return {
         "cisloIzby": s.cislo,
         "stav": s.stav,
+        "obsadena": obsadena,
         "zmenil": s.zmenil,
         "zmeneneKedy": _cas(s.zmenene_kedy) if s.zmenene_kedy is not None else None,
     }
@@ -169,6 +171,7 @@ _CHYBY = (
     (TicketNenajdeny, 404, "Ticket neexistuje"),
     (NeplatnyPrechod, 409, "Konflikt stavu"),
     (UlozisteNedostupne, 503, "Služba je dočasne nedostupná"),
+    (UlozisteRezervaciiNedostupne, 503, "Služba je dočasne nedostupná"),
 )
 
 
@@ -186,7 +189,7 @@ class RecepcneRozhranie:
                  faktury=None):
         self._servisne = servisne_tickety   # AS-ServisneTickety (INT-001)
         self._sprava = sprava_uloh          # AS-SpravaUlohAPoziadaviekUdrzby (INT-002)
-        self._izby = stav_izieb             # AS-RealTimeStavIzieb (INT-003, INT-004)
+        self._izby = stav_izieb             # ACOL-AktualnyStavIzieb (INT-003, INT-004, INT-023)
         self._kalendar = kalendar           # AS-SpravaRezervaciiACheckIn (INT-005)
         self._vyhladavanie = vyhladavanie   # AS-VyhladavanieRezervacii (INT-007)
         self._cenniky = cenniky             # AS-SpravaCennikovAOptimalizaciaCien (INT-008, INT-009)

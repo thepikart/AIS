@@ -85,7 +85,7 @@ class US004(ProstredieTestCase):
 
     def test_SC_027_izba_bez_zaznamu_je_pripravena(self):
         s = self.stav_izby("777")
-        self.assertEqual(s, {"cisloIzby": "777", "stav": "Pripravena", "zmenil": None, "zmeneneKedy": None})
+        self.assertEqual(s, {"cisloIzby": "777", "stav": "Pripravena", "zmenil": None, "zmeneneKedy": None, "obsadena": False})
         self.assertEqual(self.volaj("GET", ZAKLAD_IZIEB, RECEPCNY).telo, [])  # BR-009: v zozname nie je
 
     def test_SC_029_neprihlaseny_pouzivatel_nevidi_stav(self):

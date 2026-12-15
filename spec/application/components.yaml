@@ -31,7 +31,7 @@ application_components:
       (R-KomplexneVyhladavacieMoznosti, iba čítanie, bez závislosti na AC-UdrzbaAServis).
       Vytvára rezervácie z objednávok OTA prijatých cez Integračnú bránu
       (R-RESTAPIRozhranie); zadanie rezervácie recepčným je samostatná zmena
-      (DEC-24). Stav izby nemení (ADR-005).
+      (DEC-24). Stav izby sám nezapisuje (ADR-005); pri check-oute o zápis žiada AC-UdrzbaAServis (INT-022, ADR-014).
     provides_services:
       - "AS-SpravaRezervaciiACheckIn"
       - "AS-VyhladavanieRezervacii"
@@ -41,7 +41,7 @@ application_components:
       - "DO-ZaznamRezervacie"
       - "DO-ProfilHosta"   # R-KomplexneVyhladavacieMoznosti DEC-11; AST zobrazuje iba Access
     allowed_dependencies:
-      - "AC-UdrzbaAServis"   # iba čítanie stavu izby cez AS-RealTimeStavIzieb (INT-006, DEC-5)
+      - "AC-UdrzbaAServis"   # cez AS-RealTimeStavIzieb: čítanie (INT-006) a žiadosť o zápis NaUpratanie pri check-oute (INT-022)
     requirements:
       - "R-AutomatickeVystavovanieFaktur"
       - "R-InteraktivnyKalendarObsadenosti"
@@ -59,7 +59,7 @@ application_components:
     responsibility: >
       Kolaborácia, ktorá v modeli realizuje AS-RealTimeStavIzieb. Pre R-AutomatickaAktualizaciaStavuIzby
       AS-RealTimeStavIzieb poskytuje AC-UdrzbaAServis; AC-RecepciaARezervacie
-      a AC-ManazmentACenotvorba stav izby nemenia (DEC-2, ADR-005).
+      a AC-ManazmentACenotvorba stav izby nezapisujú (DEC-2, ADR-005). Pri čítaní skladá stav izby s obsadenosťou z AC-RecepciaARezervacie (INT-023, ADR-014).
     aggregates_components:
       - "AC-UdrzbaAServis"
       - "AC-RecepciaARezervacie"

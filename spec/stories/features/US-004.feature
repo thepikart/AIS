@@ -45,3 +45,9 @@ Feature: Zobrazenie stavu izby recepčným (US-004)
     When recepčný zobrazí stav izby
     Then recepčný vidí chybovú hlášku
     And môže akciu zopakovať ručne
+
+  @SC-254 @R-AutomatickaAktualizaciaStavuIzby @BR-075
+  Scenario: Nedostupné rezervácie pri zobrazení stavu izby
+    Given služba rezervácií je dočasne nedostupná
+    When recepčný zobrazí stav izby
+    Then recepčný vidí chybovú hlášku

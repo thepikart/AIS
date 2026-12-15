@@ -14,7 +14,7 @@ CONTRACT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "spec"
 CAS = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$")
 PROBLEM = "application/problem+json"
 JSON = "application/json"
-POLIA = {"cisloIzby", "stav", "zmenil", "zmeneneKedy"}
+POLIA = {"cisloIzby", "stav", "zmenil", "zmeneneKedy", "obsadena"}
 
 
 def z_contractu():

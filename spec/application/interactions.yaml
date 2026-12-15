@@ -60,7 +60,7 @@ interactions:
     purpose: "čítanie aktuálneho stavu izieb pri skladaní kalendára a pri kontrole check-inu (iba čítanie, DEC-5, DEC-11)"
     communication_style: "synchronous"
     requirements: ["R-InteraktivnyKalendarObsadenosti"]
-    decision: "DEC-5, DEC-7, DEC-12: vnútorné volanie medzi komponentmi v AC-HotelovaAplikacia cez approved contract stav-izby (zobrazitStavyIzieb, zobrazitStavIzby) pod rolou ROLE-Recepcny (ADR-006); DO-StavIzby mení iba AC-UdrzbaAServis (ADR-005)."
+    decision: "DEC-5, DEC-7, DEC-12: vnútorné volanie medzi komponentmi v AC-HotelovaAplikacia cez approved contract stav-izby (zobrazitStavyIzieb, zobrazitStavIzby) pod rolou ROLE-Recepcny (ADR-006); DO-StavIzby zapisuje iba AC-UdrzbaAServis (ADR-005); zápis pri check-oute je INT-022 (ADR-014)."
     status: "approved"
 
   - id: "INT-007"
@@ -226,6 +226,28 @@ interactions:
     communication_style: "synchronous"
     requirements: ["R-PrepojenieSoStatnymPortalomEFaktur"]
     decision: "DEC-8: REST cez HTTPS, odpoveď prijaté alebo odmietnuté (ADR-011, Accepted)."
+    status: "approved"
+
+  - id: "INT-022"
+    consumer: "AC-RecepciaARezervacie"
+    provider: "AC-UdrzbaAServis"
+    uses_application_service: "AS-RealTimeStavIzieb"
+    information: ["DO-StavIzby"]
+    purpose: "zápis stavu NaUpratanie pri check-oute (BR-074)"
+    communication_style: "synchronous"
+    requirements: ["R-InteraktivnyKalendarObsadenosti", "R-AutomatickaAktualizaciaStavuIzby"]
+    decision: "ADR-014: vnútorné volanie v AC-HotelovaAplikacia bez HTTP (stav-izby-pobyt 0.1.0)."
+    status: "approved"
+
+  - id: "INT-023"
+    consumer: "ACOL-AktualnyStavIzieb"
+    provider: "AC-RecepciaARezervacie"
+    uses_application_service: null
+    information: ["DO-ZaznamRezervacie"]
+    purpose: "zoznam obsadených izieb bez údajov hosťa pri čítaní stavu izieb (BR-075)"
+    communication_style: "synchronous"
+    requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
+    decision: "ADR-014: vnútorné volanie v AC-HotelovaAplikacia bez HTTP (stav-izby-pobyt 0.1.0)."
     status: "approved"
 
 # R-CentralizovanyMonitorovaciATicketSystem: interakcia medzi Application Componentmi nevzniká (DEC-4). TU zobrazuje iba Serving

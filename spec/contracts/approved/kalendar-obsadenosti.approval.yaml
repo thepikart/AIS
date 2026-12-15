@@ -1,11 +1,11 @@
 approval:
   contract_id: "kalendar-obsadenosti"
-  version: "0.1.0"
+  version: "0.2.0"
   status: "approved"
-  specification_version: "0.5.0"
+  specification_version: "0.14.0"
   requirement: "R-InteraktivnyKalendarObsadenosti"
   approved_by_role: "Adriana"
-  approved_on: "2026-11-23"
+  approved_on: "2026-12-15"
   approved_in_pull_request: null
   unresolved_decisions: []
   accepted_notes:
@@ -15,3 +15,5 @@ approval:
     - "O4: detail izby a dňa vráti 503 pri nedostupnosti stavu izieb; kalendár vracia všetky dni obdobia pre každú izbu."
     - "Doplnené scenáre SC-070 až SC-078 pre medzery v pokrytí; formálna validácia OpenAPI 3.1 validátorom nebola vykonaná."
     - "Approved contract stav-izby 0.1.0 sa nemení (DEC-12, ADR-006); INT-006 je iba v traceability."
+    - "0.2.0 (ADR-014): check-in sa zamietne pri NaUpratanie; check-out zapíše NaUpratanie, oboje alebo nič, 503."
+    - "N3: Kalendár stav NaUpratanie nezobrazuje."

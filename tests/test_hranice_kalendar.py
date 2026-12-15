@@ -28,7 +28,8 @@ class HraniceKalendarTest(unittest.TestCase):
                     self.assertEqual(uroven, 0)
 
     def test_stav_izby_sa_nezapisuje(self):
-        # DO-StavIzby mení iba AC-UdrzbaAServis (ADR-005); adaptér INT-006 volá iba čítanie.
+        # DO-StavIzby zapisuje iba AC-UdrzbaAServis (ADR-005, ADR-014); adaptér volá jeho službu (INT-022),
+        # nie všeobecný zápis stavu.
         with open(podpora.os.path.join(podpora.os.path.dirname(podpora.os.path.abspath(__file__)), "..", "src",
                                        "hotelova_aplikacia", "vnutorne_volania.py"), encoding="utf-8") as f:
             zdroj = f.read()

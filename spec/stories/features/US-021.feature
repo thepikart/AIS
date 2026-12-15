@@ -77,11 +77,12 @@ Feature: Odoslanie rezervácie (US-021)
     When OTA kanál odošle objednávku na izbu 101 na tie isté dni
     Then vznikne rezervácia
 
-  @SC-188 @BR-055
-  Scenario: Izba v údržbe príjem neblokuje
+  @SC-188 @BR-055 @BR-078
+  Scenario: Izba v údržbe sa neprijme
     Given izba 104 je v stave "VUdrzbe"
     When OTA kanál odošle platnú objednávku na izbu 104
-    Then vznikne rezervácia v stave "Rezervovana"
+    Then objednávka sa zamietne ako konflikt
+    And žiadna rezervácia nevznikne
 
   @SC-189 @BR-056
   Scenario: Súbežné objednávky na tú istú izbu
@@ -174,3 +175,17 @@ Feature: Odoslanie rezervácie (US-021)
     When uplynie 10 sekúnd
     Then spojenie sa ukončí
     And žiadna rezervácia nevznikne
+
+  @SC-249 @BR-078
+  Scenario: Rezervácia izby v údržbe
+    Given izba 103 je v údržbe
+    When booking kanál odošle rezerváciu pre izbu 103
+    Then rezervácia je zamietnutá
+    And žiadna rezervácia nevznikne
+
+  @SC-255 @BR-057 @BR-078
+  Scenario: Opakované doručenie po zaznamenaní údržby
+    Given objednávka pre izbu 103 už bola prijatá
+    And izba 103 je v údržbe
+    When OTA kanál doručí tú istú objednávku znova
+    Then dostane pôvodnú rezerváciu

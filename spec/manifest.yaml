@@ -1,5 +1,5 @@
 specification:
-  version: "0.12.0"
+  version: "0.14.0"
   status: "approved"
   architecture_baseline: "B-02"
   ai_rules_version: "4.0"
@@ -40,9 +40,9 @@ supporting:
       status: "approved"
       reviewed_by: "Adriana"
 
-    - path: "spec/architecture/views/B-01-application-structure.png"
+    - path: "spec/architecture/views/B-02-application-structure.png"
       viewpoint: "Application Structure"
-      model_baseline: "B-01"
+      model_baseline: "B-02"
       status: "approved"
       reviewed_by: "Adriana"
 

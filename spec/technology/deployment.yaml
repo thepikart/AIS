@@ -1,3 +1,13 @@
+deployment_demo:   # ADR-013; schválil: Adriana, 2026-12-15
+  status: "applicable"
+  scope: "iba ukážka na vlastnom počítači; produkčné nasadenie ostáva mimo rozsahu"
+  command: "docker compose up --build"
+  containers:
+    - { name: "nginx", elements: ["SSW-NGINX", "TI-RESTAPIHTTPS"], artifact: "docker/nginx.Dockerfile", address: "https://127.0.0.1:8443" }
+    - { name: "aplikacia", elements: ["AC-HotelovaAplikacia", "AC-IntegracnaBrana"], artifact: "docker/app.Dockerfile" }
+    - { name: "monitorovanie", elements: ["SSW-MonitorovaciSystem", "TS-MonitoringSystemu"], artifact: "docker/app.Dockerfile" }
+
+# Pôvodné rozhodnutia pre candidate code jednotlivých Requirementov; ukážku upravuje deployment_demo.
 deployment:
   status: "not applicable"
   reason: "Zadanie nevyžaduje deployable Artifact; ADR-004 určuje iba candidate code a tests. Platí aj pre R-AutomatickaAktualizaciaStavuIzby (ADR-005). Platí aj pre R-NastrojNaFlexibilnuSpravuCennikov (DEC-4, DEC-21). Platí aj pre R-AutomatickeVystavovanieFaktur (potvrdené 2026-12-13). Platí aj pre R-IntegraciaBankovychVypisov (DEC-20). Platí aj pre R-RESTAPIRozhranie (DEC-14). Platí aj pre R-PrepojenieSoStatnymPortalomEFaktur (DEC-12). Platí aj pre R-CentralizovanyMonitorovaciATicketSystem (DEC-8)."

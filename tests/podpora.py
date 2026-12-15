@@ -20,6 +20,7 @@ from fakturacia_a_uctovnictvo.rozhranie_terminalu import RozhranieTerminalu  # n
 from fakturacia_a_uctovnictvo.sluzby import FakturaciaSluzba  # noqa: E402
 from fakturacia_a_uctovnictvo.uloziste import (PametoveUlozisteFaktur,  # noqa: E402
                                                PametoveUlozisteTransakcii, UlozisteFakturNedostupne)
+from hotelova_aplikacia.aktualny_stav_izieb import AktualnyStavIzieb  # noqa: E402
 from hotelova_aplikacia.recepcne_rozhranie import RecepcneRozhranie, vytvor_server  # noqa: E402
 from hotelova_aplikacia.vnutorne_volania import (CennikyPreFakturaciu, RezervaciaPreFakturaciu,  # noqa: E402
                                                  SpotrebaPreFakturaciu, StavIzbyOdUdrzby)
@@ -32,7 +33,7 @@ from manazment_a_cenotvorba.uloziste import (PametoveUlozisteCennikov,  # noqa: 
 from recepcia_a_rezervacie.domena import Rezervacia  # noqa: E402
 from recepcia_a_rezervacie.prijem_objednavok import PrijemObjednavokSluzba  # noqa: E402
 from recepcia_a_rezervacie.pre_fakturaciu import RezervaciaPreFakturaciuSluzba  # noqa: E402
-from recepcia_a_rezervacie.sluzby import KalendarObsadenostiSluzba  # noqa: E402
+from recepcia_a_rezervacie.sluzby import KalendarObsadenostiSluzba, ObsadeneIzbySluzba  # noqa: E402
 from recepcia_a_rezervacie.uloziste import (PametoveUlozisteProfilovHosta,  # noqa: E402
                                             PametoveUlozisteRezervacii,
                                             UlozisteRezervaciiNedostupne)
@@ -253,14 +254,14 @@ class ProstredieTestCase(unittest.TestCase):
             CennikyPreFakturaciu(sprava_cennikov),
             SpotrebaPreFakturaciu(SpotrebaSluzba(self.uloziste_spotreby)),
             hodiny=lambda: self.teraz)
-        stav_izieb = RealTimeStavIzbiebSluzba(self.uloziste_izieb)
+        stav_izieb = self.stav_izieb = RealTimeStavIzbiebSluzba(self.uloziste_izieb)
         self.banka = NahradaBanky()
         self.uloziste_transakcii = PametoveUlozisteTransakcii()
         parovanie = ParovanieSluzba(self.uloziste_transakcii, self.uloziste_faktur,
                                     BankoveVypisyCezBranu(self.banka), hodiny=lambda: self.teraz)
         rozhranie = RecepcneRozhranie(ServisneTicketySluzba(self.uloziste),
                                       SpravaUlohAPoziadaviekUdrzbySluzba(self.uloziste),
-                                      stav_izieb,
+                                      AktualnyStavIzieb(stav_izieb, ObsadeneIzbySluzba(self.uloziste_rezervacii)),
                                       KalendarObsadenostiSluzba(self.uloziste_rezervacii,
                                                                 StavIzbyOdUdrzby(stav_izieb)),
                                       VyhladavanieRezervaciiSluzba(self.uloziste_rezervacii,
@@ -492,6 +493,7 @@ class OtaTestCase(FakturaTestCase):
         super().setUp()
         ota = OtaRozhranie({KLUC: "kanal-1", KLUC_2: "kanal-2"},
                            PrijemObjednavokSluzba(self.uloziste_rezervacii, self.uloziste_profilov,
+                                                  StavIzbyOdUdrzby(self.stav_izieb),
                                                   hodiny=lambda: self.teraz), self.sprava_cennikov)
         self.port_ota = self._spusti(ota, vytvor_ota_server)            # AS-RESTAPISluzba
 

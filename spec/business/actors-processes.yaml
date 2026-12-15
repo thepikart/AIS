@@ -145,7 +145,7 @@ processes:
       - "AU: AS-VyhladavanieRezervacii obsluhuje aj BP-SpravaPobytuHosta (nadradený proces, ktorý v BPC01 zahŕňa BP-PrijatieRezervacie); ako samostatný proces sa tu nevedie."
       - "Trigger a preconditions opisujú vyhľadávanie recepčným. Vytvorenie rezervácie z objednávky OTA patrí do R-RESTAPIRozhranie (spúšťa ho volanie OTA s platným API kľúčom); zadanie rezervácie recepčným je samostatná zmena (DEC-24)."
       - "R-RESTAPIRozhranie: SR: AS-RESTAPISluzba obsluhuje BP-PrijatieRezervacie. OTA odošle objednávku cez REST API a vznikne rezervácia v stave Rezervovana; prekrytie alebo konfliktné opakované doručenie sa zamietne, pri nedostupnosti OTA volanie zopakuje (BR-055 až BR-058)."
-      - "BPC01: prístup k BO-StavIzby patrí ručnej práci recepčného; príjem z OTA stav izby nečíta (DEC-5, DEC-17)."
+      - "BPC01: prístup k BO-StavIzby patrí ručnej práci recepčného; príjem z OTA stav izby číta a izbu v údržbe neprijme (ADR-014, BR-078)."
       - "Rezervácie zadáva aj recepčný cez recepčné rozhranie; špecifikuje to samostatná zmena (R-RESTAPIRozhranie DEC-24)."
     status: "approved"
 

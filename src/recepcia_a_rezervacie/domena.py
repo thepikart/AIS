@@ -33,6 +33,11 @@ class IzbaVUdrzbe(ZamietnutyZapis):
     dovod = "IzbaVUdrzbe"
 
 
+class IzbaNaUpratanie(ZamietnutyZapis):
+    """Check-in do izby so stavom NaUpratanie (BR-077)."""
+    dovod = "IzbaNaUpratanie"
+
+
 class Rezervacia:
     def __init__(self, id_rezervacie: str, cislo_izby: str, od: date, do: date, host: str,
                  stav: str = REZERVOVANA, zmenil: Optional[str] = None, zmenene_kedy: Optional[datetime] = None,

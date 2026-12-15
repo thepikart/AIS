@@ -12,7 +12,7 @@ Oznámenie, že v izbe treba vykonať údržbu alebo opravu. Je podnetom na vytv
 - Nepoužívať ako synonymum: Requirement (požiadavka na systém), servisný ticket
 
 ## Stav izby
-Informácia o tom, či je izba pripravená na ubytovanie alebo je v údržbe.
+Informácia o tom, či je izba pripravená na ubytovanie, je v údržbe alebo čaká na upratanie.
 - IDs: BO-StavIzby, DO-StavIzby
 - Nepoužívať ako synonymum: obsadenosť izby
 
@@ -70,12 +70,12 @@ Izba, ktorá má aktuálny stav "VUdrzbe", a preto sa v kalendári obsadenosti z
 - Nepoužívať ako synonymum: obsadená izba
 
 ## Check-in
-Zápis recepčného, že hosť s rezerváciou sa ubytoval; rezervácia prechádza zo stavu Rezervovana do stavu Ubytovana a nemení stav izby; pri izbe v stave VUdrzbe sa zamietne.
+Zápis recepčného, že hosť s rezerváciou sa ubytoval; rezervácia prechádza zo stavu Rezervovana do stavu Ubytovana a nemení stav izby; pri izbe v stave VUdrzbe alebo NaUpratanie sa zamietne.
 - IDs: BP-CheckIn, DO-ZaznamRezervacie
 - Nepoužívať ako synonymum: rezervácia, stav izby
 
 ## Check-out
-Zápis recepčného, že hosť sa odhlásil; rezervácia prechádza zo stavu Ubytovana do stavu Odhlasena a nemení stav izby.
+Zápis recepčného, že hosť sa odhlásil; rezervácia prechádza zo stavu Ubytovana do stavu Odhlasena; izba sa zaznamená na upratanie (NaUpratanie).
 - IDs: BP-CheckOut, DO-ZaznamRezervacie
 - Nepoužívať ako synonymum: Izba pripravená na ubytovanie
 

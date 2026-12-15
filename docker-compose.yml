@@ -1,0 +1,19 @@
+# Ukážkové nasadenie (ADR-013): docker compose up --build  ->  https://localhost:8443
+name: hotelovy-system
+
+services:
+  aplikacia:
+    build: { context: ., dockerfile: docker/app.Dockerfile }
+    image: hotelovy-system-aplikacia
+
+  monitorovanie:
+    image: hotelovy-system-aplikacia
+    pull_policy: never
+    command: ["python", "-m", "ukazka.monitorovanie"]
+    depends_on: [aplikacia]
+
+  nginx:
+    build: { context: ., dockerfile: docker/nginx.Dockerfile }
+    ports:
+      - "127.0.0.1:8443:443"   # iba z tohto počítača: výber roly nie je autentifikácia
+    depends_on: [aplikacia, monitorovanie]

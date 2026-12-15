@@ -71,9 +71,9 @@ business_rules:
     title: "Povolené hodnoty a zmeny stavu izby"
     type: "invariant"
     statement: >
-      Stav izby je "Pripravena" alebo "VUdrzbe". Pracovník údržby smie zaznamenať iba
+      Stav izby je "Pripravena", "VUdrzbe" alebo "NaUpratanie". Pracovník údržby smie zaznamenať iba
       zmenu na iný stav; zaznamenanie rovnakého stavu alebo inej hodnoty je zamietnuté
-      a stav izby sa nezmení (DEC-6).
+      a stav izby sa nezmení (DEC-6, DEC-10).
     owner: "ROLE-PracovnikUdrzby"
     requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
     scenarios: ["SC-018", "SC-019", "SC-025", "SC-026"]
@@ -84,7 +84,7 @@ business_rules:
     type: "rule"
     statement: >
       Izba, pre ktorú ešte nikto nezaznamenal stav, má stav "Pripravena". Existencia izby
-      sa neoveruje (ADR-003). Zoznam stavov izieb obsahuje iba izby so zaznamenaným stavom (DEC-6, DEC-9).
+      sa neoveruje (ADR-003). Zoznam stavov izieb obsahuje izby so zaznamenaným stavom (DEC-6, DEC-9) a obsadené izby (BR-076).
     owner: "ROLE-PracovnikUdrzby"
     requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
     scenarios: ["SC-027", "SC-030"]
@@ -146,10 +146,10 @@ business_rules:
     status: "approved"
 
   - id: "BR-015"
-    title: "Check-in a check-out nemenia stav izby"
+    title: "Stav izby pri check-ine"
     type: "invariant"
     statement: >
-      Check-in ani check-out stav izby (DO-StavIzby) nemení. Check-in je zamietnutý, ak má izba aktuálny stav VUdrzbe; check-out stav izby nekontroluje. DO-StavIzby mení iba AC-UdrzbaAServis (BR-006, ADR-005; DEC-11, DEC-5, DEC-15).
+      Check-in stav izby (DO-StavIzby) nemení a je zamietnutý, ak má izba aktuálny stav VUdrzbe alebo NaUpratanie (BR-077). Check-out zapisuje stav podľa BR-074. DO-StavIzby zapisuje iba AC-UdrzbaAServis (BR-006, ADR-005, ADR-014).
     owner: "ROLE-Recepcny"
     requirements: ["R-InteraktivnyKalendarObsadenosti"]
     scenarios: ["SC-053", "SC-054", "SC-064"]
@@ -554,7 +554,7 @@ business_rules:
     title: "Vznik rezervácie z OTA objednávky"
     type: "rule"
     statement: >
-      Z objednávky s číslom objednávky, izbou, typom izby, dátumami od a do (do nie je skorší ako od) a menom hosťa vznikne rezervácia v stave Rezervovana. Číslo objednávky a typ izby majú najviac 100 znakov, meno hosťa najviac 200 a izba najviac 10; od nie je skorší ako deň prijatia. Ak údaj chýba alebo je neplatný, rezervácia nevznikne (400). Pred kontrolami sa orežú medzery na okrajoch všetkých textov; údaj prázdny po orezaní je neplatný a dĺžky sa merajú po orezaní. Deň prijatia sa určuje v UTC. Pobyt má najviac 90 dní vrátane prvého aj posledného (DEC-27). Každá nová rezervácia vytvorí nový profil hosťa. Existencia izby ani typ izby voči cenníkom sa neoverujú. Stav izby VUdrzbe vzniku nebráni (DEC-5, DEC-16 až DEC-19, DEC-21 až DEC-23).
+      Z objednávky s číslom objednávky, izbou, typom izby, dátumami od a do (do nie je skorší ako od) a menom hosťa vznikne rezervácia v stave Rezervovana. Číslo objednávky a typ izby majú najviac 100 znakov, meno hosťa najviac 200 a izba najviac 10; od nie je skorší ako deň prijatia. Ak údaj chýba alebo je neplatný, rezervácia nevznikne (400). Pred kontrolami sa orežú medzery na okrajoch všetkých textov; údaj prázdny po orezaní je neplatný a dĺžky sa merajú po orezaní. Deň prijatia sa určuje v UTC. Pobyt má najviac 90 dní vrátane prvého aj posledného (DEC-27). Každá nová rezervácia vytvorí nový profil hosťa. Existencia izby ani typ izby voči cenníkom sa neoverujú. Pre izbu v stave VUdrzbe rezervácia nevznikne (BR-078, DEC-28; DEC-16 až DEC-19, DEC-21 až DEC-23).
     owner: "ROLE-Recepcny"
     requirements: ["R-RESTAPIRozhranie"]
     scenarios: ["SC-180", "SC-181", "SC-183", "SC-184", "SC-188", "SC-207", "SC-208", "SC-211", "SC-212", "SC-213", "SC-214", "SC-215"]
@@ -739,3 +739,58 @@ business_rules:
     requirements: ["R-CentralizovanyMonitorovaciATicketSystem"]
     scenarios: ["SC-243"]
     status: "approved"
+
+  - id: "BR-074"
+    title: "Stav izby po check-oute"
+    type: "rule"
+    statement: >
+      Pri check-oute sa zapíše stav izby NaUpratanie; izba v stave VUdrzbe v ňom ostane. Ak sa stav nedá zapísať, check-out sa nevykoná.
+    owner: "ROLE-Recepcny"
+    requirements: ["R-InteraktivnyKalendarObsadenosti", "R-AutomatickaAktualizaciaStavuIzby"]
+    scenarios: ["SC-248", "SC-252", "SC-253"]
+    status: "approved"
+    reviewed_by: "Adriana"
+
+  - id: "BR-075"
+    title: "Obsadená izba"
+    type: "rule"
+    statement: >
+      Izba je obsadená, ak má rezerváciu v stave Ubytovana; obsadenosť sa neukladá a nie je to stav izby.
+    owner: "ROLE-Recepcny"
+    requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
+    scenarios: ["SC-247", "SC-248"]
+    status: "approved"
+    reviewed_by: "Adriana"
+
+  - id: "BR-076"
+    title: "Obsadené izby v zozname"
+    type: "rule"
+    statement: >
+      Zoznam stavov izieb obsahuje aj obsadené izby bez zaznamenaného stavu.
+    owner: "ROLE-Recepcny"
+    requirements: ["R-AutomatickaAktualizaciaStavuIzby"]
+    scenarios: ["SC-247"]
+    status: "approved"
+    reviewed_by: "Adriana"
+
+  - id: "BR-077"
+    title: "Check-in do neupratanej izby"
+    type: "rule"
+    statement: >
+      Check-in do izby v stave NaUpratanie sa zamietne.
+    owner: "ROLE-Recepcny"
+    requirements: ["R-InteraktivnyKalendarObsadenosti"]
+    scenarios: ["SC-250"]
+    status: "approved"
+    reviewed_by: "Adriana"
+
+  - id: "BR-078"
+    title: "Objednávka pre izbu v údržbe"
+    type: "rule"
+    statement: >
+      Objednávka pre izbu v stave VUdrzbe sa zamietne bez ohľadu na dátumy a nič sa neuloží. Už prijaté rezervácie sa nerušia.
+    owner: "ROLE-Recepcny"
+    requirements: ["R-RESTAPIRozhranie"]
+    scenarios: ["SC-249", "SC-255"]
+    status: "approved"
+    reviewed_by: "Adriana"

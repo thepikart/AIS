@@ -9,9 +9,8 @@ import re
 from datetime import date, datetime, timedelta, timezone
 from typing import NamedTuple
 
-from .domena import (ROLA_RECEPCNY, REZERVOVANA, Rezervacia, IzbaVUdrzbe, NeplatnyPrechodRezervacie,
-                     priznaky_dna)
-from .porty import CitanieStavuIzieb, V_UDRZBE
+from .domena import (IzbaNaUpratanie, IzbaVUdrzbe, NeplatnyPrechodRezervacie, REZERVOVANA, ROLA_RECEPCNY, Rezervacia, UBYTOVANA, priznaky_dna)
+from .porty import CitanieStavuIzieb, NA_UPRATANIE, V_UDRZBE
 from .uloziste import UlozisteRezervacii
 
 _DATUM = re.compile(r"^\d{4}-\d{2}-\d{2}$")   # RFC 3339 full-date
@@ -74,6 +73,16 @@ def _datum(hodnota, nazov):
         raise NeplatnyVstup(f"Údaj {nazov} nie je platný dátum.") from None
 
 
+class ObsadeneIzbySluzba:
+    """INT-023 (ADR-014): izby s ubytovaným hosťom, bez údajov hosťa (BR-013, BR-075)."""
+
+    def __init__(self, uloziste: UlozisteRezervacii):
+        self._uloziste = uloziste
+
+    def obsadene_izby(self) -> set:
+        return {r.cislo_izby for r in self._uloziste.zoznam() if r.stav == UBYTOVANA}
+
+
 class KalendarObsadenostiSluzba:
     def __init__(self, uloziste: UlozisteRezervacii, stavy_izieb: CitanieStavuIzieb, hodiny=_teraz):
         self._uloziste = uloziste
@@ -112,8 +121,11 @@ class KalendarObsadenostiSluzba:
         r = self._najst(id_rezervacie)
         if r.stav != REZERVOVANA:
             raise NeplatnyPrechodRezervacie(f"Check-in nie je povolený pre rezerváciu v stave {r.stav}.")
-        if self._stavy.stav(r.cislo_izby) == V_UDRZBE:
+        stav_izby = self._stavy.stav(r.cislo_izby)
+        if stav_izby == V_UDRZBE:
             raise IzbaVUdrzbe("Izba je v údržbe, check-in sa zamietne.")
+        if stav_izby == NA_UPRATANIE:
+            raise IzbaNaUpratanie("Izba čaká na upratanie, check-in sa zamietne.")
         kedy = self._hodiny()
         # Prechod sa vykoná atomicky; pri súbehu uspeje prvý, ďalší dostane NeplatnyPrechodRezervacie (BR-018).
         return self._zmenit(id_rezervacie, lambda x: x.check_in(ROLA_RECEPCNY, kedy))
@@ -122,7 +134,15 @@ class KalendarObsadenostiSluzba:
         _over_rolu(rola)
         r = self._najst(id_rezervacie)
         kedy = self._hodiny()
-        return self._zmenit(r.id_rezervacie, lambda x: x.check_out(ROLA_RECEPCNY, kedy))
+
+        def zmena(x):
+            # Oboje alebo nič: najprv sa overí prechod, potom sa zapíše stav izby a až potom rezervácia.
+            if x.stav != UBYTOVANA:
+                raise NeplatnyPrechodRezervacie(f"Check-out nie je povolený pre rezerváciu v stave {x.stav}.")
+            self._stavy.zapisat_na_upratanie(x.cislo_izby)
+            x.check_out(ROLA_RECEPCNY, kedy)
+
+        return self._zmenit(r.id_rezervacie, zmena)
 
     def _najst(self, id_rezervacie) -> Rezervacia:
         r = self._uloziste.najst(id_rezervacie) if id_rezervacie else None

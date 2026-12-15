@@ -51,3 +51,9 @@ Feature: Zaznamenanie stavu izby pracovníkom údržby (US-003)
     Given izba má stav "VUdrzbe"
     When pracovník údržby zaznamená stav izby "Pripravena"
     Then pri izbe je zaznamenaná rola pracovníka údržby a čas poslednej zmeny
+
+  @SC-251 @R-AutomatickaAktualizaciaStavuIzby @BR-008
+  Scenario: Pracovník údržby zaznamená upratanie
+    Given izba 102 je pripravená na upratanie
+    When pracovník údržby zaznamená, že izba je pripravená
+    Then stav izby je "Pripravena"

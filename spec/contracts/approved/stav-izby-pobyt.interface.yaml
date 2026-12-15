@@ -1,0 +1,42 @@
+# Mode: DESIGN_CONTRACT | spec baseline 0.13.0 | architektonický baseline B-02
+# Requirement: R-AutomatickaAktualizaciaStavuIzby | ADR-014
+# STATUS: APPROVED 0.1.0 (Adriana, 2026-12-15), stav-izby-pobyt.approval.yaml.
+# Vnútorné volania v AC-HotelovaAplikacia, bez HTTP (porty a adaptéry ako pri ADR-007).
+interface_contract:
+  id: "stav-izby-pobyt"
+  version: "0.1.0"
+  status: "approved"
+  requirement: "R-AutomatickaAktualizaciaStavuIzby"
+  exposed_over_http: false
+
+  operations:
+    - operation_id: "zapisatNaUpratanie"
+      interaction: "INT-022"
+      consumer: "AC-RecepciaARezervacie (check-out)"
+      provider: "AC-UdrzbaAServis"
+      application_service: "AS-RealTimeStavIzieb"
+      data_objects: ["DO-StavIzby"]
+      rules: ["BR-010", "BR-074"]
+      scenarios: ["SC-248", "SC-252", "SC-253"]
+      input: { cisloIzby: "string", rola: "ACT-Recepcny" }
+      output: null
+      behaviour:
+        - "Pripravena -> NaUpratanie so záznamom roly a času."
+        - "Izba VUdrzbe alebo už NaUpratanie sa nezmení; volanie je úspešné."
+      errors:
+        - { name: "UlozenieNedostupne", consumer_result: "check-out sa nevykoná, 503, bez automatického retry" }
+
+    - operation_id: "precitatObsadeneIzby"
+      interaction: "INT-023"
+      consumer: "AC-HotelovaAplikacia za ACOL-AktualnyStavIzieb (čítanie stavu izieb)"
+      provider: "AC-RecepciaARezervacie"
+      application_service: "AS-SpravaRezervaciiACheckIn"
+      data_objects: ["DO-ZaznamRezervacie"]
+      rules: ["BR-075", "BR-076"]
+      scenarios: ["SC-247", "SC-248", "SC-251"]
+      input: null
+      output:
+        type: array
+        description: "Čísla izieb s rezerváciou v stave Ubytovana; bez údajov hosťa (BR-013)."
+      errors:
+        - { name: "UlozenieNedostupne", consumer_result: "čítanie stavu izieb vráti 503" }

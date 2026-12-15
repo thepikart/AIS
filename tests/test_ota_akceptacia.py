@@ -6,6 +6,7 @@ from datetime import date, datetime, timezone
 
 from podpora import KLUC, KLUC_2, MANAZER, OtaTestCase, RECEPCNY, ZAKLAD_CENNIKOV
 from integracna_brana.rest_api import CAS_POZIADAVKY, OtaRozhranie, vytvor_server
+from hotelova_aplikacia.vnutorne_volania import StavIzbyOdUdrzby
 from recepcia_a_rezervacie.prijem_objednavok import PrijemObjednavokSluzba
 
 
@@ -77,9 +78,11 @@ class OdoslanieRezervacieTest(OtaTestCase):
         self.existujuca(10, 12, "Odhlasena")
         self.prijata()
 
-    def test_sc_188_izba_v_udrzbe_neblokuje(self):
+    def test_sc_188_izba_v_udrzbe_objednavku_neprijme(self):
         self.assertEqual(self.zaznamenaj("104", "VUdrzbe").status, 201)
-        self.assertEqual(self.prijata(izba="104")["stav"], "Rezervovana")
+        v = self.odosli(self.objednavka(izba="104"))
+        self.zamietnuta(v, 409)
+        self.assertEqual(v.telo["dovod"], "IzbaVUdrzbe")
 
     def test_sc_189_subezne_objednavky(self):
         vysledky = []
@@ -161,7 +164,9 @@ class LimityTest(OtaTestCase):
 
     def test_sc_218_nedokoncena_poziadavka(self):
         ota = OtaRozhranie({KLUC: "kanal-1"}, PrijemObjednavokSluzba(self.uloziste_rezervacii,
-                                                                  self.uloziste_profilov), self.sprava_cennikov)
+                                                                  self.uloziste_profilov,
+                                                                  StavIzbyOdUdrzby(self.stav_izieb)),
+                           self.sprava_cennikov)
         port = self._spusti(ota, lambda r: vytvor_server(r, cas_poziadavky=0.5))
         s = self.otvor(f"X-API-Key: {KLUC}\r\nContent-Length: 500\r\n", port)
         try:

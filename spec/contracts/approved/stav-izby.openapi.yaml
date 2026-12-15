@@ -1,6 +1,6 @@
 # Mode: DESIGN_CONTRACT | spec baseline 0.2.0 | architektonický baseline B-01
 # Requirement: R-AutomatickaAktualizaciaStavuIzby | INT-003, INT-004 | ADR-003, ADR-005
-# STATUS: APPROVED – schválila Flóra 2026-11-22 (stav-izby.approval.yaml).
+# STATUS: APPROVED 0.2.0 (Adriana, 2026-12-15), stav-izby.approval.yaml (ADR-014).
 # Použitá policy: spec/policies/contract-design-profile.yaml (OpenAPI 3.1, kebab-case plural nouns,
 #   lowerCamelCase operationId, RFC 3339 UTC, problem-details, bez retry a bez idempotency key, autorizácia per operation,
 #   X-Role: 401 pri chýbajúcej role, 403 pri role bez oprávnenia).
@@ -8,7 +8,7 @@
 openapi: 3.1.0
 info:
   title: Stav izby
-  version: 0.1.0
+  version: 0.2.0
   description: >
     HTTP REST contract pre zaznamenanie a čítanie stavu izby (R-AutomatickaAktualizaciaStavuIzby).
     Poskytuje AC-UdrzbaAServis cez AI-RecepcneRozhranie v AC-HotelovaAplikacia (ADR-005, ADR-003).
@@ -30,9 +30,10 @@ paths:
     get:
       operationId: zobrazitStavyIzieb
       tags: [stavy-izieb]
-      summary: Zobraziť zoznam izieb so zaznamenaným stavom
+      summary: Zobraziť zoznam izieb so zaznamenaným stavom a obsadených izieb
       description: >
-        Vráti iba izby, pre ktoré niekto zaznamenal stav (BR-009). Izba bez záznamu v zozname nie je.
+        Vráti izby so zaznamenaným stavom a obsadené izby (BR-009, BR-076). Obsadená izba bez záznamu má stav Pripravena.
+        Ak sú údaje o rezerváciách nedostupné, odpoveď je 503.
         Filtrovanie, poradie ani stránkovanie spec ani profil neurčujú, preto nie sú definované.
       x-authorization-roles: [ACT-Recepcny, ACT-PracovnikUdrzby]
       x-requirements: [R-AutomatickaAktualizaciaStavuIzby]
@@ -45,7 +46,7 @@ paths:
       x-scenarios: [SC-030, SC-029, SC-031, SC-032]
       responses:
         '200':
-          description: Zoznam izieb so zaznamenaným stavom (môže byť prázdny).
+          description: Zoznam izieb so zaznamenaným stavom a obsadených izieb (môže byť prázdny).
           content:
             application/json:
               schema:
@@ -100,7 +101,7 @@ paths:
       summary: Zaznamenať stav izby
       description: >
         Pracovník údržby zaznamená stav izby (BP-AktualizaciaStavuIzby). Povolená je iba zmena na iný
-        stav (Pripravena <-> VUdrzbe, LC-DO-StavIzby); rovnaký stav je zamietnutý s 409 a neplatná
+        stav z hodnôt Pripravena, VUdrzbe, NaUpratanie (LC-DO-StavIzby, BR-008); rovnaký stav je zamietnutý s 409 a neplatná
         hodnota s 400, stav izby sa nezmení (BR-008). Rola actora a čas zmeny nastavuje systém
         z X-Role a času spracovania; klient ich nezadáva; uchováva sa iba posledná zmena (BR-010).
         Súbežné zápisy sa nezamykajú; povolenosť zmeny sa posudzuje podľa stavu izby v čase
@@ -159,12 +160,12 @@ components:
   schemas:
     StavHodnota:
       type: string
-      enum: [Pripravena, VUdrzbe]
-      description: Povolené hodnoty podľa BR-008 a ADR-003.
+      enum: [Pripravena, VUdrzbe, NaUpratanie]
+      description: Povolené hodnoty podľa BR-008 (zmena ADR-014).
     Rola:
       type: string
-      const: ACT-PracovnikUdrzby
-      description: Rola actora poslednej zmeny (DO-StavIzby.zmenil).
+      enum: [ACT-PracovnikUdrzby, ACT-Recepcny]
+      description: Rola actora poslednej zmeny (DO-StavIzby.zmenil); ACT-Recepcny iba pri zápise NaUpratanie pri check-oute (BR-074).
     ZaznamStavuZiadost:
       type: object
       additionalProperties: false
@@ -175,12 +176,15 @@ components:
     StavIzby:
       type: object
       description: Reprezentácia DO-StavIzby (BO-StavIzby).
-      required: [cisloIzby, stav, zmenil, zmeneneKedy]
+      required: [cisloIzby, stav, obsadena, zmenil, zmeneneKedy]
       properties:
         cisloIzby:
           type: string
         stav:
           $ref: '#/components/schemas/StavHodnota'
+        obsadena:
+          type: boolean
+          description: true, ak pre izbu existuje rezervácia v stave Ubytovana (BR-075); neukladá sa.
         zmenil:
           description: Rola actora poslednej zmeny; null pre izbu bez záznamu (BR-010).
           oneOf:
@@ -210,7 +214,7 @@ components:
           format: uri-reference
   responses:
     NeplatnyVstup:
-      description: Neplatný alebo neúplný vstup (napr. hodnota stavu mimo Pripravena a VUdrzbe, SC-026); stav izby sa nezmenil.
+      description: Neplatný alebo neúplný vstup (napr. hodnota stavu mimo Pripravena, VUdrzbe a NaUpratanie, SC-026); stav izby sa nezmenil.
       content:
         application/problem+json:
           schema:
