@@ -8,7 +8,7 @@ governance:
   ai_rules: "AGENTS.md"
 
 authoritative:
-  architecture_model: null
+  architecture_model: "spec/architecture/model/Hotelovy_system.qea"
   glossary: "spec/glossary.md"
   requirements: "spec/requirements/requirements.yaml"
   business_rules: "spec/requirements/business-rules.yaml"

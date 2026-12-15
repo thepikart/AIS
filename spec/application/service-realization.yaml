@@ -124,7 +124,7 @@ service_realization:
     requirements: ["R-RESTAPIRozhranie"]
     model_notes:
       - "SR: AS-RESTAPISluzba obsluhuje BP-PrijatieRezervacie; ten realizuje BS-SpravaRezervacii aj BS-SynchronizaciaSExternymiSystemami."
-      - "BP-ZverejnenieCien používa AS-RESTAPISluzba podľa DEC-15; SR view túto väzbu nezobrazuje."
+      - "BP-ZverejnenieCien používa AS-RESTAPISluzba podľa DEC-15; SR view (B-02, export 2026-12-14) túto väzbu už zobrazuje (AS-RESTAPISluzba -> BP-ZverejnenieCien, Serving)."
       - "BPC01, BPC03, SR: službu realizujú aj BP-CheckIn, BP-CheckOut a BP-VyuctovanieAFakturacia; AS-RESTAPISluzba ich neobsluhuje."
       - "SR: BS-SynchronizaciaSExternymiSystemami obsluhuje ACT-OTA aj ACT-StatnaSpravaActor; štátna správa patrí k e-faktúram."
       - "AU: AS-RESTAPISluzba nie je zobrazená; väzbu na Application Interface model nezobrazuje."

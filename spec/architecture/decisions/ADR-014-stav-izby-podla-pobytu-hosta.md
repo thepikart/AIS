@@ -1,9 +1,7 @@
 # ADR-014 Stav izby podľa pobytu hosťa
 
 ## Status
-Proposed
-
-Obsah a contracts schválila Adriana v rozhovore 2026-12-15. Stav na Accepted mení človek (AGENTS.md kap. 2 a 13).
+Accepted
 
 ## Context
 BPC01 zobrazuje pri prijatí rezervácie, check-ine a check-oute prácu so stavom izby. Podľa ADR-005 a BR-015 ho check-in ani check-out nemenia a prijatie objednávky ho nečíta. Zadanie: Adriana, 2026-12-15.

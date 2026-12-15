@@ -3,7 +3,7 @@ architecture_context:
   status: "approved"
   prepared_from:
     - "spec/architecture/views/B-01-application-cooperation.png"
-    - "spec/architecture/views/B-01-application-structure.png"
+    - "spec/architecture/views/B-02-application-structure.png"
     - "spec/architecture/views/B-02-application-usage.png"
     - "spec/architecture/views/B-02-business-process-cooperation-01.png"
     - "spec/architecture/views/B-02-business-process-cooperation-02.png"
@@ -29,7 +29,7 @@ views:
   - { code: "BPC03", viewpoint: "Business Process Cooperation - BPC03 Správa cien", image_path: "spec/architecture/views/B-02-business-process-cooperation-03.png" }
   - { code: "BPC04", viewpoint: "Business Process Cooperation - BPC04 Správa reštauračných služieb", image_path: "spec/architecture/views/B-02-business-process-cooperation-04.png" }
   - { code: "AU", viewpoint: "Application Usage", image_path: "spec/architecture/views/B-02-application-usage.png" }
-  - { code: "AST", viewpoint: "Application Structure", image_path: "spec/architecture/views/B-01-application-structure.png" }
+  - { code: "AST", viewpoint: "Application Structure", image_path: "spec/architecture/views/B-02-application-structure.png" }
   - { code: "ACO", viewpoint: "Application Cooperation", image_path: "spec/architecture/views/B-01-application-cooperation.png" }
   - { code: "SR", viewpoint: "Service Realization", image_path: "spec/architecture/views/B-02-service-realization.png" }
   - { code: "IS", viewpoint: "Information Structure", image_path: "spec/architecture/views/B-01-information-structure.png" }

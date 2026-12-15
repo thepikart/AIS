@@ -1,9 +1,7 @@
 # ADR-013 Webové rozhranie a ukážkové nasadenie
 
 ## Status
-Proposed
-
-Obsah schválila Adriana v rozhovore 2026-12-15 (spolu s návrhmi k OQ-1 až OQ-3). Stav na Accepted mení človek (AGENTS.md kap. 2 a 13).
+Accepted
 
 ## Context
  deployment.yaml uvádza deployable Artifact ako not applicable a ADR-004 ho nevytvára. Technology view zobrazuje na NODE-AplikacnyServer: Linux OS, Docker (kontajnery), NGINX (API Gateway), Monitorovací systém, HTTPS webové rozhranie a REST API (HTTPS).
